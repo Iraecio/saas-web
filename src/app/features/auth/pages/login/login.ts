@@ -1,3 +1,4 @@
+import { BrandMarkComponent } from '../../../../shared/components/brand-mark/brand-mark';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -21,22 +22,17 @@ import { RuntimeConfigService } from '../../../../core/services/runtime-config';
 @Component({
   selector: 'app-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, BrandMarkComponent],
   template: `
-    <div
-      class="relative flex min-h-dvh w-full items-center justify-center overflow-hidden p-4 sm:p-6"
-    >
-      <div
-        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_15%,rgb(255_255_255/70%),transparent_32%),radial-gradient(circle_at_85%_80%,rgb(0_92_187/13%),transparent_34%)]"
-      ></div>
-
-      <div
-        class="relative z-10 w-full max-w-[540px] overflow-hidden rounded-[24px] border border-white/60 bg-surface shadow-[0_24px_60px_rgb(58_74_96/20%)]"
-      >
+    <div class="auth-page">
+      <div class="auth-card max-w-[540px]">
+        <div class="auth-brand">
+          <app-brand-mark [prominent]="true" />
+        </div>
         <section class="p-6 sm:p-10 lg:p-12">
           <div class="mx-auto w-full max-w-[420px]">
             <div class="mb-8">
-              <h2 class="text-[28px] font-semibold tracking-tight text-foreground">Entrar</h2>
+              <h1 class="text-[28px] tracking-tight">Entrar</h1>
               <p class="mt-2 text-sm text-muted">Informe suas credenciais para acessar o painel.</p>
             </div>
 
@@ -55,11 +51,11 @@ import { RuntimeConfigService } from '../../../../core/services/runtime-config';
                     required
                   />
                   @if (form.get('email')?.valid && form.get('email')?.touched) {
-                    <span class="absolute right-3 top-3 text-green-500">✓</span>
+                    <span class="absolute right-3 top-3 text-green-700 dark:text-green-300">✓</span>
                   }
                 </div>
                 @if (form.get('email')?.invalid && form.get('email')?.touched) {
-                  <p class="text-xs text-red-500 mt-1">
+                  <p class="text-xs text-red-700 dark:text-red-300 mt-1">
                     {{
                       form.get('email')?.errors?.['required']
                         ? 'Email é obrigatório'
@@ -134,7 +130,7 @@ import { RuntimeConfigService } from '../../../../core/services/runtime-config';
                   </button>
                 </div>
                 @if (form.get('password')?.invalid && form.get('password')?.touched) {
-                  <p class="text-xs text-red-500 mt-1">Mínimo 8 caracteres</p>
+                  <p class="text-xs text-red-700 dark:text-red-300 mt-1">Mínimo 8 caracteres</p>
                 }
               </div>
 

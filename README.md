@@ -1,4 +1,6 @@
-# NgBootstrap
+# 123VOZ
+
+Consulte o [design system da 123VOZ](DESIGN.md) para aplicar a identidade visual no frontend.
 
 This project uses Angular 22.2 and Angular CLI 22.2 with server-side rendering.
 

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { BrandMarkComponent } from '../brand-mark/brand-mark';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AppStateService } from '../../../core/services/app-state';
 import { UserRole } from '../../../core/models/user.model';
@@ -93,22 +94,14 @@ const DIRECT_CLIENT_MENU: MenuItem[] = [
 @Component({
   selector: 'app-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, BrandMarkComponent],
   template: `
     <aside
       class="relative z-30 flex h-dvh shrink-0 flex-col border-r border-border bg-surface text-foreground shadow-[var(--ui-shadow-sm)] transition-[width] duration-300"
       [class]="widthClasses()"
     >
-      <div class="flex h-[var(--ui-header-height)] items-center border-b border-border px-5">
-        <h2 class="flex items-center gap-3 text-lg font-semibold tracking-tight text-foreground">
-          <span
-            class="grid size-9 shrink-0 place-items-center rounded-lg bg-brand text-sm font-bold text-white shadow-[0_3px_8px_rgb(0_92_187/25%)]"
-            >S</span
-          >
-          @if (open()) {
-            <span>Studio SaaS</span>
-          }
-        </h2>
+      <div class="flex h-[var(--ui-header-height)] shrink-0 items-center bg-brand-navy px-5">
+        <app-brand-mark [compact]="!open()" />
       </div>
 
       <nav class="flex-1 space-y-1 overflow-y-auto px-4 py-5" aria-label="Navegação principal">

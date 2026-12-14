@@ -3,6 +3,22 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Montserrat;
+  src: url('/fonts/montserrat.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
   @include mat.theme(
     (
@@ -10,25 +26,37 @@
         primary: mat.$azure-palette,
         tertiary: mat.$green-palette,
       ),
-      typography: Outfit,
+      typography: (
+        plain-family: Inter,
+        brand-family: Montserrat,
+      ),
       density: -1,
     )
   );
   color-scheme: light;
-  --ui-background: #ecf0f4;
-  --ui-foreground: #3f4650;
+  --brand-electric: #016bfd;
+  --brand-cyan: #00fcf6;
+  --brand-white: #fdfdfd;
+  --brand-navy: #0b1b3a;
+  --brand-gradient: linear-gradient(90deg, var(--brand-electric), var(--brand-cyan));
+  --ui-font-body: Inter, ui-sans-serif, system-ui, sans-serif;
+  --ui-font-heading: Montserrat, var(--ui-font-body);
+  --ui-brand: var(--ui-primary);
+  --ui-brand-subtle: color-mix(in srgb, var(--ui-primary) 10%, var(--ui-surface));
+  --ui-background: #edf3fa;
+  --ui-foreground: var(--brand-navy);
   --ui-surface: #ffffff;
-  --ui-surface-subtle: #f5f7fa;
-  --ui-muted: #77808b;
-  --ui-border: #edf0f5;
-  --ui-border-strong: #d8dde5;
-  --ui-primary: #005cbb;
-  --ui-primary-hover: #004c9c;
-  --ui-primary-foreground: #ffffff;
-  --ui-accent: #0d8df3;
+  --ui-surface-subtle: #f4f8fd;
+  --ui-muted: #52637a;
+  --ui-border: #e0e9f4;
+  --ui-border-strong: #a4b5cb;
+  --ui-primary: #0055cc;
+  --ui-primary-hover: #0048ae;
+  --ui-primary-foreground: var(--brand-white);
+  --ui-accent: #006e88;
   --ui-danger: #e95c5c;
   --ui-warning: #ff944f;
-  --ui-focus: #4a9be8;
+  --ui-focus: var(--brand-electric);
   --ui-radius-sm: 0.25rem;
   --ui-radius-md: 0.5rem;
   --ui-radius-lg: 0.625rem;
@@ -42,17 +70,18 @@
 
 .dark {
   color-scheme: dark;
-  --ui-background: #232b3e;
-  --ui-foreground: #d9deea;
-  --ui-surface: #1a202e;
-  --ui-surface-subtle: #252d3e;
-  --ui-muted: #96a2b4;
+  --ui-background: var(--brand-navy);
+  --ui-foreground: #edf4ff;
+  --ui-surface: #112546;
+  --ui-surface-subtle: #172e50;
+  --ui-muted: #a7bad3;
   --ui-border: rgb(140 150 166 / 18%);
   --ui-border-strong: rgb(150 162 180 / 38%);
-  --ui-primary: #4a9be8;
-  --ui-primary-hover: #65abea;
-  --ui-primary-foreground: #ffffff;
-  --ui-accent: #63b3f3;
+  --ui-primary: #7eb8ff;
+  --ui-primary-hover: #a3d3ff;
+  --ui-primary-foreground: var(--brand-navy);
+  --ui-focus: var(--brand-cyan);
+  --ui-accent: var(--brand-cyan);
   --ui-danger: #ff7777;
   --ui-warning: #ffad73;
   --ui-shadow-sm: 0 1px 3px rgb(0 0 0 / 16%);
@@ -61,6 +90,9 @@
 }
 
 @theme {
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-subtle: var(--ui-brand-subtle);
   --color-canvas: var(--ui-background);
   --color-foreground: var(--ui-foreground);
   --color-surface: var(--ui-surface);
@@ -84,16 +116,16 @@
 
 /*
  * Compatibility bridge for screens that still consume Tailwind's neutral scale
- * directly. Keeping this bridge theme-aware makes the Kuber visual language
- * visible across existing pages while they migrate to semantic tokens.
+ * directly. This theme-aware bridge keeps the visual language
+ * consistent across existing pages while they migrate to semantic tokens.
  */
 :root {
   --color-neutral-50: #f7f9fb;
   --color-neutral-100: #eef2f6;
   --color-neutral-200: #dde3eb;
   --color-neutral-300: #c7cfda;
-  --color-neutral-400: #96a2b4;
-  --color-neutral-500: #77808b;
+  --color-neutral-400: #a7bad3;
+  --color-neutral-500: #52637a;
   --color-neutral-600: #5b626b;
   --color-neutral-700: #454c55;
   --color-neutral-800: #303640;
@@ -106,12 +138,12 @@
   --color-neutral-100: #dce2ec;
   --color-neutral-200: #bdc6d4;
   --color-neutral-300: #aab4c4;
-  --color-neutral-400: #96a2b4;
+  --color-neutral-400: #a7bad3;
   --color-neutral-500: #7f8b9e;
   --color-neutral-600: #596579;
   --color-neutral-700: #394357;
-  --color-neutral-800: #252d3e;
-  --color-neutral-900: #1a202e;
+  --color-neutral-800: #172e50;
+  --color-neutral-900: #112546;
   --color-neutral-950: #131925;
 }
 
@@ -123,7 +155,7 @@
     margin: 0;
     background: var(--ui-background);
     color: var(--ui-foreground);
-    font-family: Outfit, ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--ui-font-body);
     font-size: 0.875rem;
     line-height: 1.5;
     letter-spacing: 0;
@@ -137,9 +169,13 @@
   h3,
   h4 {
     color: var(--ui-foreground);
-    font-weight: 600;
+    font-family: var(--ui-font-heading);
+    font-weight: 700;
     letter-spacing: -0.015em;
     text-wrap: balance;
+  }
+  h1 {
+    font-weight: 800;
   }
   p {
     text-wrap: pretty;
@@ -213,7 +249,7 @@
     left: -1rem;
     width: 0.1875rem;
     border-radius: 0 0.25rem 0.25rem 0;
-    background: var(--ui-primary);
+    background: var(--brand-gradient);
   }
   .kuber-popover {
     @apply overflow-hidden rounded-lg border border-border bg-surface text-foreground;
@@ -226,7 +262,7 @@
     @apply border-b border-border pb-5;
   }
   .kuber-page-header h1 {
-    @apply text-2xl font-semibold tracking-tight text-foreground sm:text-[28px];
+    @apply text-2xl font-extrabold tracking-tight text-foreground sm:text-[28px];
   }
   .kuber-stat-card {
     @apply rounded-lg border border-border bg-surface p-4;
@@ -259,13 +295,52 @@ app-admin-layout textarea {
   accent-color: var(--ui-primary);
 }
 
-.kuber-auth-shell {
-  min-height: 100dvh;
-  background: linear-gradient(135deg, #e0f4fb 0%, #dbe7f1 48%, #cde5e8 100%);
+.brand-mark {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  place-items: center;
+  background: var(--brand-navy);
+  border-radius: var(--ui-radius-md);
+  --ui-focus: var(--brand-cyan);
 }
 
-.dark .kuber-auth-shell {
-  background: linear-gradient(135deg, #1a2232 0%, #232b3e 52%, #182c3b 100%);
+.brand-mark img {
+  display: block;
+  height: auto;
+}
+
+.brand-mark__logo {
+  width: var(--brand-mark-width, 11rem);
+}
+
+.brand-mark__symbol {
+  width: 2.5rem;
+}
+
+.auth-page {
+  @apply grid min-h-dvh place-items-center p-4 sm:p-6;
+  background:
+    radial-gradient(ellipse at 90% 85%, rgb(0 252 246 / 13%), transparent 55%),
+    radial-gradient(ellipse at 10% 5%, rgb(1 107 253 / 29%), transparent 58%), var(--brand-navy);
+}
+
+.auth-card {
+  @apply w-full overflow-hidden rounded-2xl bg-surface shadow-popover;
+}
+
+.auth-brand {
+  @apply grid justify-items-center px-6 py-3;
+  background: var(--brand-navy);
+  --brand-mark-width: 13rem;
+}
+
+.auth-brand::after {
+  content: '';
+  width: 3rem;
+  height: 0.1875rem;
+  border-radius: 999px;
+  background: var(--brand-gradient);
 }
 
 .mat-mdc-dialog-container {

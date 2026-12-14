@@ -31,7 +31,7 @@ import { WalletService } from '../../../features/wallet/services/wallet';
   imports: [DatePipe, DecimalPipe, LucideDynamicIcon, RouterLink],
   template: `
     <header
-      class="relative z-20 flex h-[var(--ui-header-height)] shrink-0 items-center justify-between border-b border-brand-hover bg-brand px-4 text-white shadow-[0_2px_12px_rgb(0_50_110/22%)] sm:px-6"
+      class="relative z-20 flex h-[var(--ui-header-height)] shrink-0 items-center justify-between border-b border-white/10 bg-brand-navy px-4 text-white shadow-sm sm:px-6"
     >
       <button
         type="button"

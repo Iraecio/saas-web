@@ -209,7 +209,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                         class="grid size-5 shrink-0 place-items-center rounded-full border text-[11px]"
                         [class]="
                           selectedMethodId() === method.id
-                            ? 'border-brand bg-brand text-white'
+                            ? 'border-brand bg-brand text-brand-foreground'
                             : 'border-border-strong text-transparent'
                         "
                         aria-hidden="true"

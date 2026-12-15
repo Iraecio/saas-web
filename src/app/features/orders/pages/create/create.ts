@@ -220,9 +220,15 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
                 <p class="mt-1 font-semibold text-foreground">{{ svc.name }}</p>
                 <p class="mt-1 text-sm text-muted">{{ svc.description }}</p>
               </div>
+            } @else if (longestVoiceRange(); as maxSeconds) {
+              <p class="text-sm text-amber-600">
+                A duração estimada ({{ estimatedDurationLabel() }}) ultrapassa o limite de
+                {{ maxSeconds | number }} s para este profissional.
+              </p>
             } @else {
               <p class="text-sm text-amber-600">
-                O texto ultrapassa a maior faixa de locução disponível.
+                Nenhum serviço de locução deste profissional tem uma duração máxima configurada.
+                Selecione outro profissional ou fale com o suporte.
               </p>
             }
           } @else {
@@ -438,6 +444,15 @@ export class OrderCreatePage {
   readonly selectedProfessionalId = signal('');
 
   readonly compatibleServices = signal<Service[]>([]);
+  readonly voiceRanges = computed(() =>
+    this.compatibleServices().filter(
+      (service): service is Service & { maxDurationSeconds: number } =>
+        typeof service.maxDurationSeconds === 'number' && service.maxDurationSeconds > 0,
+    ),
+  );
+  readonly longestVoiceRange = computed(() =>
+    Math.max(0, ...this.voiceRanges().map((service) => service.maxDurationSeconds)),
+  );
   readonly loadingServices = signal(false);
   readonly selectedServiceId = signal('');
 
@@ -570,12 +585,9 @@ export class OrderCreatePage {
     }
 
     const duration = this.estimatedDurationSeconds();
-    const service = [...this.compatibleServices()]
-      .filter((item) => item.maxDurationSeconds != null && duration <= item.maxDurationSeconds)
-      .sort(
-        (a, b) =>
-          a.maxDurationSeconds! - b.maxDurationSeconds! || a.creditCost - b.creditCost,
-      )[0];
+    const service = this.voiceRanges()
+      .filter((item) => duration <= item.maxDurationSeconds)
+      .sort((a, b) => a.maxDurationSeconds - b.maxDurationSeconds || a.creditCost - b.creditCost)[0];
 
     this.selectedServiceId.set(service?.id ?? '');
   }

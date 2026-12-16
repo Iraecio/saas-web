@@ -60,6 +60,13 @@ import { AppStateService } from '../../../../core/services/app-state';
             >
               Valor dos créditos
             </a>
+            <a
+              routerLink="renegociacao"
+              routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-neutral-900 dark:text-white font-semibold"
+              class="shrink-0 px-4 pb-3 text-sm text-neutral-500 transition-colors hover:text-neutral-700 dark:hover:text-neutral-300"
+            >
+              Renegociação
+            </a>
           }
         </nav>
       </div>

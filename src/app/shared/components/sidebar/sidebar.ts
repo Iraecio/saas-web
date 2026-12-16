@@ -70,6 +70,7 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
   PRODUCER: [
     { icon: '📊', label: 'Dashboard', route: '/admin/dashboard' },
     { icon: '📦', label: 'Meus Pedidos', route: '/admin/orders' },
+    { icon: '🎛️', label: 'Meus Serviços', route: '/admin/professionals/my-services' },
     { icon: '💸', label: 'Meus Saques', route: '/admin/withdrawals' },
     { icon: '💳', label: 'Minha Carteira', route: '/admin/wallet' },
   ],

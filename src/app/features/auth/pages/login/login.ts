@@ -40,9 +40,12 @@ import { RuntimeConfigService } from '../../../../core/services/runtime-config';
             <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-5">
               <!-- Email Input -->
               <div class="group">
-                <label class="mb-2 block text-sm font-medium text-foreground"> Email </label>
+                <label for="login-email" class="mb-2 block text-sm font-medium text-foreground"
+                  >Email</label
+                >
                 <div class="relative">
                   <input
+                    id="login-email"
                     type="email"
                     formControlName="email"
                     autocomplete="email"
@@ -67,17 +70,12 @@ import { RuntimeConfigService } from '../../../../core/services/runtime-config';
 
               <!-- Senha Input -->
               <div class="group">
-                <div class="mb-2 flex items-center justify-between">
-                  <label class="block text-sm font-medium text-foreground"> Senha </label>
-                  <a
-                    routerLink="/auth/forgot-password"
-                    class="text-sm font-medium text-brand transition-colors hover:text-brand-hover hover:underline"
-                  >
-                    Esqueceu?
-                  </a>
-                </div>
+                <label for="login-password" class="mb-2 block text-sm font-medium text-foreground">
+                  Senha
+                </label>
                 <div class="relative">
                   <input
+                    id="login-password"
                     [type]="showPassword() ? 'text' : 'password'"
                     formControlName="password"
                     autocomplete="current-password"
@@ -132,6 +130,14 @@ import { RuntimeConfigService } from '../../../../core/services/runtime-config';
                 @if (form.get('password')?.invalid && form.get('password')?.touched) {
                   <p class="text-xs text-red-700 dark:text-red-300 mt-1">Mínimo 8 caracteres</p>
                 }
+                <div class="mt-2 text-right">
+                  <a
+                    routerLink="/auth/forgot-password"
+                    class="text-sm font-medium text-brand transition-colors hover:text-brand-hover hover:underline"
+                  >
+                    Esqueceu?
+                  </a>
+                </div>
               </div>
 
               <!-- Mensagem de Erro -->

@@ -14,6 +14,7 @@ const CRITICAL_FIELDS: (keyof UpdateServiceDto)[] = [
   'creditCost',
   'defaultPayoutCents',
   'maxRevisions',
+  'maxDurationSeconds',
 ];
 
 @Injectable({ providedIn: 'root' })

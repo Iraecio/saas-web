@@ -8,6 +8,7 @@ import { ProfessionalAdminDetail } from '../../../../core/models/professional-ad
 import { NotificationService } from '../../../../core/services/notification';
 import { ImpersonationService } from '../../../../core/services/impersonation';
 import { ProfessionalAdminService } from '../../services/professional-admin';
+import { ProfessionalService } from '../../services/professional';
 
 type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audit';
 
@@ -109,6 +110,42 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
             </div>
           </div>
         </header>
+
+        <section class="space-y-3 rounded-lg border border-border bg-surface p-5">
+          <h2 class="text-lg">Renegociação de repasses</h2>
+          <p class="text-sm text-muted">Uma escolha individual tem prioridade sobre a configuração global.</p>
+          @if (negotiationPolicy(); as policy) {
+            <div class="flex flex-wrap items-end gap-3">
+              <div>
+                <label class="form-label" for="professional-negotiation">Permissão</label>
+                <select
+                  id="professional-negotiation"
+                  class="form-input"
+                  [(ngModel)]="negotiationChoice"
+                  [disabled]="savingNegotiation()"
+                >
+                  <option [ngValue]="null">Seguir regra global</option>
+                  <option [ngValue]="true">Habilitar</option>
+                  <option [ngValue]="false">Desabilitar</option>
+                </select>
+              </div>
+              <button type="button" class="btn-primary"
+                [disabled]="savingNegotiation() || negotiationChoice === policy.enabled"
+                (click)="saveNegotiation(data.professional.userId)">
+                {{ savingNegotiation() ? 'Salvando…' : 'Salvar permissão' }}
+              </button>
+            </div>
+          } @else if (negotiationError()) {
+            <button type="button" class="btn-secondary" (click)="loadNegotiation(data.professional.userId)">
+              Tentar novamente
+            </button>
+          } @else {
+            <p role="status" class="text-sm text-muted">Carregando permissão…</p>
+          }
+          @if (negotiationError()) {
+            <p role="alert" class="text-sm text-red-700 dark:text-red-300">{{ negotiationError() }}</p>
+          }
+        </section>
 
         <nav
           class="flex gap-1 overflow-x-auto border-b border-neutral-200 pb-px dark:border-neutral-800"
@@ -351,12 +388,17 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
 })
 export class ProfessionalAdminDetailPage {
   private readonly service = inject(ProfessionalAdminService);
+  private readonly professionalService = inject(ProfessionalService);
   private readonly route = inject(ActivatedRoute);
   private readonly notify = inject(NotificationService);
   private readonly inspection = inject(ImpersonationService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   readonly detail = signal<ProfessionalAdminDetail | null>(null);
+  readonly negotiationPolicy = signal<{ enabled: boolean | null } | null>(null);
+  readonly negotiationError = signal('');
+  readonly savingNegotiation = signal(false);
+  negotiationChoice: boolean | null = null;
   readonly loading = signal(true);
   readonly error = signal('');
   readonly section = signal<Section>(
@@ -396,6 +438,7 @@ export class ProfessionalAdminDetailPage {
       .subscribe({
         next: (detail) => {
           this.detail.set(detail);
+          this.loadNegotiation(detail.professional.userId);
           this.loading.set(false);
         },
         error: (error) => {
@@ -404,6 +447,41 @@ export class ProfessionalAdminDetailPage {
         },
       });
   }
+  loadNegotiation(professionalId: string): void {
+    this.negotiationPolicy.set(null);
+    this.negotiationError.set('');
+    this.professionalService
+      .getNegotiationOverride(professionalId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (policy) => {
+          this.negotiationChoice = policy.enabled;
+          this.negotiationPolicy.set(policy);
+        },
+        error: () => this.negotiationError.set('Não foi possível carregar a permissão.'),
+      });
+  }
+
+  saveNegotiation(professionalId: string): void {
+    const policy = this.negotiationPolicy();
+    if (!policy || this.savingNegotiation() || this.negotiationChoice === policy.enabled) return;
+    this.savingNegotiation.set(true);
+    this.negotiationError.set('');
+    this.professionalService
+      .setNegotiationOverride(professionalId, this.negotiationChoice)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.savingNegotiation.set(false)),
+      )
+      .subscribe({
+        next: (saved) => {
+          this.negotiationPolicy.set(saved);
+          this.notify.success('Permissão de renegociação salva.');
+        },
+        error: () => this.negotiationError.set('Não foi possível salvar a permissão.'),
+      });
+  }
+
   openAction(action: NonNullable<ReturnType<typeof this.action>>): void {
     const data = this.detail();
     if (!data) return;

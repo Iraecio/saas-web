@@ -4,7 +4,7 @@ import { roleGuard } from '../../core/guards/role.guard';
 export const PROFESSIONALS_ROUTES: Routes = [
   {
     path: 'my-services',
-    canActivate: [roleGuard(['VOICE_ACTOR'])],
+    canActivate: [roleGuard(['VOICE_ACTOR', 'PRODUCER'])],
     loadComponent: () => import('./pages/my-services/my-services').then((m) => m.MyServicesPage),
   },
   {

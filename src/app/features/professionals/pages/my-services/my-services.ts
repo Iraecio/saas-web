@@ -48,7 +48,7 @@ import { ProfessionalService } from '../../services/professional';
         <div>
           <div class="mb-2 flex items-center gap-2 text-sm font-semibold text-brand">
             <svg [lucideIcon]="LucideMic2" class="size-4"></svg>
-            Painel do locutor
+            Painel profissional
           </div>
           <h1 class="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             Meus Serviços
@@ -104,25 +104,27 @@ import { ProfessionalService } from '../../services/professional';
         </article>
       </section>
 
-      <section
-        class="rounded-2xl border border-blue-200 bg-blue-50/80 p-4 dark:border-blue-900/60 dark:bg-blue-950/20"
-      >
-        <div class="flex gap-3">
-          <svg
-            [lucideIcon]="LucideCircleAlert"
-            class="mt-0.5 size-5 shrink-0 text-blue-600 dark:text-blue-400"
-          ></svg>
-          <div class="text-sm">
-            <p class="font-semibold text-blue-900 dark:text-blue-200">
-              Como funciona a negociação?
-            </p>
-            <p class="mt-1 leading-6 text-blue-800/80 dark:text-blue-300/80">
-              O valor atual continua válido enquanto sua proposta é analisada. A plataforma pode
-              aceitar, recusar ou enviar uma contraproposta para sua decisão.
-            </p>
+      @if (negotiationEnabled()) {
+        <section
+          class="rounded-2xl border border-blue-200 bg-blue-50/80 p-4 dark:border-blue-900/60 dark:bg-blue-950/20"
+        >
+          <div class="flex gap-3">
+            <svg
+              [lucideIcon]="LucideCircleAlert"
+              class="mt-0.5 size-5 shrink-0 text-blue-600 dark:text-blue-400"
+            ></svg>
+            <div class="text-sm">
+              <p class="font-semibold text-blue-900 dark:text-blue-200">
+                Como funciona a negociação?
+              </p>
+              <p class="mt-1 leading-6 text-blue-800/80 dark:text-blue-300/80">
+                O valor atual continua válido enquanto sua proposta é analisada. A plataforma pode
+                aceitar, recusar ou enviar uma contraproposta para sua decisão.
+              </p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      }
 
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex rounded-xl bg-surface-subtle p-1">
@@ -233,20 +235,22 @@ import { ProfessionalService } from '../../services/professional';
                   }
                 </div>
 
-                <div class="mt-5 grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    class="btn-secondary px-3"
-                    [disabled]="
-                      !offering.active ||
-                      !!offering.pendingNegotiationId ||
-                      togglingId() === offering.serviceId
-                    "
-                    (click)="openProposal(offering)"
-                  >
-                    <svg [lucideIcon]="LucideBadgeDollarSign" class="size-4"></svg>
-                    Renegociar
-                  </button>
+                <div class="mt-5 grid gap-2" [class.grid-cols-2]="negotiationEnabled()">
+                  @if (negotiationEnabled()) {
+                    <button
+                      type="button"
+                      class="btn-secondary px-3"
+                      [disabled]="
+                        !offering.active ||
+                        !!offering.pendingNegotiationId ||
+                        togglingId() === offering.serviceId
+                      "
+                      (click)="openProposal(offering)"
+                    >
+                      <svg [lucideIcon]="LucideBadgeDollarSign" class="size-4"></svg>
+                      Renegociar
+                    </button>
+                  }
                   <button
                     type="button"
                     class="btn-ghost border border-border px-3"
@@ -369,7 +373,7 @@ import { ProfessionalService } from '../../services/professional';
       }
     </main>
 
-    @if (proposalService(); as service) {
+    @if (negotiationEnabled() && proposalService(); as service) {
       <div
         class="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm"
         (click)="closeProposal()"
@@ -567,6 +571,7 @@ export class MyServicesPage implements OnInit {
   readonly historyLoadingId = signal<string | null>(null);
   readonly decidingId = signal<string | null>(null);
 
+  readonly negotiationEnabled = signal(false);
   readonly proposalService = signal<ProfessionalOffering | null>(null);
   readonly proposalError = signal('');
   readonly submittingProposal = signal(false);
@@ -612,10 +617,18 @@ export class MyServicesPage implements OnInit {
   }
 
   loadOfferings(): void {
+    this.professionalService
+      .getNegotiationPolicy()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (policy) => this.negotiationEnabled.set(policy.enabled),
+        error: () => this.negotiationEnabled.set(false),
+      });
+
     const professionalId = this.appState.user()?.id;
     if (!professionalId) {
       this.loading.set(false);
-      this.loadError.set('Não foi possível identificar o locutor autenticado.');
+      this.loadError.set('Não foi possível identificar o profissional autenticado.');
       return;
     }
     this.loading.set(true);
@@ -662,7 +675,7 @@ export class MyServicesPage implements OnInit {
   }
 
   openProposal(offering: ProfessionalOffering): void {
-    if (!offering.active || offering.pendingNegotiationId) return;
+    if (!this.negotiationEnabled() || !offering.active || offering.pendingNegotiationId) return;
     this.proposalService.set(offering);
     this.proposedPrice = (offering.priceCents / 100).toFixed(2).replace('.', ',');
     this.proposalNotes = '';
@@ -678,7 +691,7 @@ export class MyServicesPage implements OnInit {
     const professionalId = this.appState.user()?.id;
     const offering = this.proposalService();
     const proposedPriceCents = this.parsePriceToCents(this.proposedPrice);
-    if (!professionalId || !offering) return;
+    if (!professionalId || !offering || !this.negotiationEnabled()) return;
     if (!proposedPriceCents || proposedPriceCents <= 0) {
       this.proposalError.set('Informe um valor válido maior que zero.');
       return;
@@ -757,7 +770,11 @@ export class MyServicesPage implements OnInit {
   }
 
   canDecide(negotiation: ServicePriceNegotiation): boolean {
-    return negotiation.status === 'PENDING' && negotiation.initiator === 'MANAGER';
+    return (
+      this.negotiationEnabled() &&
+      negotiation.status === 'PENDING' &&
+      negotiation.initiator === 'MANAGER'
+    );
   }
 
   decide(
@@ -766,7 +783,7 @@ export class MyServicesPage implements OnInit {
     decision: 'accept' | 'reject',
   ): void {
     const professionalId = this.appState.user()?.id;
-    if (!professionalId || this.decidingId()) return;
+    if (!professionalId || this.decidingId() || !this.canDecide(negotiation)) return;
     this.decidingId.set(negotiation.id);
     this.professionalService
       .decideNegotiation(professionalId, offering.serviceId, negotiation.id, decision)

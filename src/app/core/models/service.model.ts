@@ -39,8 +39,10 @@ export interface CreateServiceDto {
   maxDurationSeconds?: number;
 }
 
-// `confirmImpact` é obrigatório ao alterar creditCost/maxRevisions.
-export interface UpdateServiceDto extends Partial<CreateServiceDto> {
+// Tipo de profissional e escopo são definidos na criação.
+export interface UpdateServiceDto extends Partial<
+  Omit<CreateServiceDto, 'professionalRole' | 'scope'>
+> {
   confirmImpact?: boolean;
 }
 

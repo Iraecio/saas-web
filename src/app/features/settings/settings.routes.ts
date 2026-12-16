@@ -29,6 +29,14 @@ export const SETTINGS_ROUTES: Routes = [
         loadComponent: () => import('./pages/payment/payment').then((m) => m.PaymentSettingsPage),
       },
       {
+        path: 'renegociacao',
+        canActivate: [roleGuard(['SUPER_ADMIN'])],
+        loadComponent: () =>
+          import('./pages/negotiation-policy/negotiation-policy').then(
+            (m) => m.NegotiationPolicyPage,
+          ),
+      },
+      {
         path: 'valor-creditos',
         canActivate: [roleGuard(['SUPER_ADMIN'])],
         loadComponent: () =>

@@ -84,6 +84,30 @@ export class ProfessionalService {
     return this.api.put<Professional>(`/professionals/${type}/${id}/scope`, dto);
   }
 
+  getNegotiationPolicy(): Observable<{ enabled: boolean }> {
+    return this.api.get<{ enabled: boolean }>('/professionals/negotiation-policy');
+  }
+
+  setNegotiationPolicy(enabled: boolean): Observable<{ enabled: boolean }> {
+    return this.api.put<{ enabled: boolean }>('/professionals/negotiation-policy', { enabled });
+  }
+
+  getNegotiationOverride(professionalId: string): Observable<{ enabled: boolean | null }> {
+    return this.api.get<{ enabled: boolean | null }>(
+      `/professionals/${professionalId}/negotiation-policy`,
+    );
+  }
+
+  setNegotiationOverride(
+    professionalId: string,
+    enabled: boolean | null,
+  ): Observable<{ enabled: boolean | null }> {
+    return this.api.put<{ enabled: boolean | null }>(
+      `/professionals/${professionalId}/negotiation-policy`,
+      { enabled },
+    );
+  }
+
   listOfferings(professionalId: string): Observable<ProfessionalOffering[]> {
     return this.api.get<ProfessionalOffering[]>(`/professionals/${professionalId}/services`);
   }

@@ -86,7 +86,7 @@ import {
           <div
             class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-300"
           >
-            Você alterou campos comerciais (custo, repasse ou revisões). A mudança afetará
+            Você alterou campos que afetam o serviço (custo, repasse, revisões ou duração). A mudança afetará
             <strong>novos pedidos</strong>. Ao salvar, a confirmação de impacto será enviada.
           </div>
         }
@@ -137,6 +137,7 @@ export class ServiceFormPage {
   constructor() {
     const id = this.serviceId();
     if (id) {
+      this.form.controls.professionalRole.disable();
       this.catalog
         .getById(id)
         .pipe(takeUntilDestroyed(this.destroyRef))
@@ -182,7 +183,6 @@ export class ServiceFormPage {
       const dto: UpdateServiceDto = {
         name: raw.name!,
         description: raw.description ?? undefined,
-        professionalRole: raw.professionalRole!,
         creditCost: raw.creditCost!,
         defaultPayoutCents: raw.defaultPayoutCents!,
         maxRevisions: raw.maxRevisions!,

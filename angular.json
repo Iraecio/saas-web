@@ -25,6 +25,7 @@
           },
           "configurations": {
             "production": {
+              "security": { "allowedHosts": ["123voz.com.br", "www.123voz.com.br"] },
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",

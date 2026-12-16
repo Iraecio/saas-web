@@ -2,7 +2,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/saas-web/browser",
   "functions": {
-    "api/handler.ts": {
+    "api/handler.mjs": {
       "maxDuration": 60,
       "includeFiles": "dist/saas-web/server/**"
     }

@@ -83,13 +83,9 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
   ],
 };
 
-const DIRECT_CLIENT_MENU: MenuItem[] = [
-  { icon: '📊', label: 'Dashboard', route: '/admin/dashboard' },
-  { icon: '➕', label: 'Novo Pedido', route: '/admin/orders/new' },
-  { icon: '📦', label: 'Meus Pedidos', route: '/admin/orders' },
-  { icon: '💳', label: 'Minha Carteira', route: '/admin/wallet' },
-  { icon: '🎯', label: 'Solicitar Upgrade', route: '/admin/role-requests/new' },
-  { icon: '📋', label: 'Minhas Solicitações', route: '/admin/role-requests/my' },
+const APPLICANT_MENU: MenuItem[] = [
+  { icon: '🎯', label: 'Solicitar papel profissional', route: '/admin/role-requests/new' },
+  { icon: '📋', label: 'Minhas solicitações', route: '/admin/role-requests/my' },
 ];
 
 @Component({
@@ -174,11 +170,12 @@ export class SidebarComponent {
     const user = this.appState.user();
     if (!user?.role) return [];
     const role = this.inspection.effectiveRole() ?? user.role;
-    if (role === 'CLIENT' && !user.resellerId) return DIRECT_CLIENT_MENU;
+    if (this.appState.isProfessionalApplicant()) return APPLICANT_MENU;
     return MENU_BY_ROLE[role] ?? [];
   });
 
   readonly roleLabel = computed((): string => {
+    if (this.appState.isProfessionalApplicant()) return 'Candidato a profissional';
     const labels: Record<UserRole, string> = {
       SUPER_ADMIN: 'Super Admin',
       ADMIN: 'Administrador',

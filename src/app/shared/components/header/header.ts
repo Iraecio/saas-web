@@ -157,14 +157,20 @@ import { WalletService } from '../../../features/wallet/services/wallet';
                 class="kuber-popover absolute right-0 z-50 mt-2 w-56 py-1 text-foreground"
                 (click)="$event.stopPropagation()"
               >
-                <a routerLink="/admin/settings" class="menu-item" (click)="userMenuOpen.set(false)">
-                  <svg [lucideIcon]="LucideSettings" class="size-4"></svg>
-                  Configuração
-                </a>
-                <a routerLink="/admin/wallet" class="menu-item" (click)="userMenuOpen.set(false)">
-                  <svg [lucideIcon]="LucideWalletCards" class="size-4"></svg>
-                  Minha Carteira
-                </a>
+                @if (!appState.isProfessionalApplicant()) {
+                  <a
+                    routerLink="/admin/settings"
+                    class="menu-item"
+                    (click)="userMenuOpen.set(false)"
+                  >
+                    <svg [lucideIcon]="LucideSettings" class="size-4"></svg>
+                    Configuração
+                  </a>
+                  <a routerLink="/admin/wallet" class="menu-item" (click)="userMenuOpen.set(false)">
+                    <svg [lucideIcon]="LucideWalletCards" class="size-4"></svg>
+                    Minha Carteira
+                  </a>
+                }
                 <button
                   type="button"
                   class="menu-item w-full text-red-600 dark:text-red-400"
@@ -255,7 +261,7 @@ export class HeaderComponent implements OnInit {
   }
 
   protected isClient(): boolean {
-    return this.appState.userRole() === 'CLIENT';
+    return this.appState.userRole() === 'CLIENT' && !this.appState.isProfessionalApplicant();
   }
 
   protected toggleUserMenu(event: Event): void {

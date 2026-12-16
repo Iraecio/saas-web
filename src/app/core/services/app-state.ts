@@ -21,6 +21,10 @@ export class AppStateService {
 
   readonly isAuthenticated = computed(() => this.userSignal() !== null);
   readonly userRole = computed(() => this.userSignal()?.role ?? null);
+  readonly isProfessionalApplicant = computed(() => {
+    const user = this.user();
+    return user?.role === 'CLIENT' && !user.resellerId;
+  });
   readonly userName = computed(
     () => this.userSignal()?.name ?? this.userSignal()?.email ?? 'Usuário',
   );

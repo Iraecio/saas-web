@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { professionalApplicantGuard } from './core/guards/professional-applicant.guard';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
 
@@ -12,6 +13,7 @@ export const routes: Routes = [
   {
     path: 'admin',
     canActivate: [authGuard],
+    canActivateChild: [professionalApplicantGuard],
     loadComponent: () =>
       import('./layouts/admin-layout/admin-layout').then((m) => m.AdminLayoutComponent),
     children: [

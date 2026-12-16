@@ -1,12 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -53,10 +46,10 @@ const SPECIALTIES = [
             Apenas usuários cadastrados diretamente no SaaS podem solicitar mudança de papel.
           </p>
           <a
-            routerLink="/admin/dashboard"
+            routerLink="/admin/role-requests/my"
             class="mt-4 inline-block text-sm font-semibold text-red-700 hover:underline dark:text-red-400"
           >
-            ← Voltar ao dashboard
+            ← Minhas solicitações
           </a>
         </div>
       } @else {
@@ -173,34 +166,6 @@ const SPECIALTIES = [
             </fieldset>
           }
 
-          <!-- Campos para RESELLER -->
-          @if (selectedRole() === 'RESELLER') {
-            <fieldset
-              class="space-y-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700"
-            >
-              <legend class="px-2 text-sm font-semibold text-violet-700 dark:text-violet-400">
-                🏢 Dados de revendedor
-              </legend>
-
-              <div>
-                <label
-                  class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2"
-                >
-                  Nome da empresa <span class="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  formControlName="companyName"
-                  placeholder="Razão social ou nome fantasia"
-                  class="w-full rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
-                />
-                @if (form.get('companyName')?.invalid && form.get('companyName')?.touched) {
-                  <p class="mt-1 text-xs text-red-500">Nome da empresa é obrigatório.</p>
-                }
-              </div>
-            </fieldset>
-          }
-
           <!-- Campos para PRODUCER -->
           @if (selectedRole() === 'PRODUCER') {
             <fieldset
@@ -246,7 +211,7 @@ const SPECIALTIES = [
             class="flex items-center justify-end gap-3 pt-4 border-t border-neutral-200 dark:border-neutral-700"
           >
             <a
-              routerLink="/admin/dashboard"
+              routerLink="/admin/role-requests/my"
               class="rounded-lg px-4 py-2 text-sm font-semibold text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-700"
             >
               Cancelar
@@ -282,10 +247,7 @@ export class RoleRequestFormComponent {
   protected readonly error = signal<string | undefined>(undefined);
   protected readonly voiceStyles = signal<string[]>([]);
 
-  protected readonly isEligible = computed(() => {
-    const user = this.appState.user();
-    return !!user && user.role === 'CLIENT' && !user.resellerId;
-  });
+  protected readonly isEligible = this.appState.isProfessionalApplicant;
 
   protected readonly roleOptions = [
     {
@@ -293,12 +255,6 @@ export class RoleRequestFormComponent {
       label: 'Locutor',
       icon: '🎙️',
       description: 'Locuções, narrações e vinhetas',
-    },
-    {
-      id: 'RESELLER' as RequestableRole,
-      label: 'Revendedor',
-      icon: '🏢',
-      description: 'Gerencie clientes próprios',
     },
     {
       id: 'PRODUCER' as RequestableRole,
@@ -318,7 +274,6 @@ export class RoleRequestFormComponent {
       [Validators.required, Validators.minLength(20), Validators.maxLength(2000)],
     ],
     portfolioNotes: [''],
-    companyName: [''],
     specialty: [''],
   });
 
@@ -341,20 +296,14 @@ export class RoleRequestFormComponent {
   }
 
   private applyConditionalValidators(role: RequestableRole): void {
-    const company = this.form.controls.companyName;
     const specialty = this.form.controls.specialty;
 
-    company.clearValidators();
     specialty.clearValidators();
 
-    if (role === 'RESELLER') {
-      company.setValidators([Validators.required, Validators.maxLength(200)]);
-    }
     if (role === 'PRODUCER') {
       specialty.setValidators([Validators.required]);
     }
 
-    company.updateValueAndValidity({ emitEvent: false });
     specialty.updateValueAndValidity({ emitEvent: false });
   }
 
@@ -371,7 +320,6 @@ export class RoleRequestFormComponent {
       requestedRole: value.requestedRole,
       justification: value.justification,
       portfolioNotes: value.portfolioNotes || undefined,
-      companyName: value.companyName || undefined,
       specialty: value.specialty || undefined,
       voiceStyles: value.requestedRole === 'VOICE_ACTOR' ? this.voiceStyles() : undefined,
     };

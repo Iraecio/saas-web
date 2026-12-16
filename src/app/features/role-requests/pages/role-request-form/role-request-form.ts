@@ -166,6 +166,34 @@ const SPECIALTIES = [
             </fieldset>
           }
 
+          <!-- Campos para RESELLER -->
+          @if (selectedRole() === 'RESELLER') {
+            <fieldset
+              class="space-y-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700"
+            >
+              <legend class="px-2 text-sm font-semibold text-violet-700 dark:text-violet-400">
+                🏢 Dados de revendedor
+              </legend>
+
+              <div>
+                <label
+                  class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2"
+                >
+                  Nome da empresa <span class="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  formControlName="companyName"
+                  placeholder="Razão social ou nome fantasia"
+                  class="w-full rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                />
+                @if (form.get('companyName')?.invalid && form.get('companyName')?.touched) {
+                  <p class="mt-1 text-xs text-red-500">Nome da empresa é obrigatório.</p>
+                }
+              </div>
+            </fieldset>
+          }
+
           <!-- Campos para PRODUCER -->
           @if (selectedRole() === 'PRODUCER') {
             <fieldset
@@ -257,6 +285,12 @@ export class RoleRequestFormComponent {
       description: 'Locuções, narrações e vinhetas',
     },
     {
+      id: 'RESELLER' as RequestableRole,
+      label: 'Revendedor',
+      icon: '🏢',
+      description: 'Gerencie clientes próprios',
+    },
+    {
       id: 'PRODUCER' as RequestableRole,
       label: 'Produtor',
       icon: '🎬',
@@ -274,6 +308,7 @@ export class RoleRequestFormComponent {
       [Validators.required, Validators.minLength(20), Validators.maxLength(2000)],
     ],
     portfolioNotes: [''],
+    companyName: [''],
     specialty: [''],
   });
 
@@ -296,14 +331,21 @@ export class RoleRequestFormComponent {
   }
 
   private applyConditionalValidators(role: RequestableRole): void {
+    const company = this.form.controls.companyName;
     const specialty = this.form.controls.specialty;
 
+    company.clearValidators();
     specialty.clearValidators();
+
+    if (role === 'RESELLER') {
+      company.setValidators([Validators.required, Validators.maxLength(200)]);
+    }
 
     if (role === 'PRODUCER') {
       specialty.setValidators([Validators.required]);
     }
 
+    company.updateValueAndValidity({ emitEvent: false });
     specialty.updateValueAndValidity({ emitEvent: false });
   }
 
@@ -320,6 +362,7 @@ export class RoleRequestFormComponent {
       requestedRole: value.requestedRole,
       justification: value.justification,
       portfolioNotes: value.portfolioNotes || undefined,
+      companyName: value.requestedRole === 'RESELLER' ? value.companyName : undefined,
       specialty: value.specialty || undefined,
       voiceStyles: value.requestedRole === 'VOICE_ACTOR' ? this.voiceStyles() : undefined,
     };

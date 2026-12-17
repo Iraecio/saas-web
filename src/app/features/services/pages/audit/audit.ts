@@ -11,7 +11,7 @@ import { ServiceAuditEntry } from '../../../../core/models/service.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, DatePipe, JsonPipe],
   template: `
-    <main class="min-h-full bg-canvas px-4 py-6 sm:px-6 lg:py-10">
+    <div class="page-root min-h-full bg-canvas px-4 py-6 sm:px-6 lg:py-10">
       <div class="mx-auto max-w-4xl space-y-7">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -56,7 +56,7 @@ import { ServiceAuditEntry } from '../../../../core/models/service.model';
           </ol>
         }
       </div>
-    </main>
+    </div>
   `,
 })
 export class ServiceAuditPage {

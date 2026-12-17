@@ -20,7 +20,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, FormsModule, RouterLink],
   template: `
-    <main class="mx-auto max-w-[1600px] space-y-5 p-4 sm:p-6 lg:p-8">
+    <div class="page-root mx-auto max-w-[1600px] space-y-5 p-4 sm:p-6 lg:p-8">
       <header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">
@@ -387,7 +387,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
         </nav>
       }
       <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
-    </main>
+    </div>
   `,
 })
 export class OrderAdminListPage {

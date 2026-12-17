@@ -263,7 +263,8 @@ interface PendingConfirmation {
     `,
   ],
   template: `
-    <main
+    <div
+      class="page-root"
       class="mx-auto max-w-[90rem] space-y-6 px-4 py-5 sm:px-6 sm:py-8"
       [attr.aria-busy]="loading()"
     >
@@ -322,13 +323,19 @@ interface PendingConfirmation {
       }
 
       @if (loading() && !overview()) {
-        <section class="grid min-[26rem]:grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Carregando resumo">
+        <section
+          class="grid min-[26rem]:grid-cols-2 gap-3 lg:grid-cols-4"
+          aria-label="Carregando resumo"
+        >
           @for (_ of [1, 2, 3, 4]; track _) {
             <div class="panel h-28 animate-pulse bg-slate-100 dark:bg-slate-800"></div>
           }
         </section>
       } @else if (overview(); as data) {
-        <section class="grid min-[26rem]:grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumo financeiro">
+        <section
+          class="grid min-[26rem]:grid-cols-2 gap-3 lg:grid-cols-4"
+          aria-label="Resumo financeiro"
+        >
           <article class="panel metric-card">
             <div class="flex items-center gap-2">
               <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 sm:text-sm">
@@ -716,7 +723,7 @@ interface PendingConfirmation {
           </ul>
         }
       </section>
-    </main>
+    </div>
 
     @if (preview(); as item) {
       <div

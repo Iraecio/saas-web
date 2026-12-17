@@ -12,7 +12,7 @@ import { OrderAdminService } from '../../services/order-admin';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, RouterLink],
   template: `
-    <main class="mx-auto max-w-7xl space-y-5 p-4 sm:p-6 lg:p-8">
+    <div class="page-root mx-auto max-w-7xl space-y-5 p-4 sm:p-6 lg:p-8">
       <nav aria-label="Breadcrumb">
         <a
           class="text-sm text-neutral-500 underline-offset-4 hover:underline"
@@ -174,7 +174,7 @@ import { OrderAdminService } from '../../services/order-admin';
         </section>
         <p class="sr-only" aria-live="polite">{{ announcement() }}</p>
       }
-    </main>
+    </div>
   `,
 })
 export class OrderAdminDetailPage {

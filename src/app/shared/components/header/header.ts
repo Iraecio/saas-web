@@ -3,213 +3,334 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  HostListener,
+  ElementRef,
   OnInit,
+  computed,
   inject,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
+import {
+  CdkConnectedOverlay,
+  CdkOverlayOrigin,
+  type ConnectedPosition,
+} from '@angular/cdk/overlay';
 import { Router, RouterLink } from '@angular/router';
 import {
-  LucideMenu,
-  LucideSun,
-  LucideMoon,
   LucideBell,
   LucideChevronDown,
   LucideCircleDollarSign,
-  LucideLogOut,
-  LucideSettings,
-  LucideWalletCards,
   LucideDynamicIcon,
+  LucideLogOut,
+  LucideMenu,
+  LucideMoon,
+  LucideSettings,
+  LucideSun,
+  LucideWalletCards,
 } from '@lucide/angular';
 import { WalletNotification } from '../../../core/models/wallet.model';
+import { roleLabel } from '../../../core/models/user-role-presentation';
 import { AppStateService } from '../../../core/services/app-state';
 import { AuthService } from '../../../core/services/auth';
 import { WalletService } from '../../../features/wallet/services/wallet';
 
+const BELOW_END: ConnectedPosition[] = [
+  { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 8 },
+  { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -8 },
+];
+
 @Component({
   selector: 'app-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, DecimalPipe, LucideDynamicIcon, RouterLink],
+  imports: [
+    DatePipe,
+    DecimalPipe,
+    LucideDynamicIcon,
+    RouterLink,
+    CdkMenu,
+    CdkMenuItem,
+    CdkMenuTrigger,
+    CdkConnectedOverlay,
+    CdkOverlayOrigin,
+  ],
   template: `
-    <header
-      class="relative z-20 flex h-[var(--ui-header-height)] shrink-0 items-center justify-between border-b border-white/10 bg-brand-navy px-2 text-white shadow-sm sm:px-6"
-    >
+    <header class="app-header">
       <button
         type="button"
-        class="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-white/85 transition-colors hover:bg-white/12 hover:text-white"
+        class="header-btn"
         (click)="toggleSidebar.emit()"
         aria-label="Alternar menu de navegação"
       >
-        <svg [lucideIcon]="LucideMenu" class="size-5" aria-hidden="true"></svg>
+        <svg [lucideIcon]="icons.menu" class="size-5" aria-hidden="true"></svg>
       </button>
 
-      <div class="flex min-w-0 items-center gap-1 sm:gap-3">
+      <div class="flex min-w-0 items-center gap-1 sm:gap-2">
         @if (isClient()) {
           <a
             routerLink="/admin/wallet"
-            class="flex min-h-11 min-w-0 items-center gap-1.5 rounded-md bg-white/12 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/18"
-            aria-label="Abrir minha carteira"
+            class="header-btn header-btn--pill"
+            [attr.aria-label]="'Minha carteira: ' + availableCredits() + ' créditos'"
           >
-            <svg [lucideIcon]="LucideCircleDollarSign" class="size-5"></svg>
+            <svg [lucideIcon]="icons.credits" class="size-5" aria-hidden="true"></svg>
             @if (loadingWallet()) {
-              <span class="h-4 w-8 animate-pulse rounded bg-neutral-200 dark:bg-neutral-700"></span>
+              <span class="h-4 w-8 animate-pulse rounded-sm bg-white/15"></span>
             } @else {
-              <span class="truncate">{{ availableCredits() | number: '1.0-0' }}</span>
-              <span class="hidden font-normal text-white/70 sm:inline">créditos</span>
+              <span class="truncate font-semibold tabular-nums">{{
+                availableCredits() | number: '1.0-0'
+              }}</span>
+              <span class="hidden text-white/65 sm:inline">créditos</span>
             }
           </a>
 
-          <div class="relative">
-            <button
-              type="button"
-              class="relative inline-flex size-11 shrink-0 items-center justify-center rounded-md text-white/85 transition-colors hover:bg-white/12 hover:text-white"
-              (click)="toggleNotifications($event)"
-              [attr.aria-expanded]="notificationsOpen()"
+          <button
+            type="button"
+            class="header-btn relative"
+            cdkOverlayOrigin
+            #notificationsOrigin="cdkOverlayOrigin"
+            #notificationsTrigger
+            (click)="notificationsOpen.set(!notificationsOpen())"
+            [attr.aria-expanded]="notificationsOpen()"
+            aria-haspopup="dialog"
+            [attr.aria-label]="
+              notifications().length
+                ? 'Notificações: ' + notifications().length + ' novas'
+                : 'Notificações'
+            "
+          >
+            <svg [lucideIcon]="icons.bell" class="size-5" aria-hidden="true"></svg>
+            @if (notifications().length) {
+              <span class="signal-count" aria-hidden="true">
+                {{ notifications().length > 9 ? '9+' : notifications().length }}
+              </span>
+            }
+          </button>
+
+          <ng-template
+            cdkConnectedOverlay
+            [cdkConnectedOverlayOrigin]="notificationsOrigin"
+            [cdkConnectedOverlayOpen]="notificationsOpen()"
+            [cdkConnectedOverlayPositions]="positions"
+            [cdkConnectedOverlayViewportMargin]="12"
+            cdkConnectedOverlayTransformOriginOn=".ui-popover"
+            (overlayOutsideClick)="closeNotifications($event)"
+            (overlayKeydown)="onNotificationsKeydown($event)"
+            (detach)="notificationsOpen.set(false)"
+          >
+            <section
+              class="ui-popover flex max-h-[min(28rem,calc(100dvh-6rem))] w-[min(22rem,calc(100vw-1.5rem))] flex-col"
+              role="dialog"
               aria-label="Notificações"
             >
-              <svg [lucideIcon]="LucideBell" class="size-5"></svg>
-              @if (notifications().length) {
-                <span
-                  class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white"
-                >
-                  {{ notifications().length > 9 ? '9+' : notifications().length }}
-                </span>
-              }
-            </button>
-
-            @if (notificationsOpen()) {
-              <div
-                class="kuber-popover max-h-[calc(100dvh-var(--ui-header-height)-1rem)] overflow-y-auto fixed right-3 top-[var(--ui-header-height)] z-50 mt-2 w-80 max-w-[calc(100vw-1.5rem)] md:absolute md:right-0 md:top-full"
-                (click)="$event.stopPropagation()"
-              >
-                <div class="border-b border-border px-4 py-3">
-                  <p class="font-semibold text-foreground">Notificações</p>
-                </div>
-                <div class="max-h-[min(20rem,calc(100dvh-13rem))] overflow-y-auto">
-                  @if (loadingNotifications()) {
-                    <p class="px-4 py-6 text-center text-sm text-neutral-500">Carregando...</p>
-                  } @else if (!notifications().length) {
-                    <p class="px-4 py-6 text-center text-sm text-neutral-500">
-                      Nenhuma notificação no momento.
-                    </p>
-                  } @else {
+              <header class="border-b border-border px-4 py-3">
+                <h2 class="text-sm">Notificações</h2>
+              </header>
+              <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                @if (loadingNotifications()) {
+                  <p class="px-4 py-8 text-center text-sm text-muted">Carregando notificações…</p>
+                } @else if (!notifications().length) {
+                  <p class="px-4 py-8 text-center text-sm text-muted">
+                    Nenhuma notificação no momento.
+                  </p>
+                } @else {
+                  <ul>
                     @for (notification of notifications(); track notification.createdAt) {
-                      <div
-                        class="border-b border-border px-4 py-3 transition-colors last:border-0 hover:bg-surface-subtle"
-                      >
-                        <p class="text-sm text-foreground">
-                          {{ notification.message }}
-                        </p>
-                        <p class="mt-1 text-xs text-muted">
+                      <li class="border-b border-border px-4 py-3 last:border-0">
+                        <p class="text-sm">{{ notification.message }}</p>
+                        <p class="mt-1 text-xs text-muted tabular-nums">
                           {{ notification.createdAt | date: 'dd/MM/yyyy HH:mm' }}
                         </p>
-                      </div>
+                      </li>
                     }
-                  }
-                </div>
-                <a
-                  routerLink="/admin/wallet"
-                  class="block border-t border-border px-4 py-2.5 text-center text-sm font-medium text-brand transition-colors hover:bg-surface-subtle"
-                  (click)="notificationsOpen.set(false)"
-                >
-                  Ver minha carteira
-                </a>
+                  </ul>
+                }
               </div>
-            }
-          </div>
+              <a
+                routerLink="/admin/wallet"
+                class="block border-t border-border px-4 py-3 text-center text-sm font-medium text-brand hover:bg-surface-subtle"
+                (click)="notificationsOpen.set(false)"
+              >
+                Ver minha carteira
+              </a>
+            </section>
+          </ng-template>
         }
 
         <button
           type="button"
-          class="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-white/85 transition-colors hover:bg-white/12 hover:text-white"
+          class="header-btn"
           (click)="appState.toggleTheme()"
-          [attr.aria-label]="appState.theme() === 'dark' ? 'Tema claro' : 'Tema escuro'"
+          [attr.aria-label]="appState.theme() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'"
         >
           <svg
-            [lucideIcon]="appState.theme() === 'dark' ? LucideSun : LucideMoon"
+            [lucideIcon]="appState.theme() === 'dark' ? icons.sun : icons.moon"
             class="size-5"
             aria-hidden="true"
           ></svg>
         </button>
 
         @if (appState.user(); as user) {
-          <div class="relative shrink-0 border-l border-white/20 pl-1 sm:pl-3">
-            <button
-              type="button"
-              class="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-1 sm:px-2 py-1.5 text-left transition-colors hover:bg-white/12"
-              (click)="toggleUserMenu($event)"
-              [attr.aria-expanded]="userMenuOpen()"
-              aria-label="Abrir menu do usuário"
+          <div class="ml-1 h-8 w-px bg-white/15 sm:ml-2" aria-hidden="true"></div>
+          <button
+            type="button"
+            class="header-btn header-btn--user"
+            [cdkMenuTriggerFor]="userMenu"
+            [cdkMenuPosition]="positions"
+            cdkMenuTriggerTransformOriginOn=".ui-menu"
+            aria-label="Abrir menu do usuário"
+          >
+            <span class="hidden min-w-0 text-right sm:block">
+              <span class="block max-w-44 truncate text-sm font-medium text-white">
+                {{ user.name || user.email }}
+              </span>
+              @if (roleText()) {
+                <span class="block text-xs text-white/60">{{ roleText() }}</span>
+              }
+            </span>
+            <span
+              class="grid size-9 shrink-0 place-items-center rounded-md bg-white/12 text-sm font-semibold text-white ring-1 ring-white/15 ring-inset"
+              aria-hidden="true"
             >
-              <div class="hidden text-right sm:block">
-                <p class="max-w-44 truncate text-sm font-medium text-white">
-                  {{ user.name || user.email }}
-                </p>
-                @if (user.role !== 'CLIENT') {
-                  <p class="text-xs text-white/65">{{ user.role }}</p>
-                }
-              </div>
-              <div
-                class="flex size-9 items-center justify-center rounded-lg bg-white/16 text-sm font-semibold text-white ring-1 ring-white/15"
-              >
-                {{ (user.name || user.email)[0].toUpperCase() }}
-              </div>
-              <svg
-                [lucideIcon]="LucideChevronDown"
-                class="hidden size-4 text-white/70 sm:block"
-              ></svg>
-            </button>
+              {{ (user.name || user.email)[0].toUpperCase() }}
+            </span>
+            <svg
+              [lucideIcon]="icons.chevron"
+              class="hidden size-4 text-white/60 sm:block"
+              aria-hidden="true"
+            ></svg>
+          </button>
 
-            @if (userMenuOpen()) {
-              <div
-                class="kuber-popover max-h-[calc(100dvh-var(--ui-header-height)-1rem)] overflow-y-auto absolute right-0 z-50 mt-2 w-56 py-1 text-foreground"
-                (click)="$event.stopPropagation()"
-              >
-                @if (!appState.isProfessionalApplicant()) {
-                  <a
-                    routerLink="/admin/settings"
-                    class="menu-item"
-                    (click)="userMenuOpen.set(false)"
-                  >
-                    <svg [lucideIcon]="LucideSettings" class="size-4"></svg>
-                    Configuração
-                  </a>
-                  <a routerLink="/admin/wallet" class="menu-item" (click)="userMenuOpen.set(false)">
-                    <svg [lucideIcon]="LucideWalletCards" class="size-4"></svg>
-                    Minha Carteira
-                  </a>
+          <ng-template #userMenu>
+            <div class="ui-menu" cdkMenu>
+              <div class="px-3 pt-2 pb-2.5 sm:hidden">
+                <p class="truncate text-sm font-medium">{{ user.name || user.email }}</p>
+                @if (roleText()) {
+                  <p class="text-xs text-muted">{{ roleText() }}</p>
                 }
-                <button
-                  type="button"
-                  class="menu-item w-full text-red-600 dark:text-red-400"
-                  [disabled]="loggingOut()"
-                  (click)="handleLogout()"
-                >
-                  <svg [lucideIcon]="LucideLogOut" class="size-4"></svg>
-                  {{ loggingOut() ? 'Saindo...' : 'Sair' }}
-                </button>
               </div>
-            }
-          </div>
+              <div class="ui-menu__separator sm:hidden" role="separator"></div>
+              @if (!appState.isProfessionalApplicant()) {
+                <a routerLink="/admin/settings" class="ui-menu__item" cdkMenuItem>
+                  <svg [lucideIcon]="icons.settings" aria-hidden="true"></svg>
+                  Configurações
+                </a>
+                <a routerLink="/admin/wallet" class="ui-menu__item" cdkMenuItem>
+                  <svg [lucideIcon]="icons.wallet" aria-hidden="true"></svg>
+                  Minha carteira
+                </a>
+                <div class="ui-menu__separator" role="separator"></div>
+              }
+              <button
+                type="button"
+                class="ui-menu__item ui-menu__item--danger"
+                cdkMenuItem
+                [cdkMenuItemDisabled]="loggingOut()"
+                (cdkMenuItemTriggered)="handleLogout()"
+              >
+                <svg [lucideIcon]="icons.logout" aria-hidden="true"></svg>
+                {{ loggingOut() ? 'Saindo…' : 'Sair' }}
+              </button>
+            </div>
+          </ng-template>
         }
       </div>
     </header>
   `,
   styles: `
-    .menu-item {
+    .app-header {
+      position: relative;
+      z-index: 20;
       display: flex;
+      flex-shrink: 0;
       align-items: center;
-      gap: 0.625rem;
-      padding: 0.625rem 0.875rem;
-      font-size: 0.875rem;
-      color: var(--ui-foreground);
-      transition: background-color 150ms;
+      justify-content: space-between;
+      height: calc(var(--ui-header-height) + env(safe-area-inset-top, 0px));
+      padding: env(safe-area-inset-top, 0px) max(0.5rem, env(safe-area-inset-right, 0px)) 0
+        max(0.5rem, env(safe-area-inset-left, 0px));
+      background: var(--brand-navy);
+      color: #fff;
+      box-shadow: inset 0 -1px 0 rgb(255 255 255 / 8%);
     }
-    .menu-item:hover {
-      background-color: var(--ui-surface-subtle);
-      color: var(--ui-primary);
+
+    @media (width >= 40rem) {
+      .app-header {
+        padding-inline: 1.5rem;
+      }
+    }
+
+    .header-btn {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      border-radius: var(--ui-radius-md);
+      color: rgb(255 255 255 / 85%);
+      font-size: 0.875rem;
+      transition:
+        background-color var(--ui-dur-hover) ease,
+        color var(--ui-dur-hover) ease,
+        transform var(--ui-dur-press) var(--ui-ease-out);
+      --ui-focus: var(--brand-cyan);
+    }
+
+    .header-btn[aria-expanded='true'] {
+      background: rgb(255 255 255 / 12%);
+      color: #fff;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .header-btn:hover {
+        background: rgb(255 255 255 / 10%);
+        color: #fff;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .header-btn:active {
+        transform: scale(0.97);
+      }
+    }
+
+    .header-btn--pill {
+      min-width: 0;
+      padding-inline: 0.75rem;
+      background: rgb(255 255 255 / 9%);
+      color: #fff;
+    }
+
+    .header-btn--user {
+      padding-inline: 0.25rem;
+      text-align: left;
+    }
+
+    @media (width >= 40rem) {
+      .header-btn--user {
+        padding-inline: 0.5rem;
+      }
+    }
+
+    /* Contador de notificações: o "sinal" ciano sobre o marinho */
+    .signal-count {
+      position: absolute;
+      top: 0.375rem;
+      right: 0.375rem;
+      display: grid;
+      min-width: 1rem;
+      height: 1rem;
+      place-items: center;
+      padding-inline: 0.25rem;
+      border-radius: 999px;
+      background: var(--brand-cyan);
+      color: var(--brand-navy);
+      font-size: 0.625rem;
+      font-weight: 700;
+      line-height: 1;
+      box-shadow: 0 0 0 2px var(--brand-navy);
     }
   `,
 })
@@ -219,25 +340,34 @@ export class HeaderComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly walletService = inject(WalletService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notificationsTrigger =
+    viewChild<ElementRef<HTMLButtonElement>>('notificationsTrigger');
 
   readonly toggleSidebar = output<void>();
+  protected readonly positions = BELOW_END;
   protected readonly loggingOut = signal(false);
-  protected readonly userMenuOpen = signal(false);
   protected readonly notificationsOpen = signal(false);
   protected readonly availableCredits = signal(0);
   protected readonly notifications = signal<WalletNotification[]>([]);
   protected readonly loadingWallet = signal(false);
   protected readonly loadingNotifications = signal(false);
+  protected readonly roleText = computed(() => {
+    const user = this.appState.user();
+    if (!user || user.role === 'CLIENT') return '';
+    return roleLabel(user.role);
+  });
 
-  protected readonly LucideMenu = LucideMenu;
-  protected readonly LucideSun = LucideSun;
-  protected readonly LucideMoon = LucideMoon;
-  protected readonly LucideBell = LucideBell;
-  protected readonly LucideChevronDown = LucideChevronDown;
-  protected readonly LucideCircleDollarSign = LucideCircleDollarSign;
-  protected readonly LucideLogOut = LucideLogOut;
-  protected readonly LucideSettings = LucideSettings;
-  protected readonly LucideWalletCards = LucideWalletCards;
+  protected readonly icons = {
+    menu: LucideMenu,
+    sun: LucideSun,
+    moon: LucideMoon,
+    bell: LucideBell,
+    chevron: LucideChevronDown,
+    credits: LucideCircleDollarSign,
+    logout: LucideLogOut,
+    settings: LucideSettings,
+    wallet: LucideWalletCards,
+  };
 
   ngOnInit(): void {
     if (!this.isClient()) return;
@@ -267,27 +397,22 @@ export class HeaderComponent implements OnInit {
       });
   }
 
-  @HostListener('document:keydown.escape')
-  @HostListener('document:click')
-  protected closeMenus(): void {
-    this.userMenuOpen.set(false);
-    this.notificationsOpen.set(false);
-  }
-
   protected isClient(): boolean {
     return this.appState.userRole() === 'CLIENT' && !this.appState.isProfessionalApplicant();
   }
 
-  protected toggleUserMenu(event: Event): void {
-    event.stopPropagation();
+  protected closeNotifications(event: MouseEvent): void {
+    // O clique no próprio sino já alterna o painel; não feche duas vezes.
+    const trigger = this.notificationsTrigger()?.nativeElement;
+    if (trigger && event.target instanceof Node && trigger.contains(event.target)) return;
     this.notificationsOpen.set(false);
-    this.userMenuOpen.update((open) => !open);
   }
 
-  protected toggleNotifications(event: Event): void {
-    event.stopPropagation();
-    this.userMenuOpen.set(false);
-    this.notificationsOpen.update((open) => !open);
+  protected onNotificationsKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    this.notificationsOpen.set(false);
+    this.notificationsTrigger()?.nativeElement.focus();
   }
 
   protected handleLogout(): void {
@@ -301,7 +426,6 @@ export class HeaderComponent implements OnInit {
 
   private finishLogout(): void {
     this.loggingOut.set(false);
-    this.userMenuOpen.set(false);
     this.router.navigate(['/auth/login']);
   }
 }

@@ -19,7 +19,7 @@ type DetailSection = 'overview' | 'credits' | 'pending' | 'audit';
   selector: 'app-wallet-detail-admin',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, DatePipe, DecimalPipe, SlicePipe],
-  template: ` <main class="detail-shell">
+  template: ` <div class="page-root detail-shell">
     <nav class="breadcrumb" aria-label="Navegação estrutural">
       <a routerLink="../../wallets" [queryParams]="returnQuery()">Carteiras</a><span>/</span
       ><span aria-current="page">Detalhe</span>
@@ -241,7 +241,7 @@ type DetailSection = 'overview' | 'credits' | 'pending' | 'audit';
         }
       </section>
     }
-  </main>`,
+  </div>`,
   styles: [
     `
       :host {

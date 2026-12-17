@@ -18,7 +18,7 @@ import { walletRoleLabel } from '../../services/wallet-admin.presentation';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, DecimalPipe],
   template: `
-    <main class="overview-shell">
+    <div class="page-root overview-shell">
       <header>
         <div>
           <span class="kicker">Operação financeira</span>
@@ -113,7 +113,7 @@ import { walletRoleLabel } from '../../services/wallet-admin.presentation';
           </article>
         </section>
       }
-    </main>
+    </div>
   `,
   styles: [
     `

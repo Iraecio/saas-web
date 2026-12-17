@@ -20,7 +20,7 @@ import { Order, OrderStatus, OrderType } from '../../../../core/models/order.mod
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, DatePipe],
   template: `
-    <main class="kuber-page max-w-6xl space-y-5">
+    <div class="page-root kuber-page max-w-6xl space-y-5">
       <header class="kuber-page-header flex items-center justify-between">
         <div>
           <h1>Pedidos</h1>
@@ -105,7 +105,7 @@ import { Order, OrderStatus, OrderType } from '../../../../core/models/order.mod
           </table>
         </div>
       }
-    </main>
+    </div>
   `,
 })
 export class OrdersListPage {

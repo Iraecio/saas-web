@@ -25,6 +25,7 @@ import { BrandMarkComponent } from '../brand-mark/brand-mark';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AppStateService } from '../../../core/services/app-state';
 import { UserRole } from '../../../core/models/user.model';
+import { roleLabel } from '../../../core/models/user-role-presentation';
 import { ImpersonationService } from '../../../core/services/impersonation';
 
 interface MenuItem {
@@ -59,7 +60,6 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
     { icon: LucideUserPlus, label: 'Solicitações de Papel', route: '/admin/role-requests' },
     { icon: LucidePackage, label: 'Pedidos', route: '/admin/orders' },
     { icon: LucideList, label: 'Catálogo', route: '/admin/services' },
-    { icon: LucideMic, label: 'Profissionais', route: '/admin/professionals' },
     { icon: LucideBanknote, label: 'Saques', route: '/admin/withdrawals/admin' },
     {
       icon: LucideCoins,
@@ -116,7 +116,6 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
     { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
     { icon: LucidePlus, label: 'Novo Pedido', route: '/admin/orders/new' },
     { icon: LucidePackage, label: 'Meus Pedidos', route: '/admin/orders' },
-    { icon: LucideMic, label: 'Profissionais', route: '/admin/professionals' },
     { icon: LucideCreditCard, label: 'Minha Carteira', route: '/admin/wallet' },
   ],
 };
@@ -136,7 +135,7 @@ const APPLICANT_MENU: MenuItem[] = [
   imports: [LucideDynamicIcon, RouterLink, RouterLinkActive, BrandMarkComponent],
   template: `
     <aside
-      class="relative z-30 flex h-dvh max-w-full shrink-0 flex-col border-r border-border bg-surface text-foreground shadow-[var(--ui-shadow-sm)] transition-[width] duration-300"
+      class="relative z-30 flex h-dvh max-w-full shrink-0 flex-col border-r border-border bg-surface text-foreground"
       [class]="widthClasses()"
     >
       <div class="flex h-[var(--ui-header-height)] shrink-0 items-center bg-brand-navy px-5">
@@ -150,7 +149,8 @@ const APPLICANT_MENU: MenuItem[] = [
         @for (item of menuItems(); track item.route) {
           <a
             [routerLink]="item.route"
-            [attr.aria-label]="item.label"
+            [attr.aria-label]="open() ? null : item.label"
+            [attr.title]="open() ? null : item.label"
             (click)="navigate.emit()"
             routerLinkActive="sidebar-item-active"
             [routerLinkActiveOptions]="{ exact: true }"
@@ -175,7 +175,7 @@ const APPLICANT_MENU: MenuItem[] = [
         @if (open()) {
           <div class="flex items-center gap-2">
             <div
-              class="flex size-9 items-center justify-center rounded-lg bg-brand/10 text-xs font-semibold text-brand"
+              class="flex size-9 items-center justify-center rounded-md bg-brand-subtle text-xs font-semibold text-brand"
             >
               {{ appState.userName()[0]?.toUpperCase() }}
             </div>
@@ -191,7 +191,7 @@ const APPLICANT_MENU: MenuItem[] = [
         } @else {
           <div class="flex justify-center">
             <div
-              class="flex size-9 items-center justify-center rounded-lg bg-brand/10 text-xs font-semibold text-brand"
+              class="flex size-9 items-center justify-center rounded-md bg-brand-subtle text-xs font-semibold text-brand"
             >
               {{ appState.userName()[0]?.toUpperCase() }}
             </div>
@@ -222,16 +222,7 @@ export class SidebarComponent {
 
   readonly roleLabel = computed((): string => {
     if (this.appState.isProfessionalApplicant()) return 'Candidato a profissional';
-    const labels: Record<UserRole, string> = {
-      SUPER_ADMIN: 'Super Admin',
-      ADMIN: 'Administrador',
-      RESELLER: 'Revendedor',
-      RESELLER_MANAGER: 'Ger. Revendedor',
-      VOICE_ACTOR: 'Locutor',
-      PRODUCER: 'Produtor',
-      CLIENT: 'Cliente',
-    };
     const role = this.inspection.effectiveRole() ?? this.appState.userRole();
-    return role && role !== 'CLIENT' ? labels[role] : '';
+    return role && role !== 'CLIENT' ? roleLabel(role) : '';
   });
 }

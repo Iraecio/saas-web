@@ -26,7 +26,7 @@ import { WalletAdminService } from '../../services/wallet-admin';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, DatePipe, DecimalPipe, ReactiveFormsModule],
   template: `
-    <main id="wallet-content" class="wallet-shell">
+    <div id="wallet-content" class="page-root wallet-shell">
       <header class="page-header">
         <div>
           <a routerLink="/admin/wallet-admin" class="eyebrow">← Visão geral</a>
@@ -312,7 +312,7 @@ import { WalletAdminService } from '../../services/wallet-admin';
           </nav>
         }
       </section>
-    </main>
+    </div>
   `,
   styles: [
     `

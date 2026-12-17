@@ -47,7 +47,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, LucideDynamicIcon],
   template: `
-    <main class="kuber-page space-y-5">
+    <div class="page-root kuber-page space-y-5">
       <header
         class="kuber-page-header flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
       >
@@ -412,7 +412,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
           </footer>
         }
       </section>
-    </main>
+    </div>
   `,
 })
 export class UsersListComponent {

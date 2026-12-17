@@ -18,7 +18,7 @@ import { BrandMarkComponent } from '../../../../shared/components/brand-mark/bra
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, ReactiveFormsModule, BrandMarkComponent],
   template: `
-    <main class="auth-page">
+    <div class="auth-page">
       <section class="auth-card max-w-md">
         <div class="auth-brand"><app-brand-mark [prominent]="true" /></div>
         <div class="space-y-5 p-6 sm:p-8">
@@ -59,7 +59,7 @@ import { BrandMarkComponent } from '../../../../shared/components/brand-mark/bra
           <a routerLink="/auth/login" class="btn-primary">Ir para o login</a>
         </div>
       </section>
-    </main>
+    </div>
   `,
 })
 export class ConfirmEmailPage {

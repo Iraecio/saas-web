@@ -13,6 +13,7 @@ import {
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterOutlet } from '@angular/router';
+import { LucideDynamicIcon, LucideX } from '@lucide/angular';
 import { AppStateService } from '../../core/services/app-state';
 import { SidebarComponent } from '../../shared/components/sidebar/sidebar';
 import { HeaderComponent } from '../../shared/components/header/header';
@@ -21,25 +22,34 @@ import { ImpersonationBannerComponent } from '../../shared/components/impersonat
 @Component({
   selector: 'app-admin-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, SidebarComponent, HeaderComponent, ImpersonationBannerComponent],
+  imports: [
+    LucideDynamicIcon,
+    RouterOutlet,
+    SidebarComponent,
+    HeaderComponent,
+    ImpersonationBannerComponent,
+  ],
   template: `
+    <a href="#main-content" class="skip-link" (click)="skipToContent($event)"
+      >Pular para o conteúdo</a
+    >
     <div class="flex h-dvh overflow-hidden bg-canvas text-foreground">
       @if (narrow()?.matches) {
         <dialog
           #drawer
           id="mobile-navigation"
           aria-label="Navegação principal"
-          class="fixed inset-y-0 left-0 m-0 h-dvh max-h-none max-w-[90vw] bg-surface p-0 backdrop:bg-black/50"
+          class="mobile-drawer"
           (click)="closeOutside($event, drawer)"
         >
           <button
             type="button"
             aria-label="Fechar menu"
             autofocus
-            class="absolute right-1 top-2 z-40 size-11 rounded-md text-2xl text-white hover:bg-white/10"
+            class="mobile-drawer__close"
             (click)="drawer.close()"
           >
-            ×
+            <svg [lucideIcon]="closeIcon" class="size-5" aria-hidden="true"></svg>
           </button>
           <app-sidebar (navigate)="drawer.close()" />
         </dialog>
@@ -51,7 +61,12 @@ import { ImpersonationBannerComponent } from '../../shared/components/impersonat
         <app-header (toggleSidebar)="toggleNavigation()" />
         <app-impersonation-banner />
 
-        <main class="panel-content min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <main
+          #main
+          id="main-content"
+          tabindex="-1"
+          class="panel-content min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
+        >
           @if (policy.unavailable()) {
             <div role="alert" class="m-4 rounded-lg border border-current/20 p-4">
               Não foi possível consultar suas pendências.
@@ -98,6 +113,14 @@ export class AdminLayoutComponent {
     inject(BreakpointObserver).observe('(max-width: 74.999rem)'),
   );
   private readonly drawer = viewChild<ElementRef<HTMLDialogElement>>('drawer');
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+  protected readonly closeIcon = LucideX;
+
+  /** Com <base href="/">, um href="#id" navegaria para a raiz: o foco é movido à mão. */
+  protected skipToContent(event: Event) {
+    event.preventDefault();
+    this.main().nativeElement.focus();
+  }
 
   protected toggleNavigation() {
     const drawer = this.drawer()?.nativeElement;

@@ -19,7 +19,7 @@ import { ProfessionalRole, Service } from '../../../../core/models/service.model
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, DecimalPipe],
   template: `
-    <main class="kuber-page max-w-6xl space-y-5">
+    <div class="page-root kuber-page max-w-6xl space-y-5">
       <header class="kuber-page-header flex items-center justify-between">
         <div>
           <h1>Catálogo de serviços</h1>
@@ -137,7 +137,7 @@ import { ProfessionalRole, Service } from '../../../../core/models/service.model
           </table>
         </div>
       }
-    </main>
+    </div>
   `,
 })
 export class ServicesListPage {

@@ -9,7 +9,7 @@ import { ResellerService } from '../../services/reseller';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [UiCardComponent, TableComponent],
   template: `
-    <main class="kuber-page">
+    <div class="page-root kuber-page">
       <header class="kuber-page-header mb-5 flex items-center justify-between">
         <div>
           <h1>Revendedores</h1>
@@ -49,7 +49,7 @@ import { ResellerService } from '../../services/reseller';
           (rowDelete)="onDelete($any($event))"
         />
       </ui-card>
-    </main>
+    </div>
   `,
 })
 export class ResellersListComponent {

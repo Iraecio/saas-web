@@ -43,7 +43,7 @@ import { ProfessionalService } from '../../services/professional';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CurrencyPipe, DatePipe, FormsModule, LucideDynamicIcon],
   template: `
-    <main class="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
+    <div class="page-root mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
       <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div class="mb-2 flex items-center gap-2 text-sm font-semibold text-brand">
@@ -371,7 +371,7 @@ import { ProfessionalService } from '../../services/professional';
           }
         </section>
       }
-    </main>
+    </div>
 
     @if (negotiationEnabled() && proposalService(); as service) {
       <div

@@ -780,11 +780,131 @@
 }
 
 /* Migração estrutural para páginas que ainda usam markup utilitário local. */
-app-admin-layout main main.mx-auto {
+/* Navegação móvel · <dialog> nativo que desliza da borda esquerda.
+   Entrada na curva de drawer (400ms), saída mais curta; display/overlay discretos
+   mantêm o elemento visível até a saída terminar. */
+.mobile-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  height: 100dvh;
+  max-height: none;
+  max-width: 90vw;
+  margin: 0;
+  padding: 0 0 0 env(safe-area-inset-left);
+  border: 0;
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-dialog);
+  translate: -100% 0;
+  transition:
+    translate 240ms var(--ui-ease-out),
+    display 240ms allow-discrete,
+    overlay 240ms allow-discrete;
+}
+
+.mobile-drawer[open] {
+  translate: 0 0;
+  transition:
+    translate var(--ui-dur-drawer) var(--ui-ease-drawer),
+    display var(--ui-dur-drawer) allow-discrete,
+    overlay var(--ui-dur-drawer) allow-discrete;
+}
+
+@starting-style {
+  .mobile-drawer[open] {
+    translate: -100% 0;
+  }
+}
+
+.mobile-drawer::backdrop {
+  background: rgb(5 15 35 / 0%);
+  transition:
+    background-color 240ms ease,
+    display 240ms allow-discrete,
+    overlay 240ms allow-discrete;
+}
+
+.mobile-drawer[open]::backdrop {
+  background: rgb(5 15 35 / 55%);
+}
+
+@starting-style {
+  .mobile-drawer[open]::backdrop {
+    background: rgb(5 15 35 / 0%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-drawer,
+  .mobile-drawer[open] {
+    translate: 0 0;
+    opacity: 0;
+    transition:
+      opacity 160ms ease,
+      display 160ms allow-discrete,
+      overlay 160ms allow-discrete;
+  }
+
+  .mobile-drawer[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .mobile-drawer[open] {
+      opacity: 0;
+    }
+  }
+}
+
+.mobile-drawer__close {
+  position: absolute;
+  top: calc((var(--ui-header-height) - 2.75rem) / 2);
+  right: 0.25rem;
+  z-index: 40;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: var(--ui-radius-md);
+  color: rgb(255 255 255 / 80%);
+  transition:
+    background-color var(--ui-dur-hover) ease,
+    color var(--ui-dur-hover) ease;
+  --ui-focus: var(--brand-cyan);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mobile-drawer__close:hover {
+    background: rgb(255 255 255 / 10%);
+    color: #fff;
+  }
+}
+
+/* Primeiro item do Tab: aparece só com foco de teclado. */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  color: var(--ui-foreground);
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: var(--ui-shadow-popover);
+  translate: 0 calc(-100% - 1rem);
+}
+
+.skip-link:focus-visible {
+  translate: 0 0;
+}
+
+/* Raiz das páginas que antes usavam um <main> aninhado. */
+.page-root.mx-auto {
   max-width: 1600px !important;
 }
 
-app-admin-layout main main > header:first-child {
+.page-root > header:first-child {
   border-bottom-color: var(--ui-border) !important;
 }
 

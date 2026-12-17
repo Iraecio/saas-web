@@ -33,7 +33,7 @@ import { WalletService } from '../../services/wallet';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, DatePipe, DecimalPipe, LucideDynamicIcon],
   template: `
-    <main class="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
+    <div class="page-root mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
       <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div class="mb-2 flex items-center gap-2 text-sm font-semibold text-brand">
@@ -327,7 +327,7 @@ import { WalletService } from '../../services/wallet';
           }
         </aside>
       </section>
-    </main>
+    </div>
   `,
   styles: `
     .wallet-hero {

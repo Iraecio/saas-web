@@ -41,7 +41,9 @@ type CatalogTab = 'services' | 'renegotiations';
     NegotiationDetailComponent,
   ],
   template: `
-    <main class="relative min-h-full overflow-hidden bg-canvas px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
+    <div
+      class="page-root relative min-h-full overflow-hidden bg-canvas px-4 py-6 sm:px-6 lg:px-10 lg:py-9"
+    >
       <div
         class="pointer-events-none absolute -right-40 -top-48 size-[34rem] rounded-full bg-brand/6 blur-3xl"
         aria-hidden="true"
@@ -280,7 +282,7 @@ type CatalogTab = 'services' | 'renegotiations';
           </section>
         }
       </div>
-    </main>
+    </div>
 
     @if (selectedNegotiation()) {
       <app-negotiation-detail

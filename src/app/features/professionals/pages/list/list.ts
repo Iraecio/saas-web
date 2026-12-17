@@ -20,7 +20,7 @@ type Tab = 'voice-actors' | 'producers';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule],
   template: `
-    <main class="mx-auto max-w-[90rem] space-y-6 p-4 sm:p-6 lg:p-8" id="main-content">
+    <div class="page-root mx-auto max-w-[90rem] space-y-6 p-4 sm:p-6 lg:p-8">
       <header
         class="flex flex-col gap-5 border-b border-neutral-200 pb-6 dark:border-neutral-800 lg:flex-row lg:items-end lg:justify-between"
       >
@@ -483,7 +483,7 @@ type Tab = 'voice-actors' | 'producers';
           </nav>
         }
       }
-    </main>
+    </div>
 
     @if (createOpen()) {
       <div

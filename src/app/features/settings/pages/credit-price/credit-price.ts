@@ -11,7 +11,7 @@ import { CreditPriceSettingsService } from '../../services/credit-price-settings
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CurrencyPipe, DatePipe, ReactiveFormsModule],
   template: `
-    <main class="space-y-6 p-6">
+    <div class="page-root space-y-6 p-6">
       <header>
         <h2 class="text-2xl font-bold text-neutral-900 dark:text-white">Valor dos créditos</h2>
         <p class="mt-1 text-sm text-neutral-500">
@@ -170,7 +170,7 @@ import { CreditPriceSettingsService } from '../../services/credit-price-settings
           </div>
         }
       </section>
-    </main>
+    </div>
   `,
 })
 export class CreditPriceSettingsPage {

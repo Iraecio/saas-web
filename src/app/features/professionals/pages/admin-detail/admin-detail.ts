@@ -17,7 +17,7 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, CurrencyPipe, DatePipe, FormsModule],
   template: `
-    <main class="mx-auto max-w-[1320px] space-y-6 p-4 sm:p-6 lg:p-8">
+    <div class="page-root mx-auto max-w-[1320px] space-y-6 p-4 sm:p-6 lg:p-8">
       <a
         routerLink=".."
         class="inline-flex min-h-11 items-center text-sm font-semibold text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white"
@@ -113,7 +113,9 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
 
         <section class="space-y-3 rounded-lg border border-border bg-surface p-5">
           <h2 class="text-lg">Renegociação de repasses</h2>
-          <p class="text-sm text-muted">Uma escolha individual tem prioridade sobre a configuração global.</p>
+          <p class="text-sm text-muted">
+            Uma escolha individual tem prioridade sobre a configuração global.
+          </p>
           @if (negotiationPolicy(); as policy) {
             <div class="flex flex-wrap items-end gap-3">
               <div>
@@ -129,21 +131,30 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
                   <option [ngValue]="false">Desabilitar</option>
                 </select>
               </div>
-              <button type="button" class="btn-primary"
+              <button
+                type="button"
+                class="btn-primary"
                 [disabled]="savingNegotiation() || negotiationChoice === policy.enabled"
-                (click)="saveNegotiation(data.professional.userId)">
+                (click)="saveNegotiation(data.professional.userId)"
+              >
                 {{ savingNegotiation() ? 'Salvando…' : 'Salvar permissão' }}
               </button>
             </div>
           } @else if (negotiationError()) {
-            <button type="button" class="btn-secondary" (click)="loadNegotiation(data.professional.userId)">
+            <button
+              type="button"
+              class="btn-secondary"
+              (click)="loadNegotiation(data.professional.userId)"
+            >
               Tentar novamente
             </button>
           } @else {
             <p role="status" class="text-sm text-muted">Carregando permissão…</p>
           }
           @if (negotiationError()) {
-            <p role="alert" class="text-sm text-red-700 dark:text-red-300">{{ negotiationError() }}</p>
+            <p role="alert" class="text-sm text-red-700 dark:text-red-300">
+              {{ negotiationError() }}
+            </p>
           }
         </section>
 
@@ -318,7 +329,7 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
           </section>
         }
       }
-    </main>
+    </div>
 
     @if (action(); as currentAction) {
       <div class="fixed inset-0 z-40 bg-neutral-950/55" (click)="closeAction()"></div>

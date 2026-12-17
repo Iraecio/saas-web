@@ -33,7 +33,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, CurrencyPipe, NgTemplateOutlet],
   template: `
-    <main class="mx-auto max-w-[1440px] space-y-7 p-4 sm:p-6 lg:p-8" id="main-content">
+    <div class="page-root mx-auto max-w-[1440px] space-y-7 p-4 sm:p-6 lg:p-8">
       <header class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div class="max-w-2xl">
           <p
@@ -300,7 +300,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
           }
         </div>
       </section>
-    </main>
+    </div>
 
     @if (filtersOpen()) {
       <div

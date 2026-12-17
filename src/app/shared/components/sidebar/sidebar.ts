@@ -1,4 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  type LucideIconInput,
+  LucideDynamicIcon,
+  LucideLayoutDashboard,
+  LucideUsers,
+  LucideMic,
+  LucideBriefcase,
+  LucideWallet,
+  LucideUserPlus,
+  LucidePackage,
+  LucideList,
+  LucideBanknote,
+  LucideCoins,
+  LucideChartLine,
+  LucideFolder,
+  LucideTag,
+  LucideDollarSign,
+  LucideSlidersHorizontal,
+  LucideCreditCard,
+  LucidePlus,
+  LucideClipboardList,
+} from '@lucide/angular';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { BrandMarkComponent } from '../brand-mark/brand-mark';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AppStateService } from '../../../core/services/app-state';
@@ -6,7 +28,7 @@ import { UserRole } from '../../../core/models/user.model';
 import { ImpersonationService } from '../../../core/services/impersonation';
 
 interface MenuItem {
-  icon: string;
+  icon: LucideIconInput;
   label: string;
   route: string;
   badge?: number;
@@ -14,104 +36,127 @@ interface MenuItem {
 
 const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
   SUPER_ADMIN: [
-    { icon: '📊', label: 'Dashboard', route: '/admin/dashboard' },
-    { icon: '👥', label: 'Usuários', route: '/admin/users' },
-    { icon: '🎙️', label: 'Profissionais', route: '/admin/professionals' },
-    { icon: '💼', label: 'Revendedores', route: '/admin/resellers' },
-    { icon: '💰', label: 'Carteiras', route: '/admin/wallet-admin' },
-    { icon: '🎯', label: 'Solicitações de Papel', route: '/admin/role-requests' },
-    { icon: '📦', label: 'Gestão de Pedidos', route: '/admin/orders/manage' },
-    { icon: '🛎️', label: 'Catálogo', route: '/admin/services' },
-    { icon: '💸', label: 'Saques', route: '/admin/withdrawals/admin' },
-    { icon: '🪙', label: 'Compras de Créditos', route: '/admin/reseller-credits/admin-purchases' },
-    { icon: '📈', label: 'Relatórios', route: '/admin/reports' },
-    { icon: '🗂️', label: 'Armazenamento', route: '/admin/storage' },
+    { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
+    { icon: LucideUsers, label: 'Usuários', route: '/admin/users' },
+    { icon: LucideMic, label: 'Profissionais', route: '/admin/professionals' },
+    { icon: LucideBriefcase, label: 'Revendedores', route: '/admin/resellers' },
+    { icon: LucideWallet, label: 'Carteiras', route: '/admin/wallet-admin' },
+    { icon: LucideUserPlus, label: 'Solicitações de Papel', route: '/admin/role-requests' },
+    { icon: LucidePackage, label: 'Gestão de Pedidos', route: '/admin/orders/manage' },
+    { icon: LucideList, label: 'Catálogo', route: '/admin/services' },
+    { icon: LucideBanknote, label: 'Saques', route: '/admin/withdrawals/admin' },
+    {
+      icon: LucideCoins,
+      label: 'Compras de Créditos',
+      route: '/admin/reseller-credits/admin-purchases',
+    },
+    { icon: LucideChartLine, label: 'Relatórios', route: '/admin/reports' },
+    { icon: LucideFolder, label: 'Armazenamento', route: '/admin/storage' },
   ],
   ADMIN: [
-    { icon: '📊', label: 'Dashboard', route: '/admin/dashboard' },
-    { icon: '👥', label: 'Usuários', route: '/admin/users' },
-    { icon: '🎯', label: 'Solicitações de Papel', route: '/admin/role-requests' },
-    { icon: '📦', label: 'Pedidos', route: '/admin/orders' },
-    { icon: '🛎️', label: 'Catálogo', route: '/admin/services' },
-    { icon: '🎙️', label: 'Profissionais', route: '/admin/professionals' },
-    { icon: '💸', label: 'Saques', route: '/admin/withdrawals/admin' },
-    { icon: '🪙', label: 'Compras de Créditos', route: '/admin/reseller-credits/admin-purchases' },
-    { icon: '💼', label: 'Revendedores', route: '/admin/resellers' },
-    { icon: '📈', label: 'Relatórios', route: '/admin/reports' },
+    { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
+    { icon: LucideUsers, label: 'Usuários', route: '/admin/users' },
+    { icon: LucideUserPlus, label: 'Solicitações de Papel', route: '/admin/role-requests' },
+    { icon: LucidePackage, label: 'Pedidos', route: '/admin/orders' },
+    { icon: LucideList, label: 'Catálogo', route: '/admin/services' },
+    { icon: LucideMic, label: 'Profissionais', route: '/admin/professionals' },
+    { icon: LucideBanknote, label: 'Saques', route: '/admin/withdrawals/admin' },
+    {
+      icon: LucideCoins,
+      label: 'Compras de Créditos',
+      route: '/admin/reseller-credits/admin-purchases',
+    },
+    { icon: LucideBriefcase, label: 'Revendedores', route: '/admin/resellers' },
+    { icon: LucideChartLine, label: 'Relatórios', route: '/admin/reports' },
   ],
   RESELLER: [
-    { icon: '📊', label: 'Dashboard', route: '/admin/dashboard' },
-    { icon: '📦', label: 'Pedidos', route: '/admin/orders' },
-    { icon: '🛎️', label: 'Catálogo', route: '/admin/services' },
-    { icon: '🎙️', label: 'Profissionais', route: '/admin/professionals/network' },
-    { icon: '🪙', label: 'Comprar Créditos', route: '/admin/reseller-credits/purchases' },
-    { icon: '📦', label: 'Estoque', route: '/admin/reseller-credits/stock' },
-    { icon: '💵', label: 'Vendas', route: '/admin/reseller-credits/sales' },
-    { icon: '🏷️', label: 'Preços e pacotes', route: '/admin/reseller-credits/pricing' },
+    { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
+    { icon: LucidePackage, label: 'Pedidos', route: '/admin/orders' },
+    { icon: LucideList, label: 'Catálogo', route: '/admin/services' },
+    { icon: LucideMic, label: 'Profissionais', route: '/admin/professionals/network' },
+    { icon: LucideCoins, label: 'Comprar Créditos', route: '/admin/reseller-credits/purchases' },
+    { icon: LucidePackage, label: 'Estoque', route: '/admin/reseller-credits/stock' },
+    { icon: LucideDollarSign, label: 'Vendas', route: '/admin/reseller-credits/sales' },
+    { icon: LucideTag, label: 'Preços e pacotes', route: '/admin/reseller-credits/pricing' },
   ],
   RESELLER_MANAGER: [
-    { icon: '📊', label: 'Dashboard', route: '/admin/dashboard' },
-    { icon: '📦', label: 'Pedidos', route: '/admin/orders' },
-    { icon: '🛎️', label: 'Catálogo', route: '/admin/services' },
-    { icon: '🎙️', label: 'Profissionais', route: '/admin/professionals/network' },
-    { icon: '🪙', label: 'Comprar Créditos', route: '/admin/reseller-credits/purchases' },
-    { icon: '📦', label: 'Estoque', route: '/admin/reseller-credits/stock' },
-    { icon: '💵', label: 'Vendas', route: '/admin/reseller-credits/sales' },
-    { icon: '🏷️', label: 'Preços e pacotes', route: '/admin/reseller-credits/pricing' },
-    { icon: '📈', label: 'Relatórios', route: '/admin/reports' },
+    { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
+    { icon: LucidePackage, label: 'Pedidos', route: '/admin/orders' },
+    { icon: LucideList, label: 'Catálogo', route: '/admin/services' },
+    { icon: LucideMic, label: 'Profissionais', route: '/admin/professionals/network' },
+    { icon: LucideCoins, label: 'Comprar Créditos', route: '/admin/reseller-credits/purchases' },
+    { icon: LucidePackage, label: 'Estoque', route: '/admin/reseller-credits/stock' },
+    { icon: LucideDollarSign, label: 'Vendas', route: '/admin/reseller-credits/sales' },
+    { icon: LucideTag, label: 'Preços e pacotes', route: '/admin/reseller-credits/pricing' },
+    { icon: LucideChartLine, label: 'Relatórios', route: '/admin/reports' },
   ],
   VOICE_ACTOR: [
-    { icon: '📊', label: 'Dashboard', route: '/admin/dashboard' },
-    { icon: '📦', label: 'Meus Pedidos', route: '/admin/orders' },
-    { icon: '🎛️', label: 'Meus Serviços', route: '/admin/professionals/my-services' },
-    { icon: '💸', label: 'Meus Saques', route: '/admin/withdrawals' },
-    { icon: '💳', label: 'Minha Carteira', route: '/admin/wallet' },
+    { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
+    { icon: LucidePackage, label: 'Meus Pedidos', route: '/admin/orders' },
+    {
+      icon: LucideSlidersHorizontal,
+      label: 'Meus Serviços',
+      route: '/admin/professionals/my-services',
+    },
+    { icon: LucideBanknote, label: 'Meus Saques', route: '/admin/withdrawals' },
+    { icon: LucideCreditCard, label: 'Minha Carteira', route: '/admin/wallet' },
   ],
   PRODUCER: [
-    { icon: '📊', label: 'Dashboard', route: '/admin/dashboard' },
-    { icon: '📦', label: 'Meus Pedidos', route: '/admin/orders' },
-    { icon: '🎛️', label: 'Meus Serviços', route: '/admin/professionals/my-services' },
-    { icon: '💸', label: 'Meus Saques', route: '/admin/withdrawals' },
-    { icon: '💳', label: 'Minha Carteira', route: '/admin/wallet' },
+    { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
+    { icon: LucidePackage, label: 'Meus Pedidos', route: '/admin/orders' },
+    {
+      icon: LucideSlidersHorizontal,
+      label: 'Meus Serviços',
+      route: '/admin/professionals/my-services',
+    },
+    { icon: LucideBanknote, label: 'Meus Saques', route: '/admin/withdrawals' },
+    { icon: LucideCreditCard, label: 'Minha Carteira', route: '/admin/wallet' },
   ],
   CLIENT: [
-    { icon: '📊', label: 'Dashboard', route: '/admin/dashboard' },
-    { icon: '➕', label: 'Novo Pedido', route: '/admin/orders/new' },
-    { icon: '📦', label: 'Meus Pedidos', route: '/admin/orders' },
-    { icon: '🎙️', label: 'Profissionais', route: '/admin/professionals' },
-    { icon: '💳', label: 'Minha Carteira', route: '/admin/wallet' },
+    { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
+    { icon: LucidePlus, label: 'Novo Pedido', route: '/admin/orders/new' },
+    { icon: LucidePackage, label: 'Meus Pedidos', route: '/admin/orders' },
+    { icon: LucideMic, label: 'Profissionais', route: '/admin/professionals' },
+    { icon: LucideCreditCard, label: 'Minha Carteira', route: '/admin/wallet' },
   ],
 };
 
 const APPLICANT_MENU: MenuItem[] = [
-  { icon: '🎯', label: 'Solicitar papel profissional', route: '/admin/role-requests/new' },
-  { icon: '📋', label: 'Minhas solicitações', route: '/admin/role-requests/my' },
+  {
+    icon: LucideUserPlus,
+    label: 'Solicitar papel profissional',
+    route: '/admin/role-requests/new',
+  },
+  { icon: LucideClipboardList, label: 'Minhas solicitações', route: '/admin/role-requests/my' },
 ];
 
 @Component({
   selector: 'app-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, BrandMarkComponent],
+  imports: [LucideDynamicIcon, RouterLink, RouterLinkActive, BrandMarkComponent],
   template: `
     <aside
-      class="relative z-30 flex h-dvh shrink-0 flex-col border-r border-border bg-surface text-foreground shadow-[var(--ui-shadow-sm)] transition-[width] duration-300"
+      class="relative z-30 flex h-dvh max-w-full shrink-0 flex-col border-r border-border bg-surface text-foreground shadow-[var(--ui-shadow-sm)] transition-[width] duration-300"
       [class]="widthClasses()"
     >
       <div class="flex h-[var(--ui-header-height)] shrink-0 items-center bg-brand-navy px-5">
         <app-brand-mark [compact]="!open()" />
       </div>
 
-      <nav class="flex-1 space-y-1 overflow-y-auto px-4 py-5" aria-label="Navegação principal">
+      <nav
+        class="min-h-0 flex-1 space-y-1 overflow-y-auto px-4 py-5"
+        aria-label="Navegação principal"
+      >
         @for (item of menuItems(); track item.route) {
           <a
             [routerLink]="item.route"
+            [attr.aria-label]="item.label"
+            (click)="navigate.emit()"
             routerLinkActive="sidebar-item-active"
             [routerLinkActiveOptions]="{ exact: true }"
-            class="sidebar-item"
+            class="sidebar-item min-h-11"
           >
-            <span class="grid size-6 shrink-0 place-items-center text-base grayscale-[.25]">{{
-              item.icon
-            }}</span>
+            <svg [lucideIcon]="item.icon" class="size-5 shrink-0" aria-hidden="true"></svg>
             @if (open()) {
               <span class="truncate text-sm">{{ item.label }}</span>
               @if (item.badge) {
@@ -158,6 +203,7 @@ const APPLICANT_MENU: MenuItem[] = [
   `,
 })
 export class SidebarComponent {
+  readonly navigate = output<void>();
   readonly open = input(true);
   protected readonly appState = inject(AppStateService);
   protected readonly inspection = inject(ImpersonationService);

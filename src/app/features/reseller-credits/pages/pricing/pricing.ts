@@ -181,6 +181,17 @@ interface PendingConfirmation {
         transform: translate(-50%, 0);
         opacity: 1;
       }
+      @media (width < 40rem) {
+        .flex:has(> .tooltip) {
+          position: relative;
+        }
+        .tooltip {
+          position: static;
+        }
+        .tooltip::after {
+          max-width: 100%;
+        }
+      }
       .status-dot {
         width: 0.45rem;
         height: 0.45rem;
@@ -311,13 +322,13 @@ interface PendingConfirmation {
       }
 
       @if (loading() && !overview()) {
-        <section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Carregando resumo">
+        <section class="grid min-[26rem]:grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Carregando resumo">
           @for (_ of [1, 2, 3, 4]; track _) {
             <div class="panel h-28 animate-pulse bg-slate-100 dark:bg-slate-800"></div>
           }
         </section>
       } @else if (overview(); as data) {
-        <section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumo financeiro">
+        <section class="grid min-[26rem]:grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumo financeiro">
           <article class="panel metric-card">
             <div class="flex items-center gap-2">
               <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 sm:text-sm">

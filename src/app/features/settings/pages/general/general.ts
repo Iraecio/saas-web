@@ -13,7 +13,7 @@ import { AppStateService } from '../../../../core/services/app-state';
         <p class="mt-1 text-sm text-neutral-500">Preferências e informações da sua conta.</p>
 
         <nav
-          class="mt-6 flex gap-1 overflow-x-auto border-b border-neutral-200 dark:border-neutral-700"
+          class="mt-6 flex flex-wrap gap-1 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center [&>a]:whitespace-nowrap [&>a]:px-2 [&>a]:py-2 border-b border-neutral-200 dark:border-neutral-700"
           aria-label="Seções das configurações"
         >
           <a

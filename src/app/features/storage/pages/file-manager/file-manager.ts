@@ -28,11 +28,11 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
       </header>
 
       <!-- Seletor de bucket -->
-      <div class="flex gap-3">
+      <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3">
         @for (b of buckets; track b.value) {
           <button
             (click)="selectedBucket.set(b.value)"
-            class="px-4 py-2 text-sm rounded-lg font-medium transition-colors"
+            class="min-h-11 px-4 py-2 text-sm rounded-lg font-medium transition-colors"
             [class]="
               selectedBucket() === b.value
                 ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
@@ -188,7 +188,7 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
             >
               {{ signedUrl()!.signedUrl }}
             </div>
-            <div class="flex gap-3 justify-end">
+            <div class="flex flex-wrap gap-3 justify-end">
               <button
                 (click)="copyLink()"
                 class="px-4 py-2 text-sm bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg hover:opacity-90 transition-opacity"
@@ -218,7 +218,7 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
               <span class="font-mono font-medium">{{ confirmDelete()!.path }}</span
               >? Esta ação não pode ser desfeita.
             </p>
-            <div class="flex gap-3 justify-end">
+            <div class="flex flex-wrap gap-3 justify-end">
               <button
                 (click)="confirmDelete.set(null)"
                 class="px-4 py-2 text-sm text-neutral-600 dark:text-neutral-400"

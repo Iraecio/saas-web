@@ -124,7 +124,7 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
           >
             @for (p of professionals(); track p.id) {
               <div
-                class="flex cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors"
+                class="flex flex-wrap cursor-pointer items-center gap-3 rounded-lg border p-3 transition-colors"
                 [class.border-brand]="selectedProfessionalId() === p.id"
                 [class.bg-brand-subtle]="selectedProfessionalId() === p.id"
                 [class.border-border]="selectedProfessionalId() !== p.id"
@@ -162,7 +162,7 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
                   <audio
                     controls
                     preload="none"
-                    class="h-9 w-44 max-w-[45%]"
+                    class="h-11 w-full sm:w-60 sm:max-w-[45%]"
                     [src]="p.demoUrl"
                     (click)="$event.stopPropagation()"
                     (keydown)="$event.stopPropagation()"

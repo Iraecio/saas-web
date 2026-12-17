@@ -12,6 +12,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import {
+  LucideMenu,
+  LucideSun,
+  LucideMoon,
   LucideBell,
   LucideChevronDown,
   LucideCircleDollarSign,
@@ -31,29 +34,29 @@ import { WalletService } from '../../../features/wallet/services/wallet';
   imports: [DatePipe, DecimalPipe, LucideDynamicIcon, RouterLink],
   template: `
     <header
-      class="relative z-20 flex h-[var(--ui-header-height)] shrink-0 items-center justify-between border-b border-white/10 bg-brand-navy px-4 text-white shadow-sm sm:px-6"
+      class="relative z-20 flex h-[var(--ui-header-height)] shrink-0 items-center justify-between border-b border-white/10 bg-brand-navy px-2 text-white shadow-sm sm:px-6"
     >
       <button
         type="button"
-        class="inline-flex size-10 items-center justify-center rounded-md text-white/85 transition-colors hover:bg-white/12 hover:text-white"
+        class="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-white/85 transition-colors hover:bg-white/12 hover:text-white"
         (click)="toggleSidebar.emit()"
-        aria-label="Alternar sidebar"
+        aria-label="Alternar menu de navegação"
       >
-        ☰
+        <svg [lucideIcon]="LucideMenu" class="size-5" aria-hidden="true"></svg>
       </button>
 
-      <div class="flex items-center gap-1 sm:gap-3">
+      <div class="flex min-w-0 items-center gap-1 sm:gap-3">
         @if (isClient()) {
           <a
             routerLink="/admin/wallet"
-            class="flex min-h-10 items-center gap-1.5 rounded-md bg-white/12 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/18"
+            class="flex min-h-11 min-w-0 items-center gap-1.5 rounded-md bg-white/12 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/18"
             aria-label="Abrir minha carteira"
           >
             <svg [lucideIcon]="LucideCircleDollarSign" class="size-5"></svg>
             @if (loadingWallet()) {
               <span class="h-4 w-8 animate-pulse rounded bg-neutral-200 dark:bg-neutral-700"></span>
             } @else {
-              <span>{{ availableCredits() | number: '1.0-0' }}</span>
+              <span class="truncate">{{ availableCredits() | number: '1.0-0' }}</span>
               <span class="hidden font-normal text-white/70 sm:inline">créditos</span>
             }
           </a>
@@ -61,7 +64,7 @@ import { WalletService } from '../../../features/wallet/services/wallet';
           <div class="relative">
             <button
               type="button"
-              class="relative inline-flex size-10 items-center justify-center rounded-md text-white/85 transition-colors hover:bg-white/12 hover:text-white"
+              class="relative inline-flex size-11 shrink-0 items-center justify-center rounded-md text-white/85 transition-colors hover:bg-white/12 hover:text-white"
               (click)="toggleNotifications($event)"
               [attr.aria-expanded]="notificationsOpen()"
               aria-label="Notificações"
@@ -78,13 +81,13 @@ import { WalletService } from '../../../features/wallet/services/wallet';
 
             @if (notificationsOpen()) {
               <div
-                class="kuber-popover absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)]"
+                class="kuber-popover max-h-[calc(100dvh-var(--ui-header-height)-1rem)] overflow-y-auto fixed right-3 top-[var(--ui-header-height)] z-50 mt-2 w-80 max-w-[calc(100vw-1.5rem)] md:absolute md:right-0 md:top-full"
                 (click)="$event.stopPropagation()"
               >
                 <div class="border-b border-border px-4 py-3">
                   <p class="font-semibold text-foreground">Notificações</p>
                 </div>
-                <div class="max-h-80 overflow-y-auto">
+                <div class="max-h-[min(20rem,calc(100dvh-13rem))] overflow-y-auto">
                   @if (loadingNotifications()) {
                     <p class="px-4 py-6 text-center text-sm text-neutral-500">Carregando...</p>
                   } @else if (!notifications().length) {
@@ -120,18 +123,22 @@ import { WalletService } from '../../../features/wallet/services/wallet';
 
         <button
           type="button"
-          class="inline-flex size-10 items-center justify-center rounded-md text-white/85 transition-colors hover:bg-white/12 hover:text-white"
+          class="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-white/85 transition-colors hover:bg-white/12 hover:text-white"
           (click)="appState.toggleTheme()"
           [attr.aria-label]="appState.theme() === 'dark' ? 'Tema claro' : 'Tema escuro'"
         >
-          {{ appState.theme() === 'dark' ? '☀️' : '🌙' }}
+          <svg
+            [lucideIcon]="appState.theme() === 'dark' ? LucideSun : LucideMoon"
+            class="size-5"
+            aria-hidden="true"
+          ></svg>
         </button>
 
         @if (appState.user(); as user) {
-          <div class="relative border-l border-white/20 pl-2 sm:pl-3">
+          <div class="relative shrink-0 border-l border-white/20 pl-1 sm:pl-3">
             <button
               type="button"
-              class="flex min-h-10 items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-white/12"
+              class="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-1 sm:px-2 py-1.5 text-left transition-colors hover:bg-white/12"
               (click)="toggleUserMenu($event)"
               [attr.aria-expanded]="userMenuOpen()"
               aria-label="Abrir menu do usuário"
@@ -149,12 +156,15 @@ import { WalletService } from '../../../features/wallet/services/wallet';
               >
                 {{ (user.name || user.email)[0].toUpperCase() }}
               </div>
-              <svg [lucideIcon]="LucideChevronDown" class="size-4 text-white/70"></svg>
+              <svg
+                [lucideIcon]="LucideChevronDown"
+                class="hidden size-4 text-white/70 sm:block"
+              ></svg>
             </button>
 
             @if (userMenuOpen()) {
               <div
-                class="kuber-popover absolute right-0 z-50 mt-2 w-56 py-1 text-foreground"
+                class="kuber-popover max-h-[calc(100dvh-var(--ui-header-height)-1rem)] overflow-y-auto absolute right-0 z-50 mt-2 w-56 py-1 text-foreground"
                 (click)="$event.stopPropagation()"
               >
                 @if (!appState.isProfessionalApplicant()) {
@@ -219,6 +229,9 @@ export class HeaderComponent implements OnInit {
   protected readonly loadingWallet = signal(false);
   protected readonly loadingNotifications = signal(false);
 
+  protected readonly LucideMenu = LucideMenu;
+  protected readonly LucideSun = LucideSun;
+  protected readonly LucideMoon = LucideMoon;
   protected readonly LucideBell = LucideBell;
   protected readonly LucideChevronDown = LucideChevronDown;
   protected readonly LucideCircleDollarSign = LucideCircleDollarSign;
@@ -254,6 +267,7 @@ export class HeaderComponent implements OnInit {
       });
   }
 
+  @HostListener('document:keydown.escape')
   @HostListener('document:click')
   protected closeMenus(): void {
     this.userMenuOpen.set(false);

@@ -148,7 +148,7 @@ type CatalogTab = 'services' | 'renegotiations';
             } @else {
               <app-service-summary [services]="services()" />
               <div
-                class="grid gap-4 rounded-xl bg-surface p-4 ring-1 ring-border sm:grid-cols-2 lg:grid-cols-[minmax(16rem,1fr)_13rem_12rem_12rem]"
+                class="grid gap-4 rounded-xl bg-surface p-4 ring-1 ring-border sm:grid-cols-2 xl:grid-cols-[minmax(16rem,1fr)_13rem_12rem_12rem]"
               >
                 <label class="text-xs font-medium text-muted"
                   >Buscar serviço<input

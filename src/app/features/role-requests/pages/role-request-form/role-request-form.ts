@@ -1,3 +1,4 @@
+import { LucideDynamicIcon, LucideShoppingCart, LucideMic, LucideBuilding2, LucideClapperboard } from '@lucide/angular';
 import { ApiService } from '../../../../core/services/api';
 import { AccessPolicyService } from '../../../../core/services/access-policy';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -29,7 +30,7 @@ const SPECIALTIES = [
 @Component({
   selector: 'app-role-request-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [LucideDynamicIcon, ReactiveFormsModule, RouterLink],
   template: `
     <div class="mx-auto max-w-3xl p-6 space-y-6">
       <header>
@@ -81,7 +82,7 @@ const SPECIALTIES = [
                     [value]="option.id"
                     class="sr-only"
                   />
-                  <span class="text-2xl">{{ option.icon }}</span>
+                  <svg [lucideIcon]="option.icon" class="size-6" aria-hidden="true"></svg>
                   <span class="mt-2 font-semibold text-neutral-900 dark:text-white">{{
                     option.label
                   }}</span>
@@ -130,7 +131,7 @@ const SPECIALTIES = [
               class="space-y-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700"
             >
               <legend class="px-2 text-sm font-semibold text-violet-700 dark:text-violet-400">
-                🎙️ Dados de locutor
+                Dados de locutor
               </legend>
 
               <div>
@@ -139,10 +140,10 @@ const SPECIALTIES = [
                 >
                   Estilos de voz que domina
                 </label>
-                <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div class="grid min-[26rem]:grid-cols-2 gap-2 sm:grid-cols-3">
                   @for (style of voiceStylesList; track style.id) {
                     <label
-                      class="flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-200 px-3 py-2 text-sm transition hover:border-violet-300 dark:border-neutral-700"
+                      class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-neutral-200 px-3 py-2 text-sm transition hover:border-violet-300 dark:border-neutral-700"
                     >
                       <input
                         type="checkbox"
@@ -191,7 +192,7 @@ const SPECIALTIES = [
               class="space-y-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700"
             >
               <legend class="px-2 text-sm font-semibold text-violet-700 dark:text-violet-400">
-                🏢 Dados de revendedor
+                Dados de revendedor
               </legend>
 
               <div>
@@ -219,7 +220,7 @@ const SPECIALTIES = [
               class="space-y-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700"
             >
               <legend class="px-2 text-sm font-semibold text-violet-700 dark:text-violet-400">
-                🎬 Dados de produtor
+                Dados de produtor
               </legend>
 
               <div>
@@ -255,7 +256,7 @@ const SPECIALTIES = [
 
           <!-- Botões -->
           <div
-            class="flex items-center justify-end gap-3 pt-4 border-t border-neutral-200 dark:border-neutral-700"
+            class="flex flex-col-reverse items-stretch gap-3 pt-4 text-center sm:flex-row sm:flex-wrap sm:items-center sm:justify-end border-t border-neutral-200 dark:border-neutral-700"
           >
             <a
               routerLink="/admin/role-requests/my"
@@ -320,25 +321,25 @@ export class RoleRequestFormComponent {
     {
       id: 'CLIENT' as const,
       label: 'Cliente',
-      icon: '🛒',
+      icon: LucideShoppingCart,
       description: 'Faça pedidos de locução e produção',
     },
     {
       id: 'VOICE_ACTOR' as RequestableRole,
       label: 'Locutor',
-      icon: '🎙️',
+      icon: LucideMic,
       description: 'Locuções, narrações e vinhetas',
     },
     {
       id: 'RESELLER' as RequestableRole,
       label: 'Revendedor',
-      icon: '🏢',
+      icon: LucideBuilding2,
       description: 'Gerencie clientes próprios',
     },
     {
       id: 'PRODUCER' as RequestableRole,
       label: 'Produtor',
-      icon: '🎬',
+      icon: LucideClapperboard,
       description: 'Produza áudio e vídeo',
     },
   ];

@@ -50,7 +50,7 @@ interface ManagedUser {
         <label class="block">
           <span class="text-sm font-semibold">Configurar por</span>
           <select
-            class="ml-2 rounded border border-current/20 bg-transparent p-2"
+            class="mt-1 block w-full sm:mt-0 sm:ml-2 sm:inline-block sm:w-auto rounded border border-current/20 bg-transparent p-2"
             [value]="mode()"
             (change)="changeMode($any($event.target).value)"
             [disabled]="saving()"
@@ -65,7 +65,7 @@ interface ManagedUser {
         <label class="block">
           <span class="text-sm font-semibold">Papel</span>
           <select
-            class="ml-2 rounded border border-current/20 bg-transparent p-2"
+            class="mt-1 block w-full sm:mt-0 sm:ml-2 sm:inline-block sm:w-auto rounded border border-current/20 bg-transparent p-2"
             [value]="target()"
             (change)="select($any($event.target).value)"
             [disabled]="saving()"
@@ -102,7 +102,7 @@ interface ManagedUser {
         <label class="block">
           <span class="text-sm font-semibold">Usuário</span>
           <select
-            class="ml-2 max-w-full rounded border border-current/20 bg-transparent p-2"
+            class="mt-1 block w-full sm:mt-0 sm:ml-2 sm:inline-block sm:w-auto max-w-full rounded border border-current/20 bg-transparent p-2"
             [value]="target()"
             (change)="select($any($event.target).value)"
             [disabled]="saving()"
@@ -139,7 +139,7 @@ interface ManagedUser {
         <label class="block text-sm font-semibold">
           Filtrar ações
           <input
-            class="ml-2 rounded border border-current/20 bg-transparent p-2"
+            class="mt-1 block w-full sm:mt-0 sm:ml-2 sm:inline-block sm:w-auto rounded border border-current/20 bg-transparent p-2"
             [value]="filter()"
             (input)="filter.set($any($event.target).value)"
           />

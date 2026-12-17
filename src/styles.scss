@@ -1,6 +1,10 @@
 @use '@angular/material' as mat;
 @use 'tailwindcss';
 
+@source not '../.agents';
+@source not '../.claude';
+@source not '../.codex';
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @font-face {
@@ -367,5 +371,76 @@ app-admin-layout textarea {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* Keep wide data inside its own scroll area, not the entire dashboard. */
+.panel-content {
+  overflow-wrap: break-word;
+
+  :where(p, dd, h1, h2, h3) {
+    overflow-wrap: anywhere;
+  }
+
+  :where(div, section, article):has(> table) {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    overflow-wrap: normal;
+  }
+
+  :where(input, textarea, select, audio, video) {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .fixed.inset-0.items-center > :is(div, section, form),
+  .fixed.inset-0.place-items-center > :is(div, section, form) {
+    max-block-size: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (width < 40rem) {
+  .panel-content {
+    :is(.p-6, .px-6, .p-8, .px-8) {
+      padding-inline: clamp(0.875rem, 4vw, 1.25rem);
+    }
+
+    h1 {
+      font-size: clamp(1.375rem, 5vw, 1.75rem);
+      line-height: 1.2;
+    }
+
+    :where(header, .kuber-table-toolbar, .kuber-page-header).flex {
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+  }
+
+  :is(.panel-content, .auth-card)
+    :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+    font-size: 1rem;
+  }
+
+  :is(.panel-content, .auth-card)
+    :is(
+      .btn-primary,
+      .btn-secondary,
+      .btn-danger,
+      .btn-icon,
+      .btn-ghost,
+      .form-input,
+      button[type='submit']
+    ),
+  app-header .menu-item {
+    min-block-size: 2.75rem;
+  }
+
+  .auth-card > section {
+    padding-inline: clamp(1rem, 5vw, 1.5rem);
   }
 }

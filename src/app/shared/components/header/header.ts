@@ -138,7 +138,10 @@ const BELOW_END: ConnectedPosition[] = [
                   </p>
                 } @else {
                   <ul>
-                    @for (notification of notifications(); track notification.createdAt) {
+                    @for (
+                      notification of notifications();
+                      track notification.type + notification.createdAt
+                    ) {
                       <li class="border-b border-border px-4 py-3 last:border-0">
                         <p class="text-sm">{{ notification.message }}</p>
                         <p class="mt-1 text-xs text-muted tabular-nums">

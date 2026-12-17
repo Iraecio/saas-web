@@ -234,7 +234,7 @@ import { WalletService } from '../../services/wallet';
             </div>
           } @else {
             <div class="divide-y divide-border">
-              @for (notification of notifications(); track notification.createdAt) {
+              @for (notification of notifications(); track notification.type + notification.createdAt) {
                 <div
                   class="group flex gap-3 px-5 py-4 transition-colors hover:bg-surface-subtle/60 sm:px-6"
                 >

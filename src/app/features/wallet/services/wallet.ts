@@ -13,6 +13,7 @@ import {
   Wallet,
 } from '../../../core/models/wallet.model';
 import { ListResponse, listItems } from '../../../core/utils/list-items';
+import { WalletNotificationsResponse, toWalletNotifications } from './wallet-notifications';
 
 @Injectable({ providedIn: 'root' })
 export class WalletService {
@@ -69,6 +70,8 @@ export class WalletService {
   }
 
   getNotifications(): Observable<WalletNotification[]> {
-    return this.api.get<WalletNotification[]>('/wallet/notifications');
+    return this.api
+      .get<WalletNotificationsResponse>('/wallet/notifications')
+      .pipe(map(toWalletNotifications));
   }
 }

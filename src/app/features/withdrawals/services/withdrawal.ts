@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { ApiService } from '../../../core/services/api';
 import {
   CompleteWithdrawalDto,
@@ -7,6 +7,7 @@ import {
   WithdrawalListFilters,
   WithdrawalRequest,
 } from '../../../core/models/withdrawal.model';
+import { ListResponse, listItems } from '../../../core/utils/list-items';
 
 @Injectable({ providedIn: 'root' })
 export class WithdrawalService {
@@ -21,7 +22,9 @@ export class WithdrawalService {
     if (filters?.status) params['status'] = filters.status;
     if (filters?.page) params['page'] = filters.page;
     if (filters?.limit) params['limit'] = filters.limit;
-    return this.api.get<WithdrawalRequest[]>('/withdrawals', params);
+    return this.api
+      .get<ListResponse<WithdrawalRequest>>('/withdrawals', params)
+      .pipe(map(listItems));
   }
 
   process(id: string): Observable<WithdrawalRequest> {

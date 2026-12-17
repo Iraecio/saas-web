@@ -22,6 +22,7 @@ import { ResellerService } from '../../services/reseller';
           class="kuber-table-toolbar -mx-5 -mt-5 mb-5 flex flex-col gap-3 rounded-t-lg sm:flex-row"
         >
           <input
+            aria-label="Buscar revendedor"
             type="search"
             class="form-input flex-1"
             placeholder="Buscar por nome ou email..."
@@ -29,6 +30,7 @@ import { ResellerService } from '../../services/reseller';
             (input)="search.set($any($event.target).value)"
           />
           <select
+            aria-label="Filtrar por status"
             class="form-input sm:w-48"
             [value]="statusFilter()"
             (change)="statusFilter.set($any($event.target).value)"

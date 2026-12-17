@@ -114,6 +114,7 @@ import { ROLE_LABELS } from '../../../../core/models/user-role-presentation';
                   class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
                 ></svg>
                 <input
+                  aria-label="Buscar usuário"
                   type="search"
                   class="form-input h-11 pl-10 pr-10"
                   placeholder="Nome ou e-mail nesta página"

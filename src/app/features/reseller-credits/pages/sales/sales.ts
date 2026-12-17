@@ -10,8 +10,14 @@ import { CreditSale, PaginatedResult } from '../../../../core/models/reseller-cr
   template: `<div class="p-6 space-y-5">
     <h1 class="text-3xl font-bold">Vendas e margem</h1>
     <div class="grid gap-2 sm:grid-cols-3">
-      <input class="form-input" placeholder="UUID do cliente" [(ngModel)]="clientId" /><input
+      <input
         class="form-input"
+        aria-label="UUID do cliente"
+        placeholder="UUID do cliente"
+        [(ngModel)]="clientId"
+      /><input
+        class="form-input"
+        aria-label="Quantidade de créditos"
         type="number"
         min="1"
         [(ngModel)]="amount"

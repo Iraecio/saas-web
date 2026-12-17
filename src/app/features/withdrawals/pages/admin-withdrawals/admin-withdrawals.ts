@@ -19,6 +19,7 @@ import { finalize } from 'rxjs';
       </header>
 
       <select
+        aria-label="Filtrar por status"
         class="form-input sm:w-56"
         [value]="statusFilter()"
         (change)="onStatus($any($event.target).value)"
@@ -41,9 +42,7 @@ import { finalize } from 'rxjs';
       } @else {
         <ul class="space-y-2">
           @for (w of withdrawals(); track w.id) {
-            <li
-              class="rounded-lg border border-border bg-surface p-4"
-            >
+            <li class="rounded-lg border border-border bg-surface p-4">
               <div class="flex items-center justify-between">
                 <div>
                   <span class="text-sm font-medium"
@@ -93,6 +92,7 @@ import { finalize } from 'rxjs';
               @if (completeTarget() === w.id) {
                 <div class="mt-3 flex gap-2">
                   <input
+                    aria-label="Referência do pagamento"
                     class="form-input flex-1"
                     placeholder="Referência do pagamento (PIX, TED...)"
                     [value]="paymentRef()"
@@ -110,6 +110,7 @@ import { finalize } from 'rxjs';
               @if (rejectTarget() === w.id) {
                 <div class="mt-3 flex gap-2">
                   <input
+                    aria-label="Motivo da rejeição"
                     class="form-input flex-1"
                     placeholder="Motivo da rejeição"
                     [value]="rejectReason()"
@@ -186,12 +187,12 @@ export class AdminWithdrawalsPage {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-      next: () => {
-        this.notify.success('Saque em processamento.');
-        this.load();
-      },
-      error: (err) => this.notify.error(err.message ?? 'Erro ao processar'),
-    });
+        next: () => {
+          this.notify.success('Saque em processamento.');
+          this.load();
+        },
+        error: (err) => this.notify.error(err.message ?? 'Erro ao processar'),
+      });
   }
 
   openComplete(w: WithdrawalRequest): void {
@@ -216,13 +217,13 @@ export class AdminWithdrawalsPage {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-      next: () => {
-        this.completeTarget.set(null);
-        this.notify.success('Pagamento confirmado.');
-        this.load();
-      },
-      error: (err) => this.notify.error(err.message ?? 'Erro ao confirmar'),
-    });
+        next: () => {
+          this.completeTarget.set(null);
+          this.notify.success('Pagamento confirmado.');
+          this.load();
+        },
+        error: (err) => this.notify.error(err.message ?? 'Erro ao confirmar'),
+      });
   }
 
   reject(w: WithdrawalRequest): void {
@@ -235,12 +236,12 @@ export class AdminWithdrawalsPage {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-      next: () => {
-        this.rejectTarget.set(null);
-        this.notify.success('Saque rejeitado.');
-        this.load();
-      },
-      error: (err) => this.notify.error(err.message ?? 'Erro ao rejeitar'),
-    });
+        next: () => {
+          this.rejectTarget.set(null);
+          this.notify.success('Saque rejeitado.');
+          this.load();
+        },
+        error: (err) => this.notify.error(err.message ?? 'Erro ao rejeitar'),
+      });
   }
 }

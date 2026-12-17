@@ -26,12 +26,17 @@ import { WalletAnalytics } from '../../../../core/models/wallet.model';
       <!-- Filtro de período -->
       <form [formGroup]="periodForm" (ngSubmit)="loadAnalytics()" class="flex items-end gap-3">
         <div>
-          <label class="block text-xs font-medium text-muted mb-1">De</label>
-          <input type="date" formControlName="from" class="form-input text-sm" />
+          <label for="analytics-from" class="block text-xs font-medium text-muted mb-1">De</label>
+          <input
+            id="analytics-from"
+            type="date"
+            formControlName="from"
+            class="form-input text-sm"
+          />
         </div>
         <div>
-          <label class="block text-xs font-medium text-muted mb-1">Até</label>
-          <input type="date" formControlName="to" class="form-input text-sm" />
+          <label for="analytics-to" class="block text-xs font-medium text-muted mb-1">Até</label>
+          <input id="analytics-to" type="date" formControlName="to" class="form-input text-sm" />
         </div>
         <button
           type="submit"

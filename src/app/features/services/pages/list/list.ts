@@ -34,6 +34,7 @@ import { ProfessionalRole, Service } from '../../../../core/models/service.model
         class="kuber-table-toolbar flex flex-col gap-3 rounded-lg border border-border sm:flex-row sm:items-center"
       >
         <select
+          aria-label="Filtrar por tipo de profissional"
           class="form-input sm:w-56"
           [value]="roleFilter()"
           (change)="onRoleFilter($any($event.target).value)"

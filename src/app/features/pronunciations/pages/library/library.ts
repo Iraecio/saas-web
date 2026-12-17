@@ -172,6 +172,7 @@ import { UiDialogService } from '../../../../shared/ui/dialog/dialog';
               class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
             ></svg>
             <input
+              aria-label="Buscar palavra ou pronúncia"
               class="form-input pl-10"
               placeholder="Buscar palavra ou pronúncia"
               [value]="query()"

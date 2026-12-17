@@ -12,10 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { UserService } from '../../services/user';
 import { UserPermission } from '../../../../core/models/user.model';
-import {
-  LucideArrowLeft,
-  LucideCircleCheck,
-} from '@lucide/angular';
+import { LucideArrowLeft, LucideCircleCheck } from '@lucide/angular';
 
 @Component({
   selector: 'app-user-permissions',
@@ -24,9 +21,7 @@ import {
   template: `
     <div class="p-6 max-w-3xl mx-auto space-y-6">
       <header class="flex items-center gap-4">
-        <a
-          [routerLink]="['../../', userId()]"
-          class="back-link"
+        <a [routerLink]="['../../', userId()]" class="back-link"
           ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Voltar</a
         >
         <div>
@@ -36,12 +31,8 @@ import {
       </header>
 
       <!-- Lista de permissões ativas -->
-      <section
-        class="bg-surface rounded-xl border border-border p-6"
-      >
-        <h2 class="text-lg font-semibold text-foreground mb-4">
-          Permissões ativas
-        </h2>
+      <section class="bg-surface rounded-xl border border-border p-6">
+        <h2 class="text-lg font-semibold text-foreground mb-4">Permissões ativas</h2>
 
         @if (loading()) {
           <div class="flex justify-center py-8">
@@ -56,9 +47,7 @@ import {
             @for (perm of permissions(); track perm.id) {
               <div class="py-3 flex items-center justify-between">
                 <div>
-                  <span class="font-mono text-sm text-foreground">{{
-                    perm.permissionName
-                  }}</span>
+                  <span class="font-mono text-sm text-foreground">{{ perm.permissionName }}</span>
                   <p class="text-xs text-muted mt-0.5">
                     Concedida em {{ perm.grantedAt | date: 'dd/MM/yyyy' }}
                     @if (perm.expiresAt) {
@@ -79,19 +68,16 @@ import {
       </section>
 
       <!-- Formulário para conceder permissão -->
-      <section
-        class="bg-surface rounded-xl border border-border p-6"
-      >
-        <h2 class="text-lg font-semibold text-foreground mb-4">
-          Conceder permissão
-        </h2>
+      <section class="bg-surface rounded-xl border border-border p-6">
+        <h2 class="text-lg font-semibold text-foreground mb-4">Conceder permissão</h2>
 
         <form [formGroup]="form" (ngSubmit)="grant()" class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-foreground mb-1">
+            <label for="perm-permissionname" class="block text-sm font-medium text-foreground mb-1">
               Nome da permissão
             </label>
             <input
+              id="perm-permissionname"
               type="text"
               formControlName="permissionName"
               placeholder="ex: manage_clients, can_access_billing"
@@ -99,10 +85,15 @@ import {
             />
           </div>
           <div>
-            <label class="block text-sm font-medium text-foreground mb-1">
+            <label for="perm-expiresat" class="block text-sm font-medium text-foreground mb-1">
               Data de expiração (opcional)
             </label>
-            <input type="date" formControlName="expiresAt" class="form-input w-full" />
+            <input
+              id="perm-expiresat"
+              type="date"
+              formControlName="expiresAt"
+              class="form-input w-full"
+            />
           </div>
 
           @if (grantError()) {
@@ -110,9 +101,13 @@ import {
           }
           @if (grantSuccess()) {
             <p class="alert alert-success" role="status">
-<svg lucideCircleCheck class="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true"></svg>
-<span>Permissão concedida com sucesso</span>
-</p>
+              <svg
+                lucideCircleCheck
+                class="mt-0.5 size-4 shrink-0 text-success"
+                aria-hidden="true"
+              ></svg>
+              <span>Permissão concedida com sucesso</span>
+            </p>
           }
 
           <div class="flex justify-end">

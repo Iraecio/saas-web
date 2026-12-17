@@ -35,6 +35,7 @@ import { Order, OrderStatus, OrderType } from '../../../../core/models/order.mod
         class="kuber-table-toolbar flex flex-col gap-3 rounded-lg border border-border sm:flex-row"
       >
         <select
+          aria-label="Filtrar por status"
           class="form-input sm:w-56"
           [value]="statusFilter()"
           (change)="onStatus($any($event.target).value)"
@@ -45,6 +46,7 @@ import { Order, OrderStatus, OrderType } from '../../../../core/models/order.mod
           }
         </select>
         <select
+          aria-label="Filtrar por tipo"
           class="form-input sm:w-48"
           [value]="typeFilter()"
           (change)="onType($any($event.target).value)"
@@ -93,9 +95,7 @@ import { Order, OrderStatus, OrderType } from '../../../../core/models/order.mod
                     </span>
                   </td>
                   <td class="px-4 py-3 text-right">
-                    <a
-                      [routerLink]="['../orders', o.id]"
-                      class="text-xs text-brand hover:underline"
+                    <a [routerLink]="['../orders', o.id]" class="text-xs text-brand hover:underline"
                       >Detalhes</a
                     >
                   </td>

@@ -72,7 +72,9 @@ const BELOW_END: ConnectedPosition[] = [
           <a
             routerLink="/admin/wallet"
             class="header-btn header-btn--pill"
-            [attr.aria-label]="'Minha carteira: ' + availableCredits() + ' créditos'"
+            [attr.aria-label]="
+              (availableCredits() | number: '1.0-0') + ' créditos, abrir minha carteira'
+            "
           >
             <svg [lucideIcon]="icons.credits" class="size-5" aria-hidden="true"></svg>
             @if (loadingWallet()) {
@@ -179,7 +181,11 @@ const BELOW_END: ConnectedPosition[] = [
             [cdkMenuTriggerFor]="userMenu"
             [cdkMenuPosition]="positions"
             cdkMenuTriggerTransformOriginOn=".ui-menu"
-            aria-label="Abrir menu do usuário"
+            [attr.aria-label]="
+              (user.name || user.email) +
+              (roleText() ? ', ' + roleText() : '') +
+              ', abrir menu do usuário'
+            "
           >
             <span class="hidden min-w-0 text-right sm:block">
               <span class="block max-w-44 truncate text-sm font-medium text-white">

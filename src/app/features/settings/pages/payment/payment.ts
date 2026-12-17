@@ -633,6 +633,7 @@ const BRAZILIAN_BANKS = [
                       (ngSubmit)="suspend(configuration)"
                     >
                       <input
+                        aria-label="Motivo da suspensão"
                         class="form-input flex-1"
                         placeholder="Motivo da suspensão"
                         [value]="suspendReason()"

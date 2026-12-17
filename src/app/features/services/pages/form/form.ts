@@ -36,8 +36,8 @@ import {
 
       <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
         <div>
-          <label class="form-label">Nome</label>
-          <input class="form-input w-full" formControlName="name" />
+          <label for="service-name" class="form-label">Nome</label>
+          <input id="service-name" class="form-input w-full" formControlName="name" />
         </div>
 
         <div>
@@ -47,22 +47,35 @@ import {
 
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label class="form-label">Tipo de profissional</label>
-            <select class="form-input w-full" formControlName="professionalRole">
+            <label for="service-professionalrole" class="form-label">Tipo de profissional</label>
+            <select
+              id="service-professionalrole"
+              class="form-input w-full"
+              formControlName="professionalRole"
+            >
               <option value="VOICE_ACTOR">Locução</option>
               <option value="PRODUCER">Produção</option>
             </select>
           </div>
           <div>
-            <label class="form-label">Custo (créditos)</label>
-            <input type="number" min="1" class="form-input w-full" formControlName="creditCost" />
+            <label for="service-creditcost" class="form-label">Custo (créditos)</label>
+            <input
+              id="service-creditcost"
+              type="number"
+              min="1"
+              class="form-input w-full"
+              formControlName="creditCost"
+            />
           </div>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label class="form-label">Repasse padrão (centavos)</label>
+            <label for="service-defaultpayoutcents" class="form-label"
+              >Repasse padrão (centavos)</label
+            >
             <input
+              id="service-defaultpayoutcents"
               type="number"
               min="1"
               class="form-input w-full"
@@ -70,15 +83,29 @@ import {
             />
           </div>
           <div>
-            <label class="form-label">Revisões incluídas</label>
-            <input type="number" min="0" class="form-input w-full" formControlName="maxRevisions" />
+            <label for="service-maxrevisions" class="form-label">Revisões incluídas</label>
+            <input
+              id="service-maxrevisions"
+              type="number"
+              min="0"
+              class="form-input w-full"
+              formControlName="maxRevisions"
+            />
           </div>
         </div>
 
         @if (form.controls.professionalRole.value === 'VOICE_ACTOR') {
           <div>
-            <label class="form-label">Duração máxima (segundos)</label>
-            <input type="number" min="1" class="form-input w-full" formControlName="maxDurationSeconds" />
+            <label for="service-maxdurationseconds" class="form-label"
+              >Duração máxima (segundos)</label
+            >
+            <input
+              id="service-maxdurationseconds"
+              type="number"
+              min="1"
+              class="form-input w-full"
+              formControlName="maxDurationSeconds"
+            />
           </div>
         }
 
@@ -86,7 +113,8 @@ import {
           <div
             class="rounded-lg border border-warning/30 bg-warning-subtle p-3 text-sm text-warning"
           >
-            Você alterou campos que afetam o serviço (custo, repasse, revisões ou duração). A mudança afetará
+            Você alterou campos que afetam o serviço (custo, repasse, revisões ou duração). A
+            mudança afetará
             <strong>novos pedidos</strong>. Ao salvar, a confirmação de impacto será enviada.
           </div>
         }

@@ -10,10 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, SlicePipe } from '@angular/common';
 import { WalletAdminService } from '../../services/wallet-admin';
 import { WalletAuditLogEntry } from '../../../../core/models/wallet.model';
-import {
-  LucideChevronLeft,
-  LucideChevronRight,
-} from '@lucide/angular';
+import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 
 @Component({
   selector: 'app-audit-log',
@@ -31,6 +28,7 @@ import {
       <!-- Filtros -->
       <div class="grid grid-cols-3 gap-3">
         <input
+          aria-label="Wallet ID"
           type="text"
           [value]="filters.walletId"
           (input)="onInput($event, 'walletId')"
@@ -38,6 +36,7 @@ import {
           class="form-input text-sm"
         />
         <input
+          aria-label="Credit ID"
           type="text"
           [value]="filters.creditId"
           (input)="onInput($event, 'creditId')"
@@ -45,6 +44,7 @@ import {
           class="form-input text-sm"
         />
         <input
+          aria-label="Ação"
           type="text"
           [value]="filters.action"
           (input)="onInput($event, 'action')"
@@ -60,9 +60,7 @@ import {
       </button>
 
       <!-- Tabela -->
-      <section
-        class="bg-surface rounded-xl border border-border overflow-hidden"
-      >
+      <section class="bg-surface rounded-xl border border-border overflow-hidden">
         @if (loading()) {
           <div class="flex justify-center py-12">
             <div
@@ -73,13 +71,9 @@ import {
           <p class="text-sm text-muted text-center py-12">Nenhuma entrada encontrada.</p>
         } @else {
           <table class="w-full text-sm">
-            <thead
-              class="bg-surface-subtle border-b border-border"
-            >
+            <thead class="bg-surface-subtle border-b border-border">
               <tr>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Ação
-                </th>
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">Ação</th>
                 <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Realizado por
                 </th>
@@ -130,9 +124,7 @@ import {
           </table>
 
           <!-- Paginação -->
-          <div
-            class="flex items-center justify-between px-4 py-4 border-t border-border"
-          >
+          <div class="flex items-center justify-between px-4 py-4 border-t border-border">
             <button
               (click)="prevPage()"
               [disabled]="currentPage() === 1"

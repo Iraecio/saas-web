@@ -62,6 +62,7 @@ const TEXT_REQUIRED: OrderAction[] = [
 
         @if (a === 'resolve') {
           <select
+            aria-label="Decisão"
             class="form-input"
             [value]="decision()"
             (change)="decision.set($any($event.target).value)"

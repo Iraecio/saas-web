@@ -20,18 +20,24 @@ import { LucideArrowLeft } from '@lucide/angular';
       <ui-card>
         <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
           <div>
-            <label class="mb-1 block text-sm font-medium text-foreground"> Nome </label>
-            <input type="text" class="form-input" formControlName="name" />
+            <label for="user-form-name" class="mb-1 block text-sm font-medium text-foreground">
+              Nome
+            </label>
+            <input id="user-form-name" type="text" class="form-input" formControlName="name" />
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-foreground"> Email </label>
-            <input type="email" class="form-input" formControlName="email" />
+            <label for="user-form-email" class="mb-1 block text-sm font-medium text-foreground">
+              Email
+            </label>
+            <input id="user-form-email" type="email" class="form-input" formControlName="email" />
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-foreground"> Função </label>
-            <select class="form-input" formControlName="role">
+            <label for="user-form-role" class="mb-1 block text-sm font-medium text-foreground">
+              Função
+            </label>
+            <select id="user-form-role" class="form-input" formControlName="role">
               <option value="user">User</option>
               <option value="admin">Admin</option>
             </select>

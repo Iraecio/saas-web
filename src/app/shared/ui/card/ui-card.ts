@@ -10,7 +10,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     @if (title() || description()) {
       <header class="flex items-start justify-between gap-4 border-b border-border px-5 py-3.5">
         <div>
-          <h3 class="text-[15px] font-medium text-foreground">{{ title() }}</h3>
+          <h2 class="text-[15px] font-medium text-foreground">{{ title() }}</h2>
           @if (description()) {
             <p class="mt-1 text-sm text-muted">{{ description() }}</p>
           }

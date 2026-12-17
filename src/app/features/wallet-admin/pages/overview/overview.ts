@@ -142,7 +142,7 @@ import {
         letter-spacing: 0.13em;
         text-transform: uppercase;
         font-weight: 750;
-        color: #64748b;
+        color: var(--ui-muted);
       }
       h1 {
         font-size: clamp(2.6rem, 6vw, 5.25rem);
@@ -153,7 +153,7 @@ import {
       }
       header p {
         max-width: 42rem;
-        color: #64748b;
+        color: var(--ui-muted);
         line-height: 1.6;
       }
       .actions {
@@ -279,7 +279,7 @@ import {
       }
       .movement-panel dt {
         font-size: 0.72rem;
-        color: #64748b;
+        color: var(--ui-muted);
       }
       .movement-panel dd {
         font-size: 1.35rem;
@@ -314,7 +314,7 @@ import {
         border-radius: 1rem;
       }
       .state p {
-        color: #64748b;
+        color: var(--ui-muted);
         margin: 0.5rem;
       }
       .state button {

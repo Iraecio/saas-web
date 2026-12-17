@@ -72,18 +72,18 @@ const BELOW_END: ConnectedPosition[] = [
           <a
             routerLink="/admin/wallet"
             class="header-btn header-btn--pill"
-            [attr.aria-label]="
-              (availableCredits() | number: '1.0-0') + ' créditos, abrir minha carteira'
-            "
+            [attr.aria-busy]="loadingWallet() || null"
           >
             <svg [lucideIcon]="icons.credits" class="size-5" aria-hidden="true"></svg>
             @if (loadingWallet()) {
               <span class="h-4 w-8 animate-pulse rounded-sm bg-white/15"></span>
+              <span class="sr-only">Minha carteira</span>
             } @else {
               <span class="truncate font-semibold tabular-nums">{{
                 availableCredits() | number: '1.0-0'
               }}</span>
-              <span class="hidden text-white/65 sm:inline">créditos</span>
+              <span class="sr-only text-white/65 sm:not-sr-only">créditos</span>
+              <span class="sr-only">, minha carteira</span>
             }
           </a>
 
@@ -181,13 +181,8 @@ const BELOW_END: ConnectedPosition[] = [
             [cdkMenuTriggerFor]="userMenu"
             [cdkMenuPosition]="positions"
             cdkMenuTriggerTransformOriginOn=".ui-menu"
-            [attr.aria-label]="
-              (user.name || user.email) +
-              (roleText() ? ', ' + roleText() : '') +
-              ', abrir menu do usuário'
-            "
           >
-            <span class="hidden min-w-0 text-right sm:block">
+            <span class="sr-only min-w-0 text-right sm:not-sr-only sm:block">
               <span class="block max-w-44 truncate text-sm font-medium text-white">
                 {{ user.name || user.email }}
               </span>

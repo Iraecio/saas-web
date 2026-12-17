@@ -81,14 +81,14 @@ type Row = Record<string, unknown>;
                 <td class="table-cell text-right">
                   <button
                     type="button"
-                    class="btn-link mr-4 text-sm"
+                    class="btn-link mr-3 inline-flex min-h-6 items-center px-1 text-sm"
                     (click)="rowEdit.emit(row)"
                   >
                     Editar
                   </button>
                   <button
                     type="button"
-                    class="btn-link text-sm text-danger"
+                    class="btn-link inline-flex min-h-6 items-center px-1 text-sm text-danger"
                     (click)="rowDelete.emit(row)"
                   >
                     Excluir

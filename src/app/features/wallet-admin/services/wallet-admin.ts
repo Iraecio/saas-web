@@ -21,6 +21,7 @@ import {
   AdminWalletSummary,
 } from '../../../core/models/wallet-admin.model';
 import { User } from '../../../core/models/user.model';
+import { ListResponse, listItems } from '../../../core/utils/list-items';
 
 @Injectable({ providedIn: 'root' })
 export class WalletAdminService {
@@ -92,7 +93,9 @@ export class WalletAdminService {
     if (params?.offset !== undefined) query.set('offset', String(params.offset));
     if (params?.limit) query.set('limit', String(params.limit));
     const qs = query.toString();
-    return this.api.get<Credit[]>(`/wallet/admin/credits${qs ? '?' + qs : ''}`);
+    return this.api
+      .get<ListResponse<Credit>>(`/wallet/admin/credits${qs ? '?' + qs : ''}`)
+      .pipe(map(listItems));
   }
 
   getReconciliationResults(params?: {
@@ -124,7 +127,9 @@ export class WalletAdminService {
     if (params?.offset !== undefined) query.set('offset', String(params.offset));
     if (params?.limit) query.set('limit', String(params.limit));
     const qs = query.toString();
-    return this.api.get<Dispute[]>(`/wallet/admin/disputes${qs ? '?' + qs : ''}`);
+    return this.api
+      .get<ListResponse<Dispute>>(`/wallet/admin/disputes${qs ? '?' + qs : ''}`)
+      .pipe(map(listItems));
   }
 
   updateDispute(id: string, dto: UpdateDisputeDto): Observable<Dispute> {
@@ -141,7 +146,9 @@ export class WalletAdminService {
     if (params?.offset !== undefined) query.set('offset', String(params.offset));
     if (params?.limit) query.set('limit', String(params.limit));
     const qs = query.toString();
-    return this.api.get<RefundRequest[]>(`/wallet/admin/refunds${qs ? '?' + qs : ''}`);
+    return this.api
+      .get<ListResponse<RefundRequest>>(`/wallet/admin/refunds${qs ? '?' + qs : ''}`)
+      .pipe(map(listItems));
   }
 
   approveRefund(id: string, notes?: string): Observable<void> {
@@ -166,7 +173,9 @@ export class WalletAdminService {
     if (params?.offset !== undefined) query.set('offset', String(params.offset));
     if (params?.limit) query.set('limit', String(params.limit));
     const qs = query.toString();
-    return this.api.get<WalletAuditLogEntry[]>(`/wallet/admin/audit-log${qs ? '?' + qs : ''}`);
+    return this.api
+      .get<ListResponse<WalletAuditLogEntry>>(`/wallet/admin/audit-log${qs ? '?' + qs : ''}`)
+      .pipe(map(listItems));
   }
 
   getAnalytics(params?: { from?: string; to?: string }): Observable<WalletAnalytics> {

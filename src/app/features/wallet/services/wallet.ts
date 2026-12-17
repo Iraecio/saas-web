@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { ApiService } from '../../../core/services/api';
 import {
   WalletBalance,
@@ -12,6 +12,7 @@ import {
   RequestRefundDto,
   Wallet,
 } from '../../../core/models/wallet.model';
+import { ListResponse, listItems } from '../../../core/utils/list-items';
 
 @Injectable({ providedIn: 'root' })
 export class WalletService {
@@ -62,7 +63,9 @@ export class WalletService {
     if (params?.offset !== undefined) query.set('offset', String(params.offset));
     if (params?.limit) query.set('limit', String(params.limit));
     const qs = query.toString();
-    return this.api.get<RefundRequest[]>(`/wallet/refunds${qs ? '?' + qs : ''}`);
+    return this.api
+      .get<ListResponse<RefundRequest>>(`/wallet/refunds${qs ? '?' + qs : ''}`)
+      .pipe(map(listItems));
   }
 
   getNotifications(): Observable<WalletNotification[]> {

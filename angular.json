@@ -36,6 +36,11 @@
                 { "type": "initial", "maximumWarning": "525kB", "maximumError": "1MB" },
                 { "type": "anyComponentStyle", "maximumWarning": "23kB", "maximumError": "25kB" }
               ],
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": true
+              },
               "outputHashing": "all"
             },
             "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }

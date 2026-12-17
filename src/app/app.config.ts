@@ -7,9 +7,13 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import { isPlatformBrowser, registerLocaleData } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser, registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import {
+  provideRouter,
+  withComponentInputBinding,
+  withNavigationErrorHandler,
+} from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import {
   provideClientHydration,
@@ -23,6 +27,7 @@ import { responseTransformInterceptor } from './core/interceptors/response-trans
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 import { impersonationInterceptor } from './core/interceptors/impersonation.interceptor';
 import { AuthService } from './core/services/auth';
+import { reloadOnChunkError } from './core/utils/chunk-reload';
 
 registerLocaleData(localePt, 'pt-BR');
 
@@ -31,7 +36,14 @@ export const appConfig: ApplicationConfig = {
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
-    provideRouter(routes, withComponentInputBinding()),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withNavigationErrorHandler((event) => {
+        const win = inject(DOCUMENT).defaultView;
+        if (win && isPlatformBrowser(inject(PLATFORM_ID))) reloadOnChunkError(event, win);
+      }),
+    ),
     provideHttpClient(
       withFetch(),
       withInterceptors([

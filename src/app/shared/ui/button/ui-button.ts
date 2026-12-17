@@ -3,6 +3,24 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export type UiButtonVariant = 'primary' | 'secondary' | 'destructive' | 'ghost';
 export type UiButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
+const VARIANT_CLASS: Record<UiButtonVariant, string> = {
+  primary: 'btn-primary',
+  secondary: 'btn-secondary',
+  destructive: 'btn-danger',
+  ghost: 'btn-ghost',
+};
+
+const SIZE_CLASS: Record<UiButtonSize, string> = {
+  sm: '!min-h-8 !px-3 !text-xs',
+  md: '',
+  lg: '!min-h-11 !px-5',
+  icon: '!size-10 !min-h-0 !p-0',
+};
+
+/**
+ * Botão do sistema sobre as classes .btn-*. No carregamento o rótulo fica invisível
+ * mas continua ocupando espaço: a largura não muda e nada ao redor se desloca.
+ */
 @Component({
   selector: 'ui-button',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -12,15 +30,19 @@ export type UiButtonSize = 'sm' | 'md' | 'lg' | 'icon';
       [type]="type()"
       [disabled]="disabled() || loading()"
       [class]="classes()"
-      [attr.aria-busy]="loading()"
+      [attr.aria-busy]="loading() || null"
     >
+      <span class="inline-flex items-center justify-center gap-2" [class.invisible]="loading()">
+        <ng-content />
+      </span>
       @if (loading()) {
-        <span
-          class="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
-          aria-hidden="true"
-        ></span>
+        <span class="absolute inset-0 grid place-items-center" aria-hidden="true">
+          <span
+            class="size-4 animate-spin rounded-full border-2 border-current border-t-transparent [animation-duration:650ms]"
+          ></span>
+        </span>
+        <span class="sr-only">{{ loadingLabel() }}</span>
       }
-      <ng-content />
     </button>
   `,
 })
@@ -30,23 +52,9 @@ export class UiButtonComponent {
   readonly type = input<'button' | 'submit' | 'reset'>('button');
   readonly disabled = input(false);
   readonly loading = input(false);
+  readonly loadingLabel = input('Processando');
+
   protected readonly classes = computed(
-    () => `${this.base} ${this.sizes[this.size()]} ${this.variants[this.variant()]}`,
+    () => `relative w-full ${VARIANT_CLASS[this.variant()]} ${SIZE_CLASS[this.size()]}`,
   );
-  private readonly base =
-    'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 active:translate-y-px disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45';
-  private readonly sizes: Record<UiButtonSize, string> = {
-    sm: 'h-8 px-3 text-xs',
-    md: 'h-10 px-4 text-sm',
-    lg: 'h-11 px-5 text-sm',
-    icon: 'size-10 p-0',
-  };
-  private readonly variants: Record<UiButtonVariant, string> = {
-    primary:
-      'bg-brand text-brand-foreground shadow-[0_2px_6px_rgb(0_92_187/22%)] hover:bg-brand-hover hover:shadow-[0_4px_10px_rgb(0_92_187/24%)]',
-    secondary:
-      'border border-border-strong bg-surface text-foreground hover:border-brand/40 hover:bg-surface-subtle',
-    destructive: 'bg-danger text-white hover:brightness-90 hover:shadow-md',
-    ghost: 'shadow-none text-foreground hover:bg-surface-subtle',
-  };
 }

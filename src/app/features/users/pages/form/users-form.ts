@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { CardComponent } from '../../../../shared/components/card/card';
+import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
 
 @Component({
   selector: 'app-users-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, CardComponent],
+  imports: [ReactiveFormsModule, RouterLink, UiCardComponent],
   template: `
     <div class="p-6">
       <header class="mb-6">
@@ -14,7 +14,7 @@ import { CardComponent } from '../../../../shared/components/card/card';
         <h1 class="mt-2 text-3xl font-bold text-neutral-900 dark:text-white">Novo usuário</h1>
       </header>
 
-      <app-card>
+      <ui-card>
         <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
           <div>
             <label class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-200">
@@ -71,7 +71,7 @@ import { CardComponent } from '../../../../shared/components/card/card';
             </button>
           </div>
         </form>
-      </app-card>
+      </ui-card>
     </div>
   `,
 })

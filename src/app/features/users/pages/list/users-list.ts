@@ -9,7 +9,6 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import {
   LucideChevronLeft,
@@ -28,7 +27,7 @@ import { filter, switchMap } from 'rxjs';
 import { UserRole } from '../../../../core/models/user.model';
 import { AppStateService } from '../../../../core/services/app-state';
 import { NotificationService } from '../../../../core/services/notification';
-import { ConfirmDialogComponent } from '../../../../shared/ui/dialog/confirm-dialog';
+import { UiDialogService } from '../../../../shared/ui/dialog/dialog';
 import { ResellerService } from '../../../resellers/services/reseller';
 import { UserListItem } from '../../models/user.model';
 import { UserService } from '../../services/user';
@@ -419,7 +418,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
 export class UsersListComponent {
   private readonly userService = inject(UserService);
   private readonly router = inject(Router);
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(UiDialogService);
   private readonly notifications = inject(NotificationService);
   private readonly appState = inject(AppStateService);
   private readonly resellerService = inject(ResellerService);
@@ -568,15 +567,12 @@ export class UsersListComponent {
 
   deactivate(user: UserListItem): void {
     this.dialog
-      .open(ConfirmDialogComponent, {
-        data: {
-          title: 'Desativar usuário?',
-          description: `${user.name || user.email} perderá o acesso à plataforma. A conta poderá ser reativada posteriormente pela edição.`,
-          confirmLabel: 'Desativar',
-          destructive: true,
-        },
+      .confirm({
+        title: 'Desativar usuário?',
+        description: `${user.name || user.email} perderá o acesso à plataforma. A conta poderá ser reativada posteriormente pela edição.`,
+        confirmLabel: 'Desativar',
+        destructive: true,
       })
-      .afterClosed()
       .pipe(
         filter(Boolean),
         switchMap(() => this.userService.remove(user.id)),

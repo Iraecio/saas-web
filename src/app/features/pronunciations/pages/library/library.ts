@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, of, switchMap } from 'rxjs';
-import { MatDialog } from '@angular/material/dialog';
 import {
   LucideBookOpen,
   LucideFileAudio,
@@ -23,7 +22,7 @@ import {
 } from '../../../../core/models/pronunciation.model';
 import { NotificationService } from '../../../../core/services/notification';
 import { PronunciationService } from '../../services/pronunciation';
-import { ConfirmDialogComponent } from '../../../../shared/ui/dialog/confirm-dialog';
+import { UiDialogService } from '../../../../shared/ui/dialog/dialog';
 
 @Component({
   selector: 'app-pronunciation-library',
@@ -320,7 +319,7 @@ export class PronunciationLibraryPage {
   private readonly service = inject(PronunciationService);
   private readonly notify = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dialog = inject(MatDialog);
+  private readonly dialog = inject(UiDialogService);
   readonly items = signal<ClientPronunciation[]>([]);
   readonly policy = signal<PronunciationPolicy | null>(null);
   readonly query = signal('');
@@ -401,17 +400,13 @@ export class PronunciationLibraryPage {
 
   remove(item: ClientPronunciation): void {
     this.dialog
-      .open(ConfirmDialogComponent, {
-        data: {
-          title: `Remover “${item.term}”?`,
-          description:
-            'A pronúncia deixará de aparecer na sua biblioteca. Pedidos que já utilizam essa orientação não serão alterados.',
-          confirmLabel: 'Remover pronúncia',
-          destructive: true,
-        },
-        width: '28rem',
+      .confirm({
+        title: `Remover “${item.term}”?`,
+        description:
+          'A pronúncia deixará de aparecer na sua biblioteca. Pedidos que já utilizam essa orientação não serão alterados.',
+        confirmLabel: 'Remover pronúncia',
+        destructive: true,
       })
-      .afterClosed()
       .pipe(
         filter(Boolean),
         switchMap(() => this.service.remove(item.id)),
@@ -428,17 +423,13 @@ export class PronunciationLibraryPage {
 
   confirmRemoveAudio(item: ClientPronunciation, audioId: string): void {
     this.dialog
-      .open(ConfirmDialogComponent, {
-        data: {
-          title: 'Excluir amostra de áudio?',
-          description:
-            'O áudio será removido desta pronúncia. Cópias já preservadas em pedidos não serão alteradas.',
-          confirmLabel: 'Excluir áudio',
-          destructive: true,
-        },
-        width: '28rem',
+      .confirm({
+        title: 'Excluir amostra de áudio?',
+        description:
+          'O áudio será removido desta pronúncia. Cópias já preservadas em pedidos não serão alteradas.',
+        confirmLabel: 'Excluir áudio',
+        destructive: true,
       })
-      .afterClosed()
       .pipe(
         filter(Boolean),
         switchMap(() => this.service.removeAudio(item.id, audioId)),

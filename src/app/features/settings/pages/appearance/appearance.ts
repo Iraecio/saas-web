@@ -3,16 +3,16 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppStateService } from '../../../../core/services/app-state';
 import { AuthService } from '../../../../core/services/auth';
-import { CardComponent } from '../../../../shared/components/card/card';
+import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
 
 @Component({
   selector: 'app-settings-appearance',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, CardComponent],
+  imports: [ReactiveFormsModule, UiCardComponent],
   template: `
     <div class="p-6 space-y-6">
       <!-- Aparência -->
-      <app-card title="Aparência">
+      <ui-card title="Aparência">
         <div class="flex items-center justify-between">
           <div>
             <p class="font-medium text-neutral-900 dark:text-white">Tema escuro</p>
@@ -22,10 +22,10 @@ import { CardComponent } from '../../../../shared/components/card/card';
             {{ appState.theme() === 'dark' ? 'Desligar' : 'Ligar' }}
           </button>
         </div>
-      </app-card>
+      </ui-card>
 
       <!-- Alterar senha -->
-      <app-card title="Alterar senha">
+      <ui-card title="Alterar senha">
         <form [formGroup]="form" (ngSubmit)="changePassword()" class="space-y-4 max-w-sm">
           <div>
             <label class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
@@ -98,16 +98,22 @@ import { CardComponent } from '../../../../shared/components/card/card';
 
           <div class="flex justify-end">
             <div>
-            <label for="password-change-code" class="form-label">Código MFA (se ativado)</label>
-            <input id="password-change-code" class="form-input" inputmode="numeric"
-              autocomplete="one-time-code" maxlength="6" formControlName="code" />
-          </div>
-          <button type="submit" class="btn-primary" [disabled]="form.invalid || pwdLoading()">
+              <label for="password-change-code" class="form-label">Código MFA (se ativado)</label>
+              <input
+                id="password-change-code"
+                class="form-input"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="6"
+                formControlName="code"
+              />
+            </div>
+            <button type="submit" class="btn-primary" [disabled]="form.invalid || pwdLoading()">
               {{ pwdLoading() ? 'Salvando...' : 'Alterar senha' }}
             </button>
           </div>
         </form>
-      </app-card>
+      </ui-card>
     </div>
   `,
 })

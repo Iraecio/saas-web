@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { CardComponent } from '../../../../shared/components/card/card';
+import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
 import { TableColumn, TableComponent } from '../../../../shared/components/table/table';
 import { Reseller } from '../../models/reseller.model';
 import { ResellerService } from '../../services/reseller';
@@ -7,7 +7,7 @@ import { ResellerService } from '../../services/reseller';
 @Component({
   selector: 'app-resellers-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CardComponent, TableComponent],
+  imports: [UiCardComponent, TableComponent],
   template: `
     <main class="kuber-page">
       <header class="kuber-page-header mb-5 flex items-center justify-between">
@@ -17,7 +17,7 @@ import { ResellerService } from '../../services/reseller';
         </div>
       </header>
 
-      <app-card>
+      <ui-card>
         <div
           class="kuber-table-toolbar -mx-5 -mt-5 mb-5 flex flex-col gap-3 rounded-t-lg sm:flex-row"
         >
@@ -48,7 +48,7 @@ import { ResellerService } from '../../services/reseller';
           (rowEdit)="onEdit($any($event))"
           (rowDelete)="onDelete($any($event))"
         />
-      </app-card>
+      </ui-card>
     </main>
   `,
 })

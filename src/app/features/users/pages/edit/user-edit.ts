@@ -14,7 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { CardComponent } from '../../../../shared/components/card/card';
+import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
 import { UserService } from '../../services/user';
 import { ResellerService } from '../../../resellers/services/reseller';
 import { AuthService } from '../../../../core/services/auth';
@@ -73,7 +73,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
 @Component({
   selector: 'app-user-edit',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, CardComponent, DatePipe],
+  imports: [ReactiveFormsModule, RouterLink, UiCardComponent, DatePipe],
   template: `
     <div class="p-6" [class.max-w-2xl]="activeTab() === 'dados'">
       <!-- Cabeçalho -->
@@ -138,7 +138,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
         <!-- ── ABA: DADOS ──────────────────────────────────── -->
         @if (activeTab() === 'dados') {
           <form [formGroup]="form" (ngSubmit)="save()" class="space-y-6">
-            <app-card title="Informações básicas">
+            <ui-card title="Informações básicas">
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
@@ -171,9 +171,9 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                   }
                 </div>
               </div>
-            </app-card>
+            </ui-card>
 
-            <app-card title="Acesso e papel">
+            <ui-card title="Acesso e papel">
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
@@ -197,10 +197,10 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                   </select>
                 </div>
               </div>
-            </app-card>
+            </ui-card>
 
             @if (showResellerField()) {
-              <app-card title="Vínculo com revendedor">
+              <ui-card title="Vínculo com revendedor">
                 <div>
                   <label
                     class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-300"
@@ -214,12 +214,12 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                     }
                   </select>
                 </div>
-              </app-card>
+              </ui-card>
             }
 
             <!-- Redefinição de senha (só SUPER_ADMIN) -->
             @if (isSuperAdmin()) {
-              <app-card title="Senha do usuário">
+              <ui-card title="Senha do usuário">
                 <div class="flex items-center justify-between">
                   <div>
                     <p class="text-sm text-neutral-600 dark:text-neutral-400">
@@ -244,10 +244,10 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                 @if (resetLinkError()) {
                   <p class="mt-2 text-sm text-red-500">{{ resetLinkError() }}</p>
                 }
-              </app-card>
+              </ui-card>
             }
 
-            <app-card title="Informações da conta">
+            <ui-card title="Informações da conta">
               <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
                 <div>
                   <dt class="text-neutral-500">ID</dt>
@@ -278,7 +278,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                   </dd>
                 </div>
               </dl>
-            </app-card>
+            </ui-card>
 
             @if (saveError()) {
               <div

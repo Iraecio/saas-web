@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { handleVercelRequest, type SsrHandlerLoader } from '../../../../api/handler';
+import { handleVercelRequest, type SsrHandlerLoader } from '../../../../api/handler.mjs';
 
 describe('Vercel SSR handler', () => {
   const request = {} as Parameters<typeof handleVercelRequest>[0];

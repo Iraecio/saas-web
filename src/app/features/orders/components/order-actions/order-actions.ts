@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { AccessPolicyService } from '../../../../core/services/access-policy';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { ActionContext, OrderAction, availableOrderActions } from './order-actions.logic';
 import { DisputeDecision } from '../../../../core/models/order.model';
 
@@ -81,6 +90,19 @@ const TEXT_REQUIRED: OrderAction[] = [
   `,
 })
 export class OrderActionsComponent {
+  private readonly policy = inject(AccessPolicyService);
+  private readonly handlers: Record<OrderAction, string> = {
+    cancel: 'cancel',
+    'request-brief-revision': 'requestBriefRevision',
+    accept: 'accept',
+    refuse: 'refuse',
+    'update-brief': 'updateBrief',
+    deliver: 'deliver',
+    approve: 'approve',
+    'request-revision': 'requestRevision',
+    dispute: 'openDispute',
+    resolve: 'resolveDispute',
+  };
   readonly context = input.required<ActionContext>();
   readonly disabled = input(false);
 
@@ -91,11 +113,15 @@ export class OrderActionsComponent {
   readonly text = signal('');
   readonly decision = signal<DisputeDecision>('FAVOR_CLIENT');
 
-  readonly actions = computed(() => availableOrderActions(this.context()));
+  readonly actions = computed(() =>
+    availableOrderActions(this.context()).filter(
+      (action) => !this.policy.blockedByPolicy('OrderController.' + this.handlers[action]),
+    ),
+  );
 
   readonly canConfirm = computed(() => {
     const a = this.openAction();
-    if (!a) return false;
+    if (!a || !this.actions().includes(a)) return false;
     if (TEXT_REQUIRED.includes(a)) return this.text().trim().length > 0;
     return true;
   });

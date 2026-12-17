@@ -13,6 +13,10 @@ export const SETTINGS_ROUTES: Routes = [
           import('./pages/appearance/appearance').then((m) => m.SettingsAppearanceComponent),
       },
       {
+        path: 'seguranca',
+        loadComponent: () => import('./pages/mfa/mfa').then((m) => m.MfaSettingsPage),
+      },
+      {
         path: 'perfil',
         loadComponent: () =>
           import('../profile/pages/overview/overview').then((m) => m.ProfileOverviewComponent),
@@ -22,6 +26,16 @@ export const SETTINGS_ROUTES: Routes = [
         canActivate: [roleGuard(['CLIENT'])],
         loadComponent: () =>
           import('../pronunciations/pages/library/library').then((m) => m.PronunciationLibraryPage),
+      },
+      {
+        path: 'cadastro',
+        canActivate: [roleGuard(['SUPER_ADMIN'])],
+        loadComponent: () => import('./pages/registration/registration').then(m => m.RegistrationSettingsPage),
+      },
+      {
+        path: 'permissoes',
+        canActivate: [roleGuard(['SUPER_ADMIN', 'RESELLER'])],
+        loadComponent: () => import('./pages/access-policy/access-policy').then((m) => m.AccessPolicyPage),
       },
       {
         path: 'pagamento',

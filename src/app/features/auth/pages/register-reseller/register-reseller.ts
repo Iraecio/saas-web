@@ -34,6 +34,9 @@ import { AuthService } from '../../../../core/services/auth';
               <p class="text-muted text-sm">
                 Guarde esse endereço — seus clientes vão acessar a plataforma por ele.
               </p>
+              @if (confirmationRequired()) {
+                <a routerLink="/auth/confirm-email" class="btn-secondary w-full">Confirmar e-mail</a>
+              }
               <a routerLink="/auth/login" class="btn-primary w-full py-3"> Ir para o login → </a>
             </div>
           } @else {
@@ -140,6 +143,7 @@ export class RegisterResellerComponent {
 
   readonly loading = signal(false);
   readonly error = signal<string | undefined>(undefined);
+  readonly confirmationRequired = signal(false);
   readonly defaultDomain = signal<string | undefined>(undefined);
 
   readonly form = this.fb.nonNullable.group({
@@ -161,6 +165,7 @@ export class RegisterResellerComponent {
       .subscribe({
         next: (res) => {
           this.loading.set(false);
+          this.confirmationRequired.set('confirmationRequired' in res);
           this.defaultDomain.set(res.defaultDomain);
         },
         error: (err: Error) => {

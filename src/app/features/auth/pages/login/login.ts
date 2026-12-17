@@ -140,6 +140,18 @@ import { RuntimeConfigService } from '../../../../core/services/runtime-config';
                 </div>
               </div>
 
+              @if (mfaRequired()) {
+                <div>
+                  <label class="form-label" for="login-mfa-code">Código do autenticador</label>
+                  <input id="login-mfa-code" class="form-input" inputmode="numeric"
+                    autocomplete="one-time-code" maxlength="6" [value]="mfaCode()"
+                    (input)="mfaCode.set($any($event.target).value)" />
+                </div>
+              }
+              @if (confirmationRequired()) {
+                <a routerLink="/auth/confirm-email" class="text-brand underline">Reenviar confirmação</a>
+              }
+
               <!-- Mensagem de Erro -->
               @if (error()) {
                 <div
@@ -277,6 +289,9 @@ import { RuntimeConfigService } from '../../../../core/services/runtime-config';
 })
 export class LoginComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  readonly mfaRequired = signal(false);
+  readonly mfaCode = signal('');
+  readonly confirmationRequired = signal(false);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly appState = inject(AppStateService);
@@ -390,18 +405,25 @@ export class LoginComponent implements OnInit {
   }
 
   quickLogin(email: string): void {
+    this.mfaRequired.set(false);
+    this.mfaCode.set('');
     this.form.setValue({ email, password: 'Test@1234' });
     this.submit();
   }
 
   submit(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.loading()) return;
+    if (this.mfaRequired() && !/^\d{6}$/.test(this.mfaCode())) {
+      this.error.set('Digite os seis dígitos do seu aplicativo autenticador.');
+      return;
+    }
+    this.confirmationRequired.set(false);
     this.loading.set(true);
     this.error.set(undefined);
 
     const { email, password } = this.form.getRawValue();
     this.auth
-      .login({ email, password })
+      .login({ email, password, code: this.mfaRequired() ? this.mfaCode() : undefined })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -427,6 +449,19 @@ export class LoginComponent implements OnInit {
       if (err.status === 429) return 'Muitas tentativas. Aguarde um minuto.';
       if (err.status === 0) return 'Sem conexão com o servidor.';
       const body = err.error as { message?: string; errors?: string[] } | null;
+      if (body?.message === 'EMAIL_NOT_CONFIRMED') {
+        this.confirmationRequired.set(true);
+        this.mfaRequired.set(false);
+        this.mfaCode.set('');
+        return 'Confirme seu e-mail antes de entrar.';
+      }
+      if (body?.message === 'MFA_REQUIRED' || body?.message === 'MFA_INVALID') {
+        this.mfaRequired.set(true);
+        this.mfaCode.set('');
+        return body.message === 'MFA_INVALID'
+          ? 'Código inválido ou expirado. Tente novamente.'
+          : 'Digite o código do seu aplicativo autenticador.';
+      }
       if (body?.errors?.length) return body.errors.join(' · ');
       if (body?.message) return body.message;
       return `Erro ${err.status}`;

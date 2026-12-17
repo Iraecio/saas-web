@@ -30,6 +30,13 @@ import { AppStateService } from '../../../../core/services/app-state';
           >
             Meu Perfil
           </a>
+          <a
+            routerLink="seguranca"
+            routerLinkActive="border-b-2 border-brand font-semibold"
+            class="shrink-0 px-4 pb-3 text-sm text-muted hover:text-brand"
+          >
+            Segurança
+          </a>
           @if (appState.userRole() === 'CLIENT') {
             <a
               routerLink="pronuncias"
@@ -52,7 +59,18 @@ import { AppStateService } from '../../../../core/services/app-state';
               Pagamentos
             </a>
           }
+          @if (appState.userRole() === 'SUPER_ADMIN' || appState.userRole() === 'RESELLER') {
+            <a
+              routerLink="permissoes"
+              routerLinkActive="border-b-2 border-brand font-semibold"
+              class="shrink-0 px-4 pb-3 text-sm text-muted hover:text-brand"
+            >
+              Permissões
+            </a>
+          }
           @if (appState.userRole() === 'SUPER_ADMIN') {
+            <a routerLink="cadastro" routerLinkActive="border-b-2 border-brand font-semibold"
+              class="shrink-0 px-4 pb-3 text-sm text-muted hover:text-brand">Revenda padrão</a>
             <a
               routerLink="valor-creditos"
               routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-neutral-900 dark:text-white font-semibold"

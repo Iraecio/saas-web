@@ -230,6 +230,12 @@ export class BootstrapComponent {
       .subscribe({
         next: (response) => {
           this.loading.set(false);
+          if ('confirmationRequired' in response) {
+            this.router.navigate(['/auth/confirm-email'], {
+              state: { emailSent: response.emailSent },
+            });
+            return;
+          }
           const role = response.user.role;
           const dashboardPath = this.roleDashboardMap[role] || 'client';
           this.router.navigate(['/admin/dashboard', dashboardPath]).catch((err) => {

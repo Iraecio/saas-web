@@ -97,7 +97,12 @@ import { CardComponent } from '../../../../shared/components/card/card';
           }
 
           <div class="flex justify-end">
-            <button type="submit" class="btn-primary" [disabled]="form.invalid || pwdLoading()">
+            <div>
+            <label for="password-change-code" class="form-label">Código MFA (se ativado)</label>
+            <input id="password-change-code" class="form-input" inputmode="numeric"
+              autocomplete="one-time-code" maxlength="6" formControlName="code" />
+          </div>
+          <button type="submit" class="btn-primary" [disabled]="form.invalid || pwdLoading()">
               {{ pwdLoading() ? 'Salvando...' : 'Alterar senha' }}
             </button>
           </div>
@@ -119,6 +124,7 @@ export class SettingsAppearanceComponent {
 
   readonly form = this.fb.nonNullable.group(
     {
+      code: ['', Validators.pattern(/^\d{6}$/)],
       currentPassword: ['', Validators.required],
       newPassword: ['', [Validators.required, Validators.minLength(8)]],
       confirmNewPassword: ['', Validators.required],
@@ -133,13 +139,13 @@ export class SettingsAppearanceComponent {
 
   changePassword(): void {
     if (this.form.invalid) return;
-    const { currentPassword, newPassword, confirmNewPassword } = this.form.getRawValue();
+    const { currentPassword, newPassword, confirmNewPassword, code } = this.form.getRawValue();
     this.pwdLoading.set(true);
     this.pwdError.set(null);
     this.pwdSuccess.set(false);
 
     this.authService
-      .changePassword(currentPassword, newPassword, confirmNewPassword)
+      .changePassword(currentPassword, newPassword, confirmNewPassword, code || undefined)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {

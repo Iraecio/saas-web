@@ -1,0 +1,67 @@
+{
+  "confirm-sign-up": {
+    "event": "Confirm sign up",
+    "subject": "Confirme seu e-mail | 123VOZ",
+    "file": "confirm-sign-up.html"
+  },
+  "invite-user": {
+    "event": "Invite user",
+    "subject": "Seu convite para a 123VOZ | 123VOZ",
+    "file": "invite-user.html"
+  },
+  "magic-link-or-otp": {
+    "event": "Magic link or OTP",
+    "subject": "Seu link de acesso | 123VOZ",
+    "file": "magic-link-or-otp.html"
+  },
+  "change-email-address": {
+    "event": "Change email address",
+    "subject": "Confirme a troca de e-mail | 123VOZ",
+    "file": "change-email-address.html"
+  },
+  "reset-password": {
+    "event": "Reset password",
+    "subject": "Redefina sua senha | 123VOZ",
+    "file": "reset-password.html"
+  },
+  "reauthentication": {
+    "event": "Reauthentication",
+    "subject": "Seu código de confirmação | 123VOZ",
+    "file": "reauthentication.html"
+  },
+  "password-changed": {
+    "event": "Password changed",
+    "subject": "Sua senha foi alterada | 123VOZ",
+    "file": "password-changed.html"
+  },
+  "email-address-changed": {
+    "event": "Email address changed",
+    "subject": "Seu e-mail foi alterado | 123VOZ",
+    "file": "email-address-changed.html"
+  },
+  "phone-number-changed": {
+    "event": "Phone number changed",
+    "subject": "Seu telefone foi alterado | 123VOZ",
+    "file": "phone-number-changed.html"
+  },
+  "sign-in-method-linked": {
+    "event": "Sign-in method linked",
+    "subject": "Novo método de acesso vinculado | 123VOZ",
+    "file": "sign-in-method-linked.html"
+  },
+  "sign-in-method-removed": {
+    "event": "Sign-in method removed",
+    "subject": "Método de acesso removido | 123VOZ",
+    "file": "sign-in-method-removed.html"
+  },
+  "mfa-method-added": {
+    "event": "Verification method added",
+    "subject": "Novo método de verificação adicionado | 123VOZ",
+    "file": "mfa-method-added.html"
+  },
+  "mfa-method-removed": {
+    "event": "Verification method removed",
+    "subject": "Método de verificação removido | 123VOZ",
+    "file": "mfa-method-removed.html"
+  }
+}

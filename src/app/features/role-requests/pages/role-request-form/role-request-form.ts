@@ -1,3 +1,4 @@
+import { AccessPolicyService } from '../../../../core/services/access-policy';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -244,9 +245,12 @@ const SPECIALTIES = [
             >
               Cancelar
             </a>
+            @if (policy.blockedByPolicy('RoleRequestsController.create')) {
+              <p role="status">Sua conta não pode solicitar mudanças de papel.</p>
+            }
             <button
               type="submit"
-              [disabled]="form.invalid || loading()"
+              [disabled]="form.invalid || loading() || policy.blockedByPolicy('RoleRequestsController.create')"
               class="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               @if (loading()) {
@@ -267,6 +271,7 @@ const SPECIALTIES = [
 export class RoleRequestFormComponent {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
+  protected readonly policy = inject(AccessPolicyService);
   private readonly roleRequestService = inject(RoleRequestService);
   private readonly appState = inject(AppStateService);
   private readonly destroyRef = inject(DestroyRef);
@@ -350,6 +355,7 @@ export class RoleRequestFormComponent {
   }
 
   protected submit(): void {
+    if (this.policy.blockedByPolicy('RoleRequestsController.create')) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

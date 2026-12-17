@@ -26,6 +26,11 @@ export const AUTH_ROUTES: Routes = [
       import('./pages/forgot-password/forgot-password').then((m) => m.ForgotPasswordComponent),
   },
   {
+    path: 'confirm-email',
+    loadComponent: () =>
+      import('./pages/confirm-email/confirm-email').then((m) => m.ConfirmEmailPage),
+  },
+  {
     path: 'reset-password',
     loadComponent: () =>
       import('./pages/reset-password/reset-password').then((m) => m.ResetPasswordComponent),

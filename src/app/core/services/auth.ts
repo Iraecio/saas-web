@@ -11,6 +11,7 @@ const IDLE_TIMEOUT_MS = 8 * 60 * 60 * 1000;
 const ACTIVITY_WRITE_INTERVAL_MS = 60 * 1000;
 
 export interface RegisterInput {
+  intent?: 'CLIENT' | 'APPLICANT';
   email: string;
   password: string;
   name?: string;
@@ -23,13 +24,15 @@ export interface RegisterResellerInput {
   companyName?: string;
 }
 
-export interface RegisterResellerResponse extends AuthResponse {
-  defaultDomain: string;
-}
+export type RegistrationResponse =
+  | AuthResponse
+  | { confirmationRequired: true; emailSent: boolean };
+export type RegisterResellerResponse = RegistrationResponse & { defaultDomain: string };
 
 export interface LoginInput {
   email: string;
   password: string;
+  code?: string;
 }
 
 export interface DevLoginUser {
@@ -61,10 +64,12 @@ export class AuthService {
   readonly initialized = this.initializedSignal.asReadonly();
   readonly hasToken = computed(() => this.accessTokenSignal() !== null);
 
-  register(input: RegisterInput): Observable<AuthResponse> {
+  register(input: RegisterInput): Observable<RegistrationResponse> {
     this.appState.setLoading(true);
-    return this.http.post<AuthResponse>(`${this.baseUrl}/auth/register`, input).pipe(
-      tap((res) => this.applySession(res)),
+    return this.http.post<RegistrationResponse>(`${this.baseUrl}/auth/register`, input).pipe(
+      tap((res) => {
+        if ('accessToken' in res) this.applySession(res);
+      }),
       finalize(() => this.appState.setLoading(false)),
     );
   }
@@ -88,12 +93,30 @@ export class AuthService {
     return this.http.get<DevLoginUser[]>(`${this.baseUrl}/auth/dev-users`);
   }
 
-  superAdminBootstrap(input: BootstrapInput): Observable<AuthResponse> {
+  superAdminBootstrap(input: BootstrapInput): Observable<RegistrationResponse> {
     this.appState.setLoading(true);
-    return this.http.post<AuthResponse>(`${this.baseUrl}/auth/bootstrap`, input).pipe(
-      tap((res) => this.applySession(res)),
+    return this.http.post<RegistrationResponse>(`${this.baseUrl}/auth/bootstrap`, input).pipe(
+      tap((res) => {
+        if ('accessToken' in res) this.applySession(res);
+      }),
       finalize(() => this.appState.setLoading(false)),
     );
+  }
+
+  resendConfirmation(email: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/auth/resend-confirmation`, { email });
+  }
+
+  enrollTotp(password: string): Observable<{ factorId: string; secret: string }> {
+    return this.http.post<{ factorId: string; secret: string }>(`${this.baseUrl}/auth/mfa/enroll`, {
+      password,
+    });
+  }
+
+  confirmTotp(password: string, factorId: string, code: string): Observable<void> {
+    return this.http
+      .post<void>(`${this.baseUrl}/auth/mfa/confirm`, { password, factorId, code })
+      .pipe(tap(() => this.clearSession()));
   }
 
   refresh(): Observable<AuthTokens> {
@@ -143,11 +166,13 @@ export class AuthService {
     currentPassword: string,
     newPassword: string,
     confirmNewPassword: string,
+    code?: string,
   ): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/auth/change-password`, {
       currentPassword,
       newPassword,
       confirmNewPassword,
+      code,
     });
   }
 

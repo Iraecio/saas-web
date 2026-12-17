@@ -1,5 +1,14 @@
+import { isPlatformBrowser } from '@angular/common';
+import { ApiService } from '../../../../core/services/api';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  PLATFORM_ID,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,6 +36,23 @@ import { UserRole } from '../../../../core/models/user.model';
 
           <!-- Formulário -->
           <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-6">
+            @if (clientChoice()) {
+              <fieldset class="space-y-2">
+                <legend class="form-label">Como você quer usar a 123VOZ?</legend>
+                <label
+                  class="flex cursor-pointer items-center gap-2 rounded-lg border border-current/20 p-3"
+                >
+                  <input type="radio" formControlName="intent" value="CLIENT" />
+                  Cliente — quero fazer pedidos
+                </label>
+                <label
+                  class="flex cursor-pointer items-center gap-2 rounded-lg border border-current/20 p-3"
+                >
+                  <input type="radio" formControlName="intent" value="APPLICANT" />
+                  Quero ser locutor, produtor ou revendedor
+                </label>
+              </fieldset>
+            }
             <!-- Nome Input -->
             <div class="group">
               <label class="block text-sm font-medium text-foreground mb-2">
@@ -235,10 +261,26 @@ export class RegisterComponent {
   };
 
   readonly form = this.fb.nonNullable.group({
+    intent: this.fb.nonNullable.control<'CLIENT' | 'APPLICANT'>('APPLICANT'),
     name: [''],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
   });
+
+  readonly clientChoice = signal(false);
+
+  constructor() {
+    const api = inject(ApiService);
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      api
+        .get<{ clientChoice: boolean }>('/registration-policy/options')
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (result) => this.clientChoice.set(result.clientChoice),
+          error: () => this.clientChoice.set(false),
+        });
+    }
+  }
 
   togglePassword(): void {
     this.showPassword.set(!this.showPassword());
@@ -249,13 +291,24 @@ export class RegisterComponent {
     this.loading.set(true);
     this.error.set(undefined);
 
-    const { email, password, name } = this.form.getRawValue();
+    const { email, password, name, intent } = this.form.getRawValue();
     this.auth
-      .register({ email, password, name: name.trim() || undefined })
+      .register({
+        email,
+        password,
+        intent: this.clientChoice() ? intent : undefined,
+        name: name.trim() || undefined,
+      })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
           this.loading.set(false);
+          if ('confirmationRequired' in response) {
+            this.router.navigate(['/auth/confirm-email'], {
+              state: { emailSent: response.emailSent },
+            });
+            return;
+          }
           const role = response.user.role;
           const dashboardPath = this.roleDashboardMap[role] || 'client';
           this.router.navigate(['/admin/dashboard', dashboardPath]).catch((err) => {
@@ -272,7 +325,8 @@ export class RegisterComponent {
 
   private extractMessage(err: HttpErrorResponse | Error): string {
     if (err instanceof HttpErrorResponse) {
-      if (err.status === 409) return 'Email já cadastrado.';
+      if (err.status === 409 && err.error?.message === 'Email already registered')
+        return 'Email já cadastrado.';
       if (err.status === 429) return 'Muitas tentativas. Aguarde um minuto.';
       if (err.status === 0) return 'Sem conexão com o servidor.';
       const body = err.error as { message?: string; errors?: string[] } | null;

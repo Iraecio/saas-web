@@ -1,3 +1,4 @@
+import { AccessPolicyService } from '../../../../core/services/access-policy';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -402,6 +403,9 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
         >
           <svg [lucideIcon]="LucideX" class="size-4"></svg>Cancelar
         </button>
+        @if (policy.blockedByPolicy('OrderController.create')) {
+          <p role="status">A criação de pedidos está bloqueada para sua conta.</p>
+        }
         <button
           type="button"
           class="btn-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
@@ -458,6 +462,7 @@ export class OrderCreatePage {
 
   readonly briefingText = signal('');
   readonly attachment = signal<File | null>(null);
+  protected readonly policy = inject(AccessPolicyService);
   readonly submitting = signal(false);
   readonly uploadProgress = signal<number | null>(null);
   readonly pronunciationLibrary = signal<ClientPronunciation[]>([]);
@@ -489,6 +494,7 @@ export class OrderCreatePage {
   });
 
   readonly canSubmit = computed(() => {
+    if (this.policy.blockedByPolicy('OrderController.create')) return false;
     if (!this.selectedProfessional() || !this.selectedService()) return false;
     if (!this.briefingText().trim()) return false;
     return true;

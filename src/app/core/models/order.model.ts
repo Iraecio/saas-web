@@ -76,6 +76,12 @@ export interface OrderStatusHistoryEntry {
   createdAt: string;
 }
 
+/** Resposta de GET /orders: uma página de pedidos e o total que atende ao filtro. */
+export interface OrderPage {
+  items: Order[];
+  total: number;
+}
+
 export interface OrderListFilters {
   status?: OrderStatus;
   orderType?: OrderType;

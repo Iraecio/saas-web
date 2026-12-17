@@ -1,6 +1,6 @@
 import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiService } from '../../../core/services/api';
 import {
@@ -10,6 +10,7 @@ import {
   JustificationDto,
   Order,
   OrderListFilters,
+  OrderPage,
   OrderStatusHistoryEntry,
   ReasonDto,
   ResolveDisputeDto,
@@ -28,7 +29,16 @@ export class OrderService {
   private readonly baseUrl = environment.apiUrl;
 
   // ── Consulta ───────────────────────────────────────────────────────────────
+  /**
+   * GET /orders responde paginado ({ items, total }); a lista só precisa dos itens.
+   * Um array puro também é aceito, caso a API volte a responder assim.
+   */
   list(filters?: OrderListFilters): Observable<Order[]> {
+    return this.page(filters).pipe(map((result) => result.items));
+  }
+
+  /** Página de pedidos com o total de registros que atendem ao filtro. */
+  page(filters?: OrderListFilters): Observable<OrderPage> {
     const params: Record<string, string | number> = {};
     if (filters?.status) params['status'] = filters.status;
     if (filters?.orderType) params['orderType'] = filters.orderType;
@@ -36,7 +46,15 @@ export class OrderService {
     if (filters?.endDate) params['endDate'] = filters.endDate;
     if (filters?.page) params['page'] = filters.page;
     if (filters?.limit) params['limit'] = filters.limit;
-    return this.api.get<Order[]>('/orders', params);
+    return this.api
+      .get<OrderPage | Order[]>('/orders', params)
+      .pipe(
+        map((body) =>
+          Array.isArray(body)
+            ? { items: body, total: body.length }
+            : { items: body?.items ?? [], total: body?.total ?? 0 },
+        ),
+      );
   }
 
   getById(id: string): Observable<Order> {

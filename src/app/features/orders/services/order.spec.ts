@@ -44,3 +44,41 @@ describe('OrderService line items', () => {
       .flush({ signedUrl: 'url', expiresAt: 'date' });
   });
 });
+
+describe('OrderService list', () => {
+  let service: OrderService;
+  let http: HttpTestingController;
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), ApiService, OrderService],
+    });
+    service = TestBed.inject(OrderService);
+    http = TestBed.inject(HttpTestingController);
+  });
+  afterEach(() => http.verify());
+
+  it('unwraps the paginated items returned by the API', () => {
+    let result: unknown;
+    service.list({ status: 'PENDING' }).subscribe((orders) => (result = orders));
+    http
+      .expectOne(`${environment.apiUrl}/orders?status=PENDING`)
+      .flush({ items: [{ id: 'o1' }], total: 1 });
+    expect(result).toEqual([{ id: 'o1' }]);
+  });
+
+  it('exposes the total for counters', () => {
+    let result: unknown;
+    service.page({ status: 'COMPLETED', limit: 1 }).subscribe((page) => (result = page));
+    http
+      .expectOne(`${environment.apiUrl}/orders?status=COMPLETED&limit=1`)
+      .flush({ items: [{ id: 'o1' }], total: 12 });
+    expect(result).toEqual({ items: [{ id: 'o1' }], total: 12 });
+  });
+
+  it('still accepts a plain array', () => {
+    let result: unknown;
+    service.list().subscribe((orders) => (result = orders));
+    http.expectOne(`${environment.apiUrl}/orders`).flush([{ id: 'o1' }]);
+    expect(result).toEqual([{ id: 'o1' }]);
+  });
+});

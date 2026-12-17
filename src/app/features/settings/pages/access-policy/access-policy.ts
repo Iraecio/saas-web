@@ -4,6 +4,7 @@ import {
   DestroyRef,
   computed,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -35,6 +36,7 @@ interface ManagedUser {
 }
 
 @Component({
+  selector: 'app-access-policy',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="mx-auto max-w-5xl space-y-5 p-6">
@@ -46,88 +48,89 @@ interface ManagedUser {
         </p>
       </header>
 
-      @if (platformAdmin()) {
-        <label class="block">
-          <span class="text-sm font-semibold">Configurar por</span>
-          <select
-            class="mt-1 block w-full sm:mt-0 sm:ml-2 sm:inline-block sm:w-auto rounded border border-current/20 bg-transparent p-2"
-            [value]="mode()"
-            (change)="changeMode($any($event.target).value)"
-            [disabled]="saving()"
-          >
-            <option value="role">Papel</option>
-            <option value="user">Usuário</option>
-          </select>
-        </label>
-      }
-
-      @if (mode() === 'role') {
-        <label class="block">
-          <span class="text-sm font-semibold">Papel</span>
-          <select
-            class="mt-1 block w-full sm:mt-0 sm:ml-2 sm:inline-block sm:w-auto rounded border border-current/20 bg-transparent p-2"
-            [value]="target()"
-            (change)="select($any($event.target).value)"
-            [disabled]="saving()"
-          >
-            @for (role of roles; track role.id) {
-              <option [value]="role.id">{{ role.label }}</option>
-            }
-          </select>
-        </label>
-      } @else {
-        <form
-          class="flex flex-wrap items-end gap-2"
-          (submit)="$event.preventDefault(); searchUsers(search.value)"
-        >
-          <label class="grid gap-1 text-sm font-semibold">
-            Buscar conta
-            <input
-              #search
-              class="rounded border border-current/20 bg-transparent p-2"
-              placeholder="Nome ou e-mail"
-              maxlength="100"
-            />
+      @if (!accountId()) {
+        @if (platformAdmin()) {
+          <label class="block">
+            <span class="text-sm font-semibold">Configurar por</span>
+            <select
+              class="mt-1 block w-full sm:mt-0 sm:ml-2 sm:inline-block sm:w-auto rounded border border-current/20 bg-transparent p-2"
+              [value]="mode()"
+              (change)="changeMode($any($event.target).value)"
+              [disabled]="saving()"
+            >
+              <option value="role">Papel</option>
+              <option value="user">Usuário</option>
+            </select>
           </label>
-          <button class="rounded border border-current/20 px-3 py-2 text-sm" type="submit">
-            Buscar
-          </button>
-        </form>
-        @if (users().length === 0 && !searching()) {
-          <p role="status">Nenhuma conta encontrada.</p>
         }
-        @if (searching()) {
-          <p role="status">Buscando contas…</p>
-        }
-        <label class="block">
-          <span class="text-sm font-semibold">Usuário</span>
-          <select
-            class="mt-1 block w-full sm:mt-0 sm:ml-2 sm:inline-block sm:w-auto max-w-full rounded border border-current/20 bg-transparent p-2"
-            [value]="target()"
-            (change)="select($any($event.target).value)"
-            [disabled]="saving()"
+
+        @if (mode() === 'role') {
+          <label class="block">
+            <span class="text-sm font-semibold">Papel</span>
+            <select
+              class="mt-1 block w-full sm:mt-0 sm:ml-2 sm:inline-block sm:w-auto rounded border border-current/20 bg-transparent p-2"
+              [value]="target()"
+              (change)="select($any($event.target).value)"
+              [disabled]="saving()"
+            >
+              @for (role of roles; track role.id) {
+                <option [value]="role.id">{{ role.label }}</option>
+              }
+            </select>
+          </label>
+        } @else {
+          <form
+            class="flex flex-wrap items-end gap-2"
+            (submit)="$event.preventDefault(); searchUsers(search.value)"
           >
-            <option value="">Selecione uma conta</option>
-            @for (user of users(); track user.id) {
-              <option [value]="user.id">
-                {{ user.name ? user.name + ' · ' : '' }}{{ user.email }}
-              </option>
-            }
-          </select>
-        </label>
-        @if (page() > 1 || moreUsers()) {
-          <div class="flex items-center gap-3 text-sm">
-            <button type="button" [disabled]="page() === 1" (click)="loadUsers(page() - 1)">
-              Anterior
+            <label class="grid gap-1 text-sm font-semibold">
+              Buscar conta
+              <input
+                #search
+                class="rounded border border-current/20 bg-transparent p-2"
+                placeholder="Nome ou e-mail"
+                maxlength="100"
+              />
+            </label>
+            <button class="rounded border border-current/20 px-3 py-2 text-sm" type="submit">
+              Buscar
             </button>
-            <span>Página {{ page() }}</span>
-            <button type="button" [disabled]="!moreUsers()" (click)="loadUsers(page() + 1)">
-              Próxima
-            </button>
-          </div>
+          </form>
+          @if (users().length === 0 && !searching()) {
+            <p role="status">Nenhuma conta encontrada.</p>
+          }
+          @if (searching()) {
+            <p role="status">Buscando contas…</p>
+          }
+          <label class="block">
+            <span class="text-sm font-semibold">Usuário</span>
+            <select
+              class="mt-1 block w-full sm:mt-0 sm:ml-2 sm:inline-block sm:w-auto max-w-full rounded border border-current/20 bg-transparent p-2"
+              [value]="target()"
+              (change)="select($any($event.target).value)"
+              [disabled]="saving()"
+            >
+              <option value="">Selecione uma conta</option>
+              @for (user of users(); track user.id) {
+                <option [value]="user.id">
+                  {{ user.name ? user.name + ' · ' : '' }}{{ user.email }}
+                </option>
+              }
+            </select>
+          </label>
+          @if (page() > 1 || moreUsers()) {
+            <div class="flex items-center gap-3 text-sm">
+              <button type="button" [disabled]="page() === 1" (click)="loadUsers(page() - 1)">
+                Anterior
+              </button>
+              <span>Página {{ page() }}</span>
+              <button type="button" [disabled]="!moreUsers()" (click)="loadUsers(page() + 1)">
+                Próxima
+              </button>
+            </div>
+          }
         }
       }
-
       @if (error()) {
         <p role="alert" class="text-sm text-danger">{{ error() }}</p>
       }
@@ -209,6 +212,7 @@ interface ManagedUser {
   `,
 })
 export class AccessPolicyPage {
+  readonly accountId = input<string>();
   private readonly api = inject(ApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly state = inject(AppStateService);
@@ -288,15 +292,22 @@ export class AccessPolicyPage {
         this.moreUsers.set(more);
       });
 
-    merge(timer(30000, 30000), fromEvent(window, 'focus'))
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        if (this.target() && !this.loading() && !this.saving()) {
-          this.ruleRequests.next(this.endpoint());
-        }
-      });
+    if (typeof window !== 'undefined')
+      merge(timer(30000, 30000), fromEvent(window, 'focus'))
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          if (this.target() && !this.loading() && !this.saving()) {
+            this.ruleRequests.next(this.endpoint());
+          }
+        });
+  }
 
-    if (this.platformAdmin()) this.select('CLIENT');
+  ngOnInit() {
+    const id = this.accountId();
+    if (id) {
+      this.mode.set('user');
+      this.select(id);
+    } else if (this.platformAdmin()) this.select('CLIENT');
     else this.loadUsers(1);
   }
 

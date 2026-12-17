@@ -18,13 +18,7 @@ import {
 import { AdminDashboardService } from '../../services/admin-dashboard';
 import { OrderStatus } from '../../../../core/models/order.model';
 import { ORDER_STATUS_LABELS } from '../../../orders/order-status.util';
-import {
-  LucideDynamicIcon,
-  LucideMic,
-  LucidePackage,
-  LucideUsers,
-  LucideWallet,
-} from '@lucide/angular';
+import { LucideDynamicIcon, LucidePackage, LucideUsers, LucideWallet } from '@lucide/angular';
 import {
   UiMetric,
   UiMetricStripComponent,
@@ -172,7 +166,7 @@ export class AdminDashboardComponent implements OnInit {
     }));
   });
 
-  /** /admin/professionals e /admin/wallet-admin só aceitam SUPER_ADMIN; o ADMIN consulta pedidos pela própria lista. */
+  /** /admin/wallet-admin só aceita SUPER_ADMIN; o ADMIN consulta pedidos pela própria lista. */
   protected readonly shortcuts = computed(() => {
     const superAdmin = this.appState.userRole() === 'SUPER_ADMIN';
     return [
@@ -182,9 +176,6 @@ export class AdminDashboardComponent implements OnInit {
         icon: LucidePackage,
         label: 'Pedidos',
       },
-      ...(superAdmin
-        ? [{ route: '/admin/professionals', icon: LucideMic, label: 'Profissionais' }]
-        : []),
       ...(superAdmin
         ? [{ route: '/admin/wallet-admin', icon: LucideWallet, label: 'Carteiras' }]
         : []),

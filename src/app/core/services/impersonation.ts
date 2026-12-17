@@ -37,7 +37,7 @@ export class ImpersonationService {
       this.api
         .delete<void>(`/admin/impersonation-sessions/${session.id}`)
         .subscribe({ error: () => void 0 });
-    void this.router.navigate(['/admin/professionals']);
+    void this.router.navigate(['/admin/users'], { queryParams: { tab: 'professionals' } });
   }
 
   clear(): void {

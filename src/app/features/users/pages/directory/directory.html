@@ -1,0 +1,283 @@
+<div class="page-root kuber-page space-y-5">
+  <header class="kuber-page-header flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-brand">
+        {{ platform() ? 'Administração da plataforma' : 'Gestão da revenda' }}
+      </p>
+      <h1 class="text-3xl font-bold tracking-tight text-foreground">Usuários</h1>
+      <p class="mt-1 max-w-2xl text-sm text-muted">
+        {{
+          platform()
+            ? 'Consulte contas, acessos e perfis profissionais em um só lugar.'
+            : 'Gerencie as contas da sua rede. No catálogo, escolha também quais profissionais globais exibir aos clientes.'
+        }}
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      @if (!platform() && !policy.blockedByPolicy('ProfessionalController.createProfessional')) {
+        <app-register-professional />
+      }
+      @if (tab() !== 'catalog') {
+        <button
+          class="btn-secondary"
+          aria-label="Atualizar usuários"
+          [disabled]="loading()"
+          (click)="reload.next()"
+        >
+          <svg
+            lucideRefreshCw
+            class="size-4"
+            [class.animate-spin]="loading()"
+            aria-hidden="true"
+          ></svg
+          ><span class="hidden sm:inline">Atualizar</span>
+        </button>
+      }
+    </div>
+  </header>
+
+  <nav aria-label="Grupos de usuários" class="flex flex-wrap gap-x-5 border-b border-border">
+    @for (item of tabs(); track item.id) {
+      <a
+        routerLink="/admin/users"
+        [queryParams]="{ tab: item.id || null }"
+        [attr.aria-current]="tab() === item.id ? 'page' : null"
+        class="border-b-2 py-3 text-sm font-semibold transition-colors hover:text-brand"
+        [class]="tab() === item.id ? 'border-brand text-brand' : 'border-transparent text-muted'"
+        >{{ item.label }}</a
+      >
+    }
+  </nav>
+
+  @if (tab() === 'catalog') {
+    @defer (when tab() === 'catalog') {
+      <app-professionals-list />
+    } @placeholder {
+      <ui-loader />
+    }
+  } @else {
+    <section class="overflow-hidden rounded-2xl border border-border bg-surface">
+      <div class="flex flex-wrap items-end gap-3 border-b border-border p-4">
+        <label class="min-w-0 grow basis-64">
+          <span class="form-label">Buscar usuário</span>
+          <div class="relative">
+            <svg
+              lucideSearch
+              class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            ></svg>
+            <input
+              type="search"
+              class="form-input w-full !pl-9"
+              maxlength="150"
+              placeholder="Nome, e-mail, ID ou revenda"
+              [value]="filters()['search'] || ''"
+              (input)="onSearch($any($event.target).value)"
+            />
+          </div>
+        </label>
+        @if (tab() !== 'clients' && tab() !== 'resellers') {
+          <label class="grow basis-32"
+            ><span class="form-label">Papel</span>
+            <select
+              class="form-input w-full"
+              [value]="filters()['role'] || ''"
+              (change)="change('role', $any($event.target).value)"
+            >
+              <option value="">Todos</option>
+              @for (role of roles(); track role) {
+                <option [value]="role" [selected]="filters()['role'] === role">
+                  {{ labels[role] }}
+                </option>
+              }
+            </select>
+          </label>
+        }
+        <label class="grow basis-28"
+          ><span class="form-label">Conta</span>
+          <select
+            class="form-input w-full"
+            [value]="filters()['status'] || ''"
+            (change)="change('status', $any($event.target).value)"
+          >
+            <option value="">Todas</option>
+            <option value="active">Ativa</option>
+            <option value="blocked">Bloqueada</option>
+          </select>
+        </label>
+        @if (showProfessionalFilters()) {
+          @if (platform()) {
+            <label class="grow basis-28"
+              ><span class="form-label">Escopo</span>
+              <select
+                class="form-input w-full"
+                [value]="filters()['scope'] || ''"
+                (change)="change('scope', $any($event.target).value)"
+              >
+                <option value="">Todos</option>
+                <option value="GLOBAL">Global</option>
+                <option value="PARTICULAR">Particular</option>
+              </select>
+            </label>
+          }
+          <label class="grow basis-32"
+            ><span class="form-label">Verificação</span>
+            <select
+              class="form-input w-full"
+              [value]="filters()['verification'] || ''"
+              (change)="change('verification', $any($event.target).value)"
+            >
+              <option value="">Todas</option>
+              <option value="PENDING">Pendente</option>
+              <option value="VERIFIED">Verificado</option>
+              <option value="APPROVED">Aprovado</option>
+              <option value="REJECTED">Rejeitado</option>
+            </select>
+          </label>
+        }
+        <label class="grow basis-36"
+          ><span class="form-label">Ordenar por</span>
+          <select
+            class="form-input w-full"
+            [value]="filters()['sort'] || ''"
+            (change)="change('sort', $any($event.target).value)"
+          >
+            <option value="">Nome</option>
+            <option value="recent">Mais recentes</option>
+            <option value="login">Último acesso</option>
+            <option value="orders">Pedidos ativos</option>
+            @if (platform()) {
+              <option value="credits">Créditos</option>
+            }
+          </select>
+        </label>
+        <a class="btn-ghost" routerLink="/admin/users" [queryParams]="{ tab: tab() || null }"
+          >Limpar</a
+        >
+      </div>
+      @if (loading()) {
+        <div class="grid min-h-52 place-items-center">
+          <ui-loader label="Consultando usuários" />
+        </div>
+      } @else if (error()) {
+        <div role="alert" class="space-y-4 p-8 text-center">
+          <p class="text-danger">{{ error() }}</p>
+          <button class="btn-secondary" (click)="reload.next()">Tentar novamente</button>
+        </div>
+      } @else if (result(); as data) {
+        <div
+          class="flex flex-wrap items-center gap-x-5 gap-y-2 bg-surface-subtle px-5 py-3 text-sm text-muted"
+          role="status"
+        >
+          <strong class="text-foreground"
+            >{{ data.total }} {{ data.total === 1 ? 'conta' : 'contas' }}</strong
+          >
+          @if (showProfessionalFilters()) {
+            <span>Locutores: {{ data.voices }}</span
+            ><span>Produtores: {{ data.producers }}</span>
+            @if (platform()) {
+              <span>Globais: {{ data.global }}</span>
+            }
+          }
+          <span class="sm:ml-auto">Bloqueadas: {{ data.blocked }}</span>
+        </div>
+        <ul class="divide-y divide-border">
+          @for (user of data.items; track user.id) {
+            <li>
+              <a
+                [routerLink]="['/admin/users', user.id]"
+                queryParamsHandling="preserve"
+                class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-4 text-sm transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand md:grid-cols-[minmax(0,2fr)_minmax(0,1.35fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto]"
+              >
+                <div class="flex min-w-0 items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    class="grid size-10 shrink-0 place-items-center rounded-full bg-brand/10 font-bold uppercase text-brand"
+                    >{{ (user.name || user.email).slice(0, 2) }}</span
+                  >
+                  <div class="min-w-0">
+                    <p class="truncate font-semibold text-foreground">
+                      {{ user.name || 'Sem nome' }}
+                    </p>
+                    <p class="truncate text-xs text-muted">{{ user.email }}</p>
+                  </div>
+                </div>
+                <div class="col-start-1 min-w-0 md:col-auto">
+                  <p class="font-medium">
+                    {{ labels[user.role] }}
+                    {{ user.scope ? (user.scope === 'GLOBAL' ? '· Global' : '· Particular') : '' }}
+                  </p>
+                  <p class="truncate text-xs text-muted">
+                    {{ user.resellerName || user.resellerId || 'Plataforma' }}
+                  </p>
+                </div>
+                <div class="col-start-1 text-xs text-muted md:col-auto">
+                  @if (user.activeOrders !== null) {
+                    <p>
+                      Pedidos ativos:
+                      <strong class="text-foreground">{{ user.activeOrders }}</strong>
+                    </p>
+                  }
+                  @if (platform()) {
+                    <p>Créditos: {{ user.availableCredits ?? '—' }}</p>
+                  }
+                  @if (user.verificationStatus; as status) {
+                    <p>Verificação: {{ verification[status] || status }}</p>
+                  }
+                </div>
+                <div class="col-start-1 flex flex-wrap items-center gap-2 md:col-auto md:block">
+                  <span
+                    class="inline-block rounded-md px-2 py-1 text-xs font-semibold"
+                    [class]="
+                      user.isActive
+                        ? 'bg-success-subtle text-success'
+                        : 'bg-danger-subtle text-danger'
+                    "
+                    >{{ user.isActive ? 'Ativa' : 'Bloqueada' }}</span
+                  >
+                  <p class="text-xs text-muted md:mt-1">
+                    {{
+                      user.lastLoginAt
+                        ? 'Acesso: ' + (user.lastLoginAt | date: 'dd/MM/yy HH:mm')
+                        : 'Sem acesso registrado'
+                    }}
+                  </p>
+                </div>
+                <svg
+                  lucideChevronRight
+                  class="col-start-2 row-start-1 size-4 text-muted md:col-auto md:row-auto"
+                  aria-hidden="true"
+                ></svg>
+              </a>
+            </li>
+          } @empty {
+            <li class="p-10 text-center text-sm text-muted">
+              Nenhum usuário encontrado nesta seleção.
+            </li>
+          }
+        </ul>
+        @if (data.totalPages > 1 || data.page > 1) {
+          <footer
+            class="flex flex-wrap items-center justify-between gap-2 border-t border-border px-5 py-4 text-sm"
+          >
+            <button
+              class="btn-secondary"
+              [disabled]="data.page <= 1"
+              (click)="change('page', data.page - 1)"
+            >
+              Anterior
+            </button>
+            <span>Página {{ data.page }} de {{ data.totalPages }}</span>
+            <button
+              class="btn-secondary"
+              [disabled]="data.page >= data.totalPages"
+              (click)="change('page', data.page + 1)"
+            >
+              Próxima
+            </button>
+          </footer>
+        }
+      }
+    </section>
+  }
+</div>

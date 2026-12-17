@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
 import { roleGuard } from '../../core/guards/role.guard';
 
 export const PROFESSIONALS_ROUTES: Routes = [
@@ -7,21 +8,13 @@ export const PROFESSIONALS_ROUTES: Routes = [
     canActivate: [roleGuard(['VOICE_ACTOR', 'PRODUCER'])],
     loadComponent: () => import('./pages/my-services/my-services').then((m) => m.MyServicesPage),
   },
-  {
-    path: 'network',
-    canActivate: [roleGuard(['RESELLER', 'RESELLER_MANAGER'])],
-    loadComponent: () => import('./pages/list/list').then((m) => m.ProfessionalsListPage),
-  },
-  {
-    path: '',
-    canActivate: [roleGuard(['SUPER_ADMIN'])],
-    loadComponent: () =>
-      import('./pages/admin-list/admin-list').then((m) => m.ProfessionalAdminListPage),
-  },
+  { path: 'network', pathMatch: 'full', redirectTo: '/admin/users?tab=catalog' },
+  { path: '', pathMatch: 'full', redirectTo: '/admin/users?tab=professionals' },
   {
     path: ':userId',
-    canActivate: [roleGuard(['SUPER_ADMIN'])],
-    loadComponent: () =>
-      import('./pages/admin-detail/admin-detail').then((m) => m.ProfessionalAdminDetailPage),
+    redirectTo: ({ params, queryParams }) =>
+      inject(Router).createUrlTree(['/admin/users', params['userId']], {
+        queryParams: { ...queryParams, tab: 'professionals' },
+      }),
   },
 ];

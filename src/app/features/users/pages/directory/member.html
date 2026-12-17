@@ -1,0 +1,258 @@
+<div class="page-root kuber-page space-y-5">
+  <a
+    routerLink="/admin/users"
+    [queryParams]="{ section: null }"
+    queryParamsHandling="merge"
+    class="back-link"
+  >
+    <svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Voltar para usuários
+  </a>
+  @if (error()) {
+    <section role="alert" class="space-y-4 p-6 text-center">
+      <p class="text-danger">{{ error() }}</p>
+      <button class="btn-secondary" (click)="reload.next()">Tentar novamente</button>
+    </section>
+  } @else if (detail(); as data) {
+    @let user = data.user;
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      <div class="min-w-0">
+        <p class="text-sm font-semibold text-brand">
+          {{ labels[user.role] }}
+          {{ user.scope ? (user.scope === 'GLOBAL' ? '· Global' : '· Particular') : '' }}
+        </p>
+        <h1 class="mt-1 break-words text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+          {{ user.name || user.email }}
+        </h1>
+        <p class="mt-1 break-all text-sm text-muted">
+          {{ user.email }} ·
+          <strong [class]="user.isActive ? 'text-success' : 'text-danger'">{{
+            user.isActive ? 'Ativa' : 'Bloqueada'
+          }}</strong>
+        </p>
+      </div>
+      @if (platform()) {
+        <div class="flex flex-wrap gap-2">
+          @if (
+            state.user()?.id !== user.id &&
+            !policy.blockedByPolicy(
+              user.isActive ? 'UserController.deactivate' : 'UserController.update'
+            )
+          ) {
+            <button class="btn-secondary" [disabled]="saving()" (click)="toggle(user)">
+              {{ user.isActive ? 'Bloquear' : 'Reativar' }}
+            </button>
+          }
+          @if (!policy.blockedByPolicy('UserController.update')) {
+            <a
+              class="btn-primary"
+              [routerLink]="['/admin/users', user.id, 'edit']"
+              queryParamsHandling="preserve"
+              >Editar cadastro</a
+            >
+          }
+        </div>
+      }
+    </header>
+
+    <nav aria-label="Dados do usuário" class="flex flex-wrap gap-x-5 border-b border-border">
+      @for (item of sections(); track item.id) {
+        <button
+          (click)="select(item.id)"
+          [attr.aria-current]="section() === item.id ? 'page' : null"
+          class="border-b-2 py-3 text-sm font-semibold hover:text-brand"
+          [class]="
+            section() === item.id ? 'border-brand text-brand' : 'border-transparent text-muted'
+          "
+        >
+          {{ item.label }}
+        </button>
+      }
+    </nav>
+    @if (saving()) {
+      <ui-loader label="Salvando alterações" />
+    }
+    <section class="space-y-5 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+      @switch (section()) {
+        @case ('profile') {
+          <h2 class="text-lg font-semibold">Dados da conta</h2>
+          <dl class="grid gap-5 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            <div>
+              <dt class="text-muted">ID do usuário</dt>
+              <dd class="break-all">{{ user.id }}</dd>
+            </div>
+            <div>
+              <dt class="text-muted">Revenda</dt>
+              <dd class="break-all">{{ user.resellerName || user.resellerId || 'Sem revenda' }}</dd>
+            </div>
+            <div>
+              <dt class="text-muted">Cadastro</dt>
+              <dd>{{ user.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+            </div>
+            <div>
+              <dt class="text-muted">Último acesso</dt>
+              <dd>
+                {{ (user.lastLoginAt | date: 'dd/MM/yyyy HH:mm') || 'Sem acesso registrado' }}
+              </dd>
+            </div>
+            @if (user.activeOrders !== null) {
+              <div>
+                <dt class="text-muted">Pedidos ativos</dt>
+                <dd>{{ user.activeOrders }}</dd>
+              </div>
+            }
+            @if (user.profileId) {
+              <div>
+                <dt class="text-muted">ID do perfil profissional</dt>
+                <dd class="break-all">{{ user.profileId }}</dd>
+              </div>
+              <div>
+                <dt class="text-muted">Verificação</dt>
+                <dd>
+                  {{
+                    verification[user.verificationStatus || ''] ||
+                      user.verificationStatus ||
+                      'Não informada'
+                  }}
+                </dd>
+              </div>
+              @if (user.accent) {
+                <div>
+                  <dt class="text-muted">Sotaque</dt>
+                  <dd>{{ user.accent }}</dd>
+                </div>
+              }
+              @if (user.languages?.length) {
+                <div>
+                  <dt class="text-muted">Idiomas</dt>
+                  <dd>{{ user.languages.join(', ') }}</dd>
+                </div>
+              }
+              @if (user.bio) {
+                <div class="col-span-full">
+                  <dt class="text-muted">Sobre o profissional</dt>
+                  <dd class="break-words">{{ user.bio }}</dd>
+                </div>
+              }
+            }
+          </dl>
+          @if (owner() && !policy.blockedByPolicy('UserDirectoryController.rename')) {
+            <form
+              class="flex flex-wrap items-end gap-3 border-t border-border pt-5"
+              (ngSubmit)="rename(user)"
+            >
+              <label class="grow"
+                ><span class="form-label">Nome de exibição</span
+                ><input name="name" class="form-input w-full" maxlength="120" [(ngModel)]="name"
+              /></label>
+              <button
+                class="btn-primary"
+                [disabled]="saving() || name.trim().length < 2 || name.trim() === user.name"
+              >
+                Salvar nome
+              </button>
+            </form>
+          }
+          @if (
+            platform() &&
+            user.profileId &&
+            user.isActive &&
+            !policy.blockedByPolicy('ImpersonationController.start')
+          ) {
+            <form class="space-y-3 border-t border-border pt-5" (ngSubmit)="inspect(user)">
+              <h2 class="font-semibold">Inspecionar como profissional</h2>
+              <p class="text-sm text-muted">
+                A sessão é somente para leitura. Informe o motivo para iniciar.
+              </p>
+              <div class="flex flex-wrap items-end gap-3">
+                <label class="grow"
+                  ><span class="form-label">Motivo</span
+                  ><input
+                    class="form-input w-full"
+                    name="reason"
+                    [(ngModel)]="reason"
+                    minlength="5"
+                    maxlength="500"
+                /></label>
+                <button class="btn-secondary" [disabled]="saving() || reason.trim().length < 5">
+                  Iniciar inspeção
+                </button>
+              </div>
+            </form>
+          }
+        }
+        @case ('permissions') {
+          @defer (on immediate) {
+            <app-access-policy [accountId]="user.id" />
+          } @placeholder {
+            <ui-loader />
+          }
+        }
+        @case ('services') {
+          <app-professional-panel [userId]="user.id" [platform]="platform()" />
+        }
+        @case ('orders') {
+          <h2 class="font-semibold">Últimos 10 pedidos</h2>
+          @for (order of data.orders; track order.id) {
+            <a
+              class="flex flex-wrap justify-between gap-2 border-t border-border pt-4 text-sm hover:underline"
+              [routerLink]="['/admin/orders/manage', order.id]"
+            >
+              <span class="break-all font-semibold text-brand">{{ order.id }}</span
+              ><span
+                >{{ orderLabels[order.status] || order.status }} ·
+                {{ order.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span
+              >
+            </a>
+          } @empty {
+            <p class="text-sm text-muted">Nenhum pedido registrado.</p>
+          }
+        }
+        @case ('wallet') {
+          <h2 class="font-semibold">Carteira de créditos</h2>
+          @if (data.wallet; as wallet) {
+            <dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+              <div>
+                <dt class="text-muted">Disponíveis</dt>
+                <dd class="text-xl font-bold">{{ wallet.availableCredits }}</dd>
+              </div>
+              <div>
+                <dt class="text-muted">Congelados</dt>
+                <dd class="text-xl font-bold">{{ wallet.frozenCredits }}</dd>
+              </div>
+              <div>
+                <dt class="text-muted">Recebidos</dt>
+                <dd class="text-xl font-bold">{{ wallet.totalReceived }}</dd>
+              </div>
+              <div>
+                <dt class="text-muted">Gastos</dt>
+                <dd class="text-xl font-bold">{{ wallet.totalSpent }}</dd>
+              </div>
+            </dl>
+          } @else {
+            <p class="text-sm text-muted">Sem carteira ativa.</p>
+          }
+        }
+        @case ('audit') {
+          <h2 class="font-semibold">Últimas 10 alterações de permissões individuais</h2>
+          @for (event of data.audit; track event.id) {
+            <article class="break-all border-t border-border pt-4 text-sm">
+              <p>
+                {{ event.actionKey }} ·
+                <strong>{{
+                  event.allowed === null ? 'Herdar' : event.allowed ? 'Permitir' : 'Negar'
+                }}</strong>
+              </p>
+              <p class="text-muted">
+                {{ event.createdAt | date: 'dd/MM/yyyy HH:mm' }} · Responsável: {{ event.actorId }}
+              </p>
+            </article>
+          } @empty {
+            <p class="text-sm text-muted">Nenhuma alteração registrada.</p>
+          }
+        }
+      }
+    </section>
+  } @else {
+    <ui-loader label="Carregando usuário" />
+  }
+</div>

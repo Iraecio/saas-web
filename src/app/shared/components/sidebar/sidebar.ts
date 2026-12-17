@@ -3,7 +3,6 @@ import {
   LucideDynamicIcon,
   LucideLayoutDashboard,
   LucideUsers,
-  LucideMic,
   LucideBriefcase,
   LucideWallet,
   LucideUserPlus,
@@ -39,7 +38,6 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
   SUPER_ADMIN: [
     { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
     { icon: LucideUsers, label: 'Usuários', route: '/admin/users' },
-    { icon: LucideMic, label: 'Profissionais', route: '/admin/professionals' },
     { icon: LucideBriefcase, label: 'Revendedores', route: '/admin/resellers' },
     { icon: LucideWallet, label: 'Carteiras', route: '/admin/wallet-admin' },
     { icon: LucideUserPlus, label: 'Solicitações de Papel', route: '/admin/role-requests' },
@@ -73,7 +71,7 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
     { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
     { icon: LucidePackage, label: 'Pedidos', route: '/admin/orders' },
     { icon: LucideList, label: 'Catálogo', route: '/admin/services' },
-    { icon: LucideMic, label: 'Profissionais', route: '/admin/professionals/network' },
+    { icon: LucideUsers, label: 'Usuários', route: '/admin/users' },
     { icon: LucideCoins, label: 'Comprar Créditos', route: '/admin/reseller-credits/purchases' },
     { icon: LucidePackage, label: 'Estoque', route: '/admin/reseller-credits/stock' },
     { icon: LucideDollarSign, label: 'Vendas', route: '/admin/reseller-credits/sales' },
@@ -83,7 +81,7 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
     { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
     { icon: LucidePackage, label: 'Pedidos', route: '/admin/orders' },
     { icon: LucideList, label: 'Catálogo', route: '/admin/services' },
-    { icon: LucideMic, label: 'Profissionais', route: '/admin/professionals/network' },
+    { icon: LucideUsers, label: 'Usuários', route: '/admin/users' },
     { icon: LucideCoins, label: 'Comprar Créditos', route: '/admin/reseller-credits/purchases' },
     { icon: LucidePackage, label: 'Estoque', route: '/admin/reseller-credits/stock' },
     { icon: LucideDollarSign, label: 'Vendas', route: '/admin/reseller-credits/sales' },
@@ -197,7 +195,7 @@ const APPLICANT_MENU: MenuItem[] = [
             </div>
           </div>
         }
-        <p class="mt-2 text-[10px] text-muted/70">{{ open() ? 'v0.1.0' : '' }}</p>
+        <p class="mt-2 text-[10px] text-muted">{{ open() ? 'v0.1.0' : '' }}</p>
       </div>
     </aside>
   `,

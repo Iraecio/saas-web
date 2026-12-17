@@ -1,0 +1,120 @@
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { of } from 'rxjs';
+import { UserRole } from '../../../../core/models/user.model';
+import { ApiService } from '../../../../core/services/api';
+import { AppStateService } from '../../../../core/services/app-state';
+import { AccessPolicyService } from '../../../../core/services/access-policy';
+import { PROFESSIONALS_ROUTES } from '../../../professionals/professionals.routes';
+import { USERS_ROUTES } from '../../users.routes';
+import { DirectoryPage } from './directory';
+import { MemberPage } from './member';
+
+@Component({ template: 'Dashboard' })
+class Dashboard {}
+
+describe('Central de usuários', () => {
+  const user = {
+    id: 'voice',
+    profileId: 'profile',
+    role: 'VOICE_ACTOR',
+    isActive: true,
+    scope: 'PARTICULAR',
+    name: 'Ana',
+    email: 'ana@example.test',
+    activeOrders: 3,
+  };
+  function setup(role: UserRole) {
+    const api = {
+      get: vi.fn((path: string) => {
+        if (path === '/user-directory')
+          return of({
+            items: [user],
+            total: 1,
+            page: 1,
+            totalPages: 1,
+            blocked: 0,
+            voices: 1,
+            producers: 0,
+            global: 0,
+          });
+        if (path === '/user-directory/voice') return of({ user });
+        if (path.endsWith('/negotiation-policy')) return of({ enabled: null });
+        if (path === '/professionals/catalog-visibility') return of({ hiddenProfessionalIds: [] });
+        if (path === '/professionals/voice-actors') return of({ items: [], total: 0 });
+        return of([]);
+      }),
+      patch: vi.fn(() => of({})),
+    };
+    TestBed.configureTestingModule({
+      imports: [DirectoryPage, MemberPage],
+      providers: [
+        provideRouter([
+          { path: 'admin/users', children: USERS_ROUTES },
+          { path: 'admin/professionals', children: PROFESSIONALS_ROUTES },
+          { path: 'admin/dashboard', component: Dashboard },
+        ]),
+        { provide: ApiService, useValue: api },
+        { provide: AccessPolicyService, useValue: { blockedByPolicy: () => false } },
+      ],
+    });
+    TestBed.inject(AppStateService).setUser({ id: 'actor', role, email: 'actor@example.test' });
+    return { api, router: TestBed.inject(Router) };
+  }
+
+  it('redireciona os links antigos e usa o id da conta no detalhe', async () => {
+    const { api, router } = setup('SUPER_ADMIN');
+    const harness = await RouterTestingHarness.create('/admin/professionals');
+    expect(router.url).toBe('/admin/users?tab=professionals');
+    expect(api.get).toHaveBeenCalledWith('/user-directory', { group: 'professionals' });
+    expect(harness.routeNativeElement?.querySelector('li a')?.getAttribute('href')).toBe(
+      '/admin/users/voice?tab=professionals',
+    );
+    await harness.navigateByUrl('/admin/professionals/voice?section=services');
+    expect(api.get).toHaveBeenCalledWith('/professionals/voice/services');
+    expect(api.get).toHaveBeenCalledWith('/professionals/voice/negotiation-policy');
+    expect(harness.routeNativeElement?.textContent).toContain('Carteira');
+  });
+
+  it('envia filtros e página ao servidor e não confia em um escopo fornecido na URL', async () => {
+    const { api } = setup('RESELLER');
+    const harness = await RouterTestingHarness.create(
+      '/admin/users?search=Ana&role=VOICE_ACTOR&page=2&resellerId=other',
+    );
+    expect(api.get).toHaveBeenCalledWith('/user-directory', {
+      search: 'Ana',
+      role: 'VOICE_ACTOR',
+      page: '2',
+      group: undefined,
+    });
+    expect(harness.routeNativeElement?.textContent).toContain('Catálogo profissional');
+    expect(harness.routeNativeElement?.textContent).toContain('Cadastrar profissional');
+    expect(harness.routeNativeElement?.textContent).not.toContain('Créditos');
+    await harness.navigateByUrl('/admin/users/voice');
+    expect(harness.routeNativeElement?.textContent).toContain('Salvar nome');
+    expect(harness.routeNativeElement?.textContent).toContain('Permissões');
+    expect(harness.routeNativeElement?.textContent).not.toContain('Inspecionar');
+  });
+
+  it('mantém a publicação da rede, mas não concede edição da conta ou permissões ao gerente', async () => {
+    const { api, router } = setup('RESELLER_MANAGER');
+    const harness = await RouterTestingHarness.create('/admin/professionals/network');
+    expect(router.url).toBe('/admin/users?tab=catalog');
+    expect(api.get).not.toHaveBeenCalledWith('/user-directory', expect.anything());
+    await harness.navigateByUrl('/admin/users/voice?section=services');
+    expect(harness.routeNativeElement?.textContent).toContain('Ocultar dos clientes');
+    expect(harness.routeNativeElement?.textContent).not.toContain('Permissões');
+    expect(harness.routeNativeElement?.textContent).not.toContain('Carteira');
+    await harness.navigateByUrl('/admin/users/voice/edit');
+    expect(router.url).toBe('/admin/dashboard');
+  });
+
+  it('não abre o diretório para clientes', async () => {
+    const { api, router } = setup('CLIENT');
+    await RouterTestingHarness.create('/admin/users');
+    expect(router.url).toBe('/admin/dashboard');
+    expect(api.get).not.toHaveBeenCalled();
+  });
+});

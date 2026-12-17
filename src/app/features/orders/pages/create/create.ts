@@ -234,6 +234,7 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
             }
           } @else {
             <select
+              aria-label="Serviço"
               class="form-input"
               [value]="selectedServiceId()"
               (change)="selectService($any($event.target).value)"
@@ -303,6 +304,7 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
           }
           <div class="grid gap-3 rounded-lg bg-surface-subtle p-3 sm:grid-cols-2">
             <input
+              aria-label="Novo termo"
               class="form-input"
               maxlength="120"
               placeholder="Novo termo"
@@ -310,6 +312,7 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
               (input)="inlinePronunciationTerm.set($any($event.target).value)"
             />
             <input
+              aria-label="Como pronunciar"
               class="form-input"
               maxlength="240"
               placeholder="Como pronunciar"

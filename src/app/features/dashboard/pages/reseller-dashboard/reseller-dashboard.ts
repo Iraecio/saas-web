@@ -20,6 +20,7 @@ import {
   LucidePackage,
   LucidePlus,
   LucideTag,
+  LucideUsers,
 } from '@lucide/angular';
 import { StockManagementView } from '../../../../core/models/reseller-credit.model';
 import { AppStateService } from '../../../../core/services/app-state';
@@ -145,6 +146,12 @@ export class ResellerDashboardComponent implements OnInit {
 
   protected readonly shortcuts = computed(() => {
     const links: { route: string; icon: LucideIconInput; label: string; hint: string }[] = [
+      {
+        route: '/admin/users',
+        icon: LucideUsers,
+        label: 'Usuários',
+        hint: 'Clientes e profissionais',
+      },
       {
         route: '/admin/reseller-credits/purchases',
         icon: LucideCoins,

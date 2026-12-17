@@ -81,8 +81,12 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
     <div class="p-6" [class.max-w-2xl]="activeTab() === 'dados'">
       <!-- Cabeçalho -->
       <header class="mb-6">
-        <a routerLink="/admin/users" class="back-link"
-          ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Voltar para usuários</a
+        <a
+          [routerLink]="isSuperAdmin() ? ['/admin/users', id()] : ['/admin/users']"
+          queryParamsHandling="preserve"
+          class="back-link"
+          ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg
+          >{{ isSuperAdmin() ? 'Voltar ao cadastro' : 'Voltar para usuários' }}</a
         >
         <div class="mt-3 flex items-center gap-3">
           <div
@@ -153,8 +157,13 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                   }
                 </div>
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-foreground">Email</label>
+                  <label
+                    for="user-edit-email"
+                    class="mb-1 block text-sm font-medium text-foreground"
+                    >Email</label
+                  >
                   <input
+                    id="user-edit-email"
                     type="email"
                     formControlName="email"
                     class="form-input w-full"
@@ -170,16 +179,26 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
             <ui-card title="Acesso e papel">
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-foreground">Papel</label>
-                  <select formControlName="role" class="form-input w-full">
+                  <label for="user-edit-role" class="mb-1 block text-sm font-medium text-foreground"
+                    >Papel</label
+                  >
+                  <select id="user-edit-role" formControlName="role" class="form-input w-full">
                     @for (entry of roleOptions; track entry.value) {
                       <option [value]="entry.value">{{ entry.label }}</option>
                     }
                   </select>
                 </div>
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-foreground">Status</label>
-                  <select formControlName="isActive" class="form-input w-full">
+                  <label
+                    for="user-edit-isactive"
+                    class="mb-1 block text-sm font-medium text-foreground"
+                    >Status</label
+                  >
+                  <select
+                    id="user-edit-isactive"
+                    formControlName="isActive"
+                    class="form-input w-full"
+                  >
                     <option value="true">Ativo</option>
                     <option value="false">Inativo</option>
                   </select>
@@ -190,10 +209,17 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
             @if (showResellerField()) {
               <ui-card title="Vínculo com revendedor">
                 <div>
-                  <label class="mb-1 block text-sm font-medium text-foreground">
+                  <label
+                    for="user-edit-resellerid"
+                    class="mb-1 block text-sm font-medium text-foreground"
+                  >
                     Revendedor responsável
                   </label>
-                  <select formControlName="resellerId" class="form-input w-full">
+                  <select
+                    id="user-edit-resellerid"
+                    formControlName="resellerId"
+                    class="form-input w-full"
+                  >
                     <option value="">Nenhum (cliente direto)</option>
                     @for (r of resellers(); track r.id) {
                       <option [value]="r.id">{{ r.name }} — {{ r.email }}</option>
@@ -286,7 +312,12 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
             }
 
             <div class="flex items-center justify-between border-t border-border pt-4">
-              <a routerLink="/admin/users" class="btn-secondary">Cancelar</a>
+              <a
+                [routerLink]="isSuperAdmin() ? ['/admin/users', id()] : ['/admin/users']"
+                queryParamsHandling="preserve"
+                class="btn-secondary"
+                >Cancelar</a
+              >
               <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
                 {{ saving() ? 'Salvando...' : 'Salvar alterações' }}
               </button>
@@ -445,6 +476,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
               </p>
               <div class="flex gap-2">
                 <input
+                  aria-label="Permissão customizada"
                   type="text"
                   [value]="customPermInput()"
                   (input)="customPermInput.set($any($event.target).value)"
@@ -575,6 +607,10 @@ export class UserEditComponent implements OnInit {
         this.resellers.set(resellers as Reseller[]);
         if (user) {
           this.user.set(user);
+          if (this.appState.user()?.id === user.id) {
+            this.form.controls.role.disable();
+            this.form.controls.isActive.disable();
+          }
           this.grantedPerms.set(user.permissions ?? []);
           this.form.patchValue({
             name: user.name ?? '',
@@ -593,7 +629,7 @@ export class UserEditComponent implements OnInit {
   // ── Dados ──────────────────────────────────────────────────────────────────
 
   save(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.saving()) return;
     this.saving.set(true);
     this.saveError.set(null);
     this.saveSuccess.set(false);

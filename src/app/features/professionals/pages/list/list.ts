@@ -6,34 +6,30 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { forkJoin, Subscription } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NotificationService } from '../../../../core/services/notification';
-import { UiModalComponent } from '../../../../shared/ui/dialog/dialog';
-import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
+
 import { ProfessionalService } from '../../services/professional';
 import { Professional } from '../../../../core/models/professional.model';
 import { ServiceScope } from '../../../../core/models/service.model';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 type Tab = 'voice-actors' | 'producers';
 
 @Component({
   selector: 'app-professionals-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, UiLoaderComponent, UiModalComponent],
+  imports: [RouterLink],
   template: `
-    <div class="page-root mx-auto max-w-[90rem] space-y-6 p-4 sm:p-6 lg:p-8">
+    <div class="space-y-6">
       <header
         class="flex flex-col gap-5 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between"
       >
         <div>
-          <p class="text-sm font-medium text-muted">Rede da revenda</p>
-          <h1 class="mt-1 text-3xl font-black tracking-[-0.04em] text-foreground sm:text-4xl">
-            Profissionais
-          </h1>
+          <h2 class="text-xl font-bold text-foreground">Catálogo profissional</h2>
           <p class="mt-2 max-w-2xl text-sm leading-6 text-muted sm:text-base">
-            Cadastre profissionais particulares e escolha exatamente o que seus clientes podem
-            contratar.
+            Escolha os profissionais disponíveis para contratação.
           </p>
         </div>
         <div class="flex flex-col gap-2 sm:flex-row">
@@ -44,9 +40,6 @@ type Tab = 'voice-actors' | 'producers';
             [attr.aria-expanded]="settingsOpen()"
           >
             Publicação do catálogo
-          </button>
-          <button type="button" class="btn-primary min-h-11" (click)="createOpen.set(true)">
-            Cadastrar profissional
           </button>
         </div>
       </header>
@@ -88,7 +81,7 @@ type Tab = 'voice-actors' | 'producers';
               <button
                 type="button"
                 class="btn-secondary inline-flex min-h-11 items-center justify-center gap-2"
-                [disabled]="bulkSaving()"
+                [disabled]="publishing()"
                 (click)="setAllVisible(false)"
               >
                 <svg
@@ -109,7 +102,7 @@ type Tab = 'voice-actors' | 'producers';
               ><button
                 type="button"
                 class="btn-primary inline-flex min-h-11 items-center justify-center gap-2"
-                [disabled]="bulkSaving()"
+                [disabled]="publishing()"
                 (click)="setAllVisible(true)"
               >
                 <svg
@@ -271,7 +264,18 @@ type Tab = 'voice-actors' | 'producers';
                         {{ initials(p.name) }}
                       </div>
                       <div>
-                        <p class="font-semibold text-foreground">{{ p.name }}</p>
+                        <p class="font-semibold text-foreground">
+                          @if (p.scope === 'PARTICULAR' && p.userId) {
+                            <a
+                              class="text-brand hover:underline"
+                              [routerLink]="['/admin/users', p.userId]"
+                              [queryParams]="{ tab: 'catalog' }"
+                              >{{ p.name }}</a
+                            >
+                          } @else {
+                            {{ p.name }}
+                          }
+                        </p>
                         <p class="text-xs text-muted">
                           {{ p.email || (tab() === 'voice-actors' ? 'Locutor(a)' : 'Produtor(a)') }}
                         </p>
@@ -299,7 +303,7 @@ type Tab = 'voice-actors' | 'producers';
                       [class.border-border]="!isVisible(p)"
                       [class.bg-surface-subtle]="!isVisible(p)"
                       [class.text-muted]="!isVisible(p)"
-                      [disabled]="visibilityUpdatingId() === professionalKey(p)"
+                      [disabled]="publishing()"
                       (click)="toggleVisibility(p, !isVisible(p))"
                       [attr.aria-label]="
                         (isVisible(p) ? 'Ocultar ' : 'Mostrar ') + p.name + ' aos clientes'
@@ -357,7 +361,18 @@ type Tab = 'voice-actors' | 'producers';
                   {{ initials(p.name) }}
                 </div>
                 <div class="min-w-0 flex-1">
-                  <h2 class="truncate font-semibold">{{ p.name }}</h2>
+                  <h2 class="truncate font-semibold">
+                    @if (p.scope === 'PARTICULAR' && p.userId) {
+                      <a
+                        class="text-brand hover:underline"
+                        [routerLink]="['/admin/users', p.userId]"
+                        [queryParams]="{ tab: 'catalog' }"
+                        >{{ p.name }}</a
+                      >
+                    } @else {
+                      {{ p.name }}
+                    }
+                  </h2>
                   <p class="text-sm text-muted">
                     {{ tab() === 'voice-actors' ? 'Locutor(a)' : 'Produtor(a)' }}
                   </p>
@@ -381,7 +396,7 @@ type Tab = 'voice-actors' | 'producers';
                 [class.border-border]="!isVisible(p)"
                 [class.bg-surface-subtle]="!isVisible(p)"
                 [class.text-muted]="!isVisible(p)"
-                [disabled]="visibilityUpdatingId() === professionalKey(p)"
+                [disabled]="publishing()"
                 (click)="toggleVisibility(p, !isVisible(p))"
                 [attr.aria-label]="
                   (isVisible(p) ? 'Ocultar ' : 'Mostrar ') + p.name + ' aos clientes'
@@ -448,89 +463,6 @@ type Tab = 'voice-actors' | 'producers';
         }
       }
     </div>
-
-    <ui-modal
-      [open]="createOpen()"
-      title="Cadastrar profissional particular"
-      description="O profissional atende só a sua revenda."
-      (closed)="closeCreate()"
-    >
-      <form
-        id="create-professional-form"
-        class="space-y-4"
-        [formGroup]="createForm"
-        (ngSubmit)="createProfessional()"
-      >
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label for="cp-role" class="form-label">Tipo</label>
-            <select id="cp-role" class="form-input" formControlName="role">
-              <option value="VOICE_ACTOR">Locutor(a)</option>
-              <option value="PRODUCER">Produtor(a)</option>
-            </select>
-          </div>
-          <div>
-            <label for="cp-name" class="form-label">Nome</label>
-            <input id="cp-name" class="form-input" formControlName="name" autocomplete="name" />
-          </div>
-        </div>
-        <div>
-          <label for="cp-email" class="form-label">E-mail de acesso</label>
-          <input
-            id="cp-email"
-            class="form-input"
-            type="email"
-            formControlName="email"
-            autocomplete="email"
-          />
-        </div>
-        <div>
-          <label for="cp-password" class="form-label">Senha inicial</label>
-          <input
-            id="cp-password"
-            class="form-input"
-            type="password"
-            formControlName="password"
-            autocomplete="new-password"
-            aria-describedby="cp-password-help"
-          />
-          <p id="cp-password-help" class="form-hint">
-            Use pelo menos 8 caracteres e compartilhe a senha por um canal seguro.
-          </p>
-        </div>
-        <div>
-          <label for="cp-summary" class="form-label">
-            Resumo <span class="font-normal text-muted">(opcional)</span>
-          </label>
-          <textarea
-            id="cp-summary"
-            class="form-input min-h-24 resize-y"
-            formControlName="summary"
-            placeholder="Especialidade, experiência ou estrutura disponível"
-          ></textarea>
-        </div>
-        @if (createError()) {
-          <p role="alert" class="alert alert-danger">{{ createError() }}</p>
-        }
-      </form>
-      <footer uiModalFooter class="ui-dialog__footer">
-        <button type="button" class="btn-ghost" (click)="closeCreate()">Cancelar</button>
-        <button
-          type="submit"
-          form="create-professional-form"
-          class="btn-primary"
-          [disabled]="createForm.invalid || creating()"
-          [attr.aria-busy]="creating() || null"
-        >
-          @if (creating()) {
-            <ui-loader size="sm" />
-            Cadastrando…
-          } @else {
-            Cadastrar profissional
-          }
-        </button>
-      </footer>
-    </ui-modal>
   `,
 })
 export class ProfessionalsListPage {
@@ -550,26 +482,6 @@ export class ProfessionalsListPage {
   readonly bulkSaving = signal(false);
   readonly visibilityUpdatingId = signal<string | null>(null);
   readonly hiddenProfessionalIds = signal<string[]>([]);
-  readonly createOpen = signal(false);
-  readonly creating = signal(false);
-  readonly createError = signal('');
-  readonly createForm = new FormGroup({
-    role: new FormControl<'VOICE_ACTOR' | 'PRODUCER'>('VOICE_ACTOR', { nonNullable: true }),
-    name: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.minLength(2)],
-    }),
-    email: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.email],
-    }),
-    password: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.minLength(8)],
-    }),
-    summary: new FormControl('', { nonNullable: true }),
-  });
-
   readonly globalCount = computed(
     () => this.professionals().filter((item) => item.scope === 'GLOBAL').length,
   );
@@ -582,14 +494,13 @@ export class ProfessionalsListPage {
   readonly hiddenCount = computed(() => this.professionals().length - this.visibleCount());
   readonly totalPages = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize)));
 
+  private pending?: Subscription;
+  readonly publishing = computed(
+    () => this.bulkSaving() || !!this.visibilityUpdatingId() || this.loading() || !!this.error(),
+  );
+
   constructor() {
     this.load();
-    this.svc
-      .getCatalogVisibility()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (result) => this.hiddenProfessionalIds.set(result.hiddenProfessionalIds),
-      });
   }
 
   setTab(tab: Tab): void {
@@ -630,17 +541,21 @@ export class ProfessionalsListPage {
       this.tab() === 'voice-actors'
         ? this.svc.listVoiceActors(filters)
         : this.svc.listProducers(filters);
-    req.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (res) => {
-        this.professionals.set(res.professionals ?? []);
-        this.total.set(res.pagination?.total ?? res.professionals?.length ?? 0);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        this.error.set(err.message ?? 'Erro ao carregar profissionais');
-        this.loading.set(false);
-      },
-    });
+    this.pending?.unsubscribe();
+    this.pending = forkJoin({ list: req, visibility: this.svc.getCatalogVisibility() })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ list: res, visibility }) => {
+          this.hiddenProfessionalIds.set(visibility.hiddenProfessionalIds);
+          this.professionals.set(res.professionals ?? []);
+          this.total.set(res.pagination?.total ?? res.professionals?.length ?? 0);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.error.set(err.message ?? 'Erro ao carregar profissionais');
+          this.loading.set(false);
+        },
+      });
   }
 
   professionalKey(professional: Professional): string {
@@ -653,7 +568,7 @@ export class ProfessionalsListPage {
 
   toggleVisibility(professional: Professional, isVisible: boolean): void {
     const professionalId = this.professionalKey(professional);
-    if (this.visibilityUpdatingId()) return;
+    if (this.publishing()) return;
     this.visibilityUpdatingId.set(professionalId);
     this.svc.updateProfessionalVisibility(professionalId, isVisible).subscribe({
       next: (result) => {
@@ -668,7 +583,7 @@ export class ProfessionalsListPage {
   }
 
   setAllVisible(isVisible: boolean): void {
-    if (this.bulkSaving()) return;
+    if (this.publishing()) return;
     this.bulkSaving.set(true);
     const role = this.tab() === 'voice-actors' ? 'VOICE_ACTOR' : 'PRODUCER';
     this.svc.updateBulkVisibility(role, isVisible, this.scopeFilter() || undefined).subscribe({
@@ -681,49 +596,6 @@ export class ProfessionalsListPage {
         this.bulkSaving.set(false);
         this.notify.error(err.message ?? 'Não foi possível atualizar o catálogo.');
       },
-    });
-  }
-
-  createProfessional(): void {
-    this.createForm.markAllAsTouched();
-    if (this.createForm.invalid || this.creating()) return;
-    this.creating.set(true);
-    this.createError.set('');
-    const value = this.createForm.getRawValue();
-    this.svc
-      .createPrivateProfessional({
-        ...value,
-        name: value.name.trim(),
-        email: value.email.trim().toLowerCase(),
-        summary: value.summary.trim() || undefined,
-      })
-      .subscribe({
-        next: () => {
-          this.creating.set(false);
-          this.closeCreate();
-          this.scopeFilter.set('PARTICULAR');
-          this.page.set(1);
-          this.tab.set(value.role === 'VOICE_ACTOR' ? 'voice-actors' : 'producers');
-          this.notify.success('Profissional cadastrado e vinculado à sua revenda.');
-          this.load();
-        },
-        error: (err) => {
-          this.creating.set(false);
-          this.createError.set(err.message ?? 'Não foi possível cadastrar o profissional.');
-        },
-      });
-  }
-
-  closeCreate(): void {
-    if (this.creating()) return;
-    this.createOpen.set(false);
-    this.createError.set('');
-    this.createForm.reset({
-      role: 'VOICE_ACTOR',
-      name: '',
-      email: '',
-      password: '',
-      summary: '',
     });
   }
 

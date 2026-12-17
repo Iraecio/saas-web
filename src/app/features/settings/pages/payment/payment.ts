@@ -31,11 +31,11 @@ const STATUS_LABEL: Record<PaymentConfigStatus, string> = {
 };
 
 const STATUS_CLASS: Record<PaymentConfigStatus, string> = {
-  DRAFT: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-  ACTIVE: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
-  SUSPENDED: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300',
-  INACTIVE: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300',
-  INVALID: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+  DRAFT: 'bg-warning-subtle text-warning',
+  ACTIVE: 'bg-success-subtle text-success',
+  SUSPENDED: 'bg-warning-subtle text-warning',
+  INACTIVE: 'bg-surface-subtle text-foreground',
+  INVALID: 'bg-danger-subtle text-danger',
 };
 
 const BRAZILIAN_BANKS = [
@@ -112,7 +112,7 @@ const BRAZILIAN_BANKS = [
         @if (success()) {
           <div
             role="status"
-            class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-900/20 dark:text-emerald-300"
+            class="rounded-lg border border-success/30 bg-success-subtle px-4 py-3 text-sm text-success"
           >
             {{ success() }}
           </div>
@@ -121,7 +121,7 @@ const BRAZILIAN_BANKS = [
         @if (error()) {
           <div
             role="alert"
-            class="flex flex-col gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between dark:border-red-800/60 dark:bg-red-900/20 dark:text-red-300"
+            class="flex flex-col gap-3 rounded-lg border border-danger/30 bg-danger-subtle px-4 py-3 text-sm text-danger sm:flex-row sm:items-center sm:justify-between"
           >
             <span>{{ error() }}</span>
             <button type="button" class="btn-secondary shrink-0" (click)="load()">
@@ -132,12 +132,12 @@ const BRAZILIAN_BANKS = [
 
         @if (false) {
           <section
-            class="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-700 dark:bg-neutral-900"
+            class="rounded-xl border border-border bg-surface p-5"
           >
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 class="font-semibold text-neutral-900 dark:text-white">Modalidades globais</h3>
-                <p class="text-sm text-neutral-500">
+                <h3 class="font-semibold text-foreground">Modalidades globais</h3>
+                <p class="text-sm text-muted">
                   Autorize cada integração para a plataforma e para as revendas.
                 </p>
               </div>
@@ -155,9 +155,9 @@ const BRAZILIAN_BANKS = [
               <form
                 [formGroup]="policyForm"
                 (ngSubmit)="savePolicy()"
-                class="mt-5 grid gap-4 rounded-lg border border-neutral-200 bg-neutral-50 p-4 md:grid-cols-3 dark:border-neutral-700 dark:bg-neutral-800/50"
+                class="mt-5 grid gap-4 rounded-lg border border-border bg-surface-subtle p-4 md:grid-cols-3"
               >
-                <label class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                <label class="text-sm font-medium text-foreground">
                   Código do provedor
                   <input
                     class="form-input mt-1 w-full"
@@ -165,7 +165,7 @@ const BRAZILIAN_BANKS = [
                     placeholder="MANUAL"
                   />
                 </label>
-                <label class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                <label class="text-sm font-medium text-foreground">
                   Tipo
                   <select class="form-input mt-1 w-full" formControlName="methodType">
                     <option value="MANUAL">Manual</option>
@@ -173,18 +173,18 @@ const BRAZILIAN_BANKS = [
                     <option value="PROVIDER">Provedor</option>
                   </select>
                 </label>
-                <label class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                <label class="text-sm font-medium text-foreground">
                   Nome exibido
                   <input class="form-input mt-1 w-full" formControlName="displayName" />
                 </label>
                 <label
-                  class="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300"
+                  class="flex items-center gap-2 text-sm text-foreground"
                 >
                   <input type="checkbox" formControlName="platformEnabled" />
                   Disponível para a plataforma
                 </label>
                 <label
-                  class="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300"
+                  class="flex items-center gap-2 text-sm text-foreground"
                 >
                   <input type="checkbox" formControlName="resellerEnabled" />
                   Revendas podem configurar
@@ -206,18 +206,18 @@ const BRAZILIAN_BANKS = [
 
             <div class="mt-5 grid gap-3 lg:grid-cols-2">
               @for (policy of policies(); track policy.id) {
-                <article class="rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
+                <article class="rounded-lg border border-border p-4">
                   <div class="flex items-start justify-between gap-3">
                     <div>
-                      <p class="font-semibold text-neutral-900 dark:text-white">
+                      <p class="font-semibold text-foreground">
                         {{ policy.displayName }}
                       </p>
-                      <p class="mt-0.5 font-mono text-xs text-neutral-500">
+                      <p class="mt-0.5 font-mono text-xs text-muted">
                         {{ policy.providerCode }}
                       </p>
                     </div>
                     <span
-                      class="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+                      class="rounded-full bg-surface-subtle px-2.5 py-1 text-xs font-medium text-foreground"
                     >
                       {{ methodLabel(policy.methodType) }}
                     </span>
@@ -232,7 +232,7 @@ const BRAZILIAN_BANKS = [
                   </div>
                   <button
                     type="button"
-                    class="mt-4 text-sm font-medium text-violet-600 hover:text-violet-700"
+                    class="mt-4 text-sm font-medium text-brand hover:text-brand"
                     (click)="editPolicy(policy)"
                   >
                     Editar modalidade
@@ -240,7 +240,7 @@ const BRAZILIAN_BANKS = [
                 </article>
               } @empty {
                 @if (!loading()) {
-                  <p class="py-6 text-center text-sm text-neutral-500 lg:col-span-2">
+                  <p class="py-6 text-center text-sm text-muted lg:col-span-2">
                     Nenhuma modalidade cadastrada. Crie a primeira para habilitar recebimentos.
                   </p>
                 }
@@ -257,16 +257,16 @@ const BRAZILIAN_BANKS = [
             <div class="p-5 sm:p-7">
               <div class="flex items-start justify-between gap-4">
                 <div>
-                  <h3 class="font-semibold text-neutral-900 dark:text-white">
+                  <h3 class="font-semibold text-foreground">
                     {{ editing() ? 'Editar meio de pagamento' : 'Novo meio de pagamento' }}
                   </h3>
-                  <p class="text-sm text-neutral-500">
+                  <p class="text-sm text-muted">
                     Alterar uma configuração exige nova validação antes da ativação.
                   </p>
                 </div>
                 <button
                   type="button"
-                  class="text-sm text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                  class="text-sm text-muted hover:text-foreground"
                   (click)="closeEditor()"
                 >
                   Fechar
@@ -279,10 +279,10 @@ const BRAZILIAN_BANKS = [
                 class="mt-7 space-y-7"
               >
                 <fieldset>
-                  <legend class="text-sm font-semibold text-neutral-900 dark:text-white">
+                  <legend class="text-sm font-semibold text-foreground">
                     1. Escolha como receber
                   </legend>
-                  <p class="mt-1 text-sm text-neutral-500">
+                  <p class="mt-1 text-sm text-muted">
                     Selecione uma modalidade autorizada para este ambiente.
                   </p>
                   <div class="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -311,10 +311,10 @@ const BRAZILIAN_BANKS = [
                           {{ providerIcon(policy.providerCode) }}
                         </span>
                         <span>
-                          <span class="block font-semibold text-neutral-900 dark:text-white">
+                          <span class="block font-semibold text-foreground">
                             {{ policy.displayName }}
                           </span>
-                          <span class="mt-1 block text-xs leading-5 text-neutral-500">
+                          <span class="mt-1 block text-xs leading-5 text-muted">
                             {{ providerDescription(policy.providerCode) }}
                           </span>
                         </span>
@@ -326,15 +326,15 @@ const BRAZILIAN_BANKS = [
                 @if (selectedProvider() === 'PIX_MANUAL') {
                   <section class="rounded-xl bg-brand/5 p-5 ring-1 ring-brand/15">
                     <div class="mb-5">
-                      <h4 class="font-semibold text-neutral-900 dark:text-white">
+                      <h4 class="font-semibold text-foreground">
                         Dados da chave PIX
                       </h4>
-                      <p class="text-sm text-neutral-500">
+                      <p class="text-sm text-muted">
                         O pagador verá estes dados e enviará o comprovante para análise.
                       </p>
                     </div>
                     <div>
-                      <label class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                      <label class="text-sm font-medium text-foreground">
                         Chave PIX
                         <input
                           class="form-input mt-1 w-full"
@@ -351,16 +351,16 @@ const BRAZILIAN_BANKS = [
                 ) {
                   <section class="rounded-xl bg-brand/5 p-5 ring-1 ring-brand/15">
                     <div class="mb-5">
-                      <h4 class="font-semibold text-neutral-900 dark:text-white">
+                      <h4 class="font-semibold text-foreground">
                         Dados bancários
                       </h4>
-                      <p class="text-sm text-neutral-500">
+                      <p class="text-sm text-muted">
                         Escolha o banco e informe a conta. Você pode cadastrar quantas contas
                         precisar.
                       </p>
                     </div>
                     <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                      <label class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                      <label class="text-sm font-medium text-foreground">
                         Banco
                         <select class="form-input mt-1" formControlName="bankName">
                           <option value="">Selecione o banco</option>
@@ -369,15 +369,15 @@ const BRAZILIAN_BANKS = [
                           }
                         </select>
                       </label>
-                      <label class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                      <label class="text-sm font-medium text-foreground">
                         Agência
                         <input class="form-input mt-1" formControlName="agency" />
                       </label>
-                      <label class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                      <label class="text-sm font-medium text-foreground">
                         Conta com dígito
                         <input class="form-input mt-1" formControlName="account" />
                       </label>
-                      <label class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                      <label class="text-sm font-medium text-foreground">
                         Tipo de conta
                         <select class="form-input mt-1" formControlName="accountType">
                           <option value="CHECKING">Conta corrente</option>
@@ -385,11 +385,11 @@ const BRAZILIAN_BANKS = [
                           <option value="PAYMENT">Conta de pagamento</option>
                         </select>
                       </label>
-                      <label class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                      <label class="text-sm font-medium text-foreground">
                         Nome do titular
                         <input class="form-input mt-1" formControlName="holderName" />
                       </label>
-                      <label class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                      <label class="text-sm font-medium text-foreground">
                         CPF ou CNPJ do titular
                         <input
                           class="form-input mt-1"
@@ -405,23 +405,23 @@ const BRAZILIAN_BANKS = [
                   <section class="rounded-xl bg-brand/5 p-5 ring-1 ring-brand/15">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
-                        <h4 class="font-semibold text-neutral-900 dark:text-white">
+                        <h4 class="font-semibold text-foreground">
                           Integração Mercado Pago
                         </h4>
-                        <p class="max-w-2xl text-sm text-neutral-500">
+                        <p class="max-w-2xl text-sm text-muted">
                           Informe as credenciais de produção da conta que receberá os pagamentos.
                         </p>
                       </div>
                       @if (editing()?.hasCredentials) {
                         <span
-                          class="w-fit rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700"
+                          class="w-fit rounded-full bg-success-subtle px-3 py-1 text-xs font-semibold text-success"
                         >
                           Credenciais configuradas
                         </span>
                       }
                     </div>
                     <div class="mt-5 grid gap-4 md:grid-cols-2">
-                      <label class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                      <label class="text-sm font-medium text-foreground">
                         Access token
                         <input
                           type="password"
@@ -433,7 +433,7 @@ const BRAZILIAN_BANKS = [
                           }}"
                         />
                       </label>
-                      <label class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                      <label class="text-sm font-medium text-foreground">
                         Assinatura secreta do webhook
                         <input
                           type="password"
@@ -465,7 +465,7 @@ const BRAZILIAN_BANKS = [
                   selectedProvider() !== 'BANK_TRANSFER_MANUAL' &&
                   selectedProvider() !== 'MANUAL'
                 ) {
-                  <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                  <label class="block text-sm font-medium text-foreground">
                     Instruções para o pagador
                     <textarea
                       rows="4"
@@ -479,13 +479,13 @@ const BRAZILIAN_BANKS = [
                 @if (formError()) {
                   <p
                     role="alert"
-                    class="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-300"
+                    class="rounded-lg bg-danger-subtle px-4 py-3 text-sm text-danger"
                   >
                     {{ formError() }}
                   </p>
                 }
                 <div
-                  class="sticky bottom-0 -mx-5 flex flex-col-reverse gap-2 border-t border-neutral-200 bg-white/95 px-5 py-4 backdrop-blur sm:flex-row sm:justify-end dark:border-neutral-700 dark:bg-neutral-900/95"
+                  class="sticky bottom-0 -mx-5 flex flex-col-reverse gap-2 border-t border-border bg-surface px-5 py-4 backdrop-blur sm:flex-row sm:justify-end"
                 >
                   <button type="button" class="btn-secondary" (click)="closeEditor()">
                     Cancelar
@@ -518,7 +518,7 @@ const BRAZILIAN_BANKS = [
           @if (loading()) {
             <div class="mt-5 grid gap-4 lg:grid-cols-2">
               @for (item of [1, 2]; track item) {
-                <div class="h-52 animate-pulse rounded-xl bg-neutral-100 dark:bg-neutral-800"></div>
+                <div class="h-52 animate-pulse rounded-xl bg-surface-subtle"></div>
               }
             </div>
           } @else {
@@ -532,10 +532,10 @@ const BRAZILIAN_BANKS = [
                   ></div>
                   <div class="flex items-start justify-between gap-4">
                     <div>
-                      <h4 class="font-semibold text-neutral-900 dark:text-white">
+                      <h4 class="font-semibold text-foreground">
                         {{ configuration.name }}
                       </h4>
-                      <p class="mt-1 text-sm text-neutral-500">
+                      <p class="mt-1 text-sm text-muted">
                         {{ configuration.policy.displayName }} · {{ configuration.currency }} ·
                         prioridade {{ configuration.priority }}
                       </p>
@@ -550,8 +550,8 @@ const BRAZILIAN_BANKS = [
 
                   <dl class="mt-6 grid grid-cols-2 gap-3 text-sm">
                     <div class="rounded-lg bg-surface-subtle p-3">
-                      <dt class="text-neutral-500">Validação</dt>
-                      <dd class="mt-0.5 font-medium text-neutral-800 dark:text-neutral-200">
+                      <dt class="text-muted">Validação</dt>
+                      <dd class="mt-0.5 font-medium text-foreground">
                         {{
                           configuration.validatedAt
                             ? formatDate(configuration.validatedAt)
@@ -560,8 +560,8 @@ const BRAZILIAN_BANKS = [
                       </dd>
                     </div>
                     <div class="rounded-lg bg-surface-subtle p-3">
-                      <dt class="text-neutral-500">Credenciais</dt>
-                      <dd class="mt-0.5 font-medium text-neutral-800 dark:text-neutral-200">
+                      <dt class="text-muted">Credenciais</dt>
+                      <dd class="mt-0.5 font-medium text-foreground">
                         {{
                           configuration.hasCredentials ? 'Configuradas' : 'Não necessárias/ausentes'
                         }}
@@ -570,7 +570,7 @@ const BRAZILIAN_BANKS = [
                   </dl>
 
                   <div
-                    class="mt-5 flex flex-wrap gap-2 border-t border-neutral-100 pt-4 dark:border-neutral-800"
+                    class="mt-5 flex flex-wrap gap-2 border-t border-border pt-4"
                   >
                     <button
                       type="button"
@@ -611,7 +611,7 @@ const BRAZILIAN_BANKS = [
                     @if (isSuperAdmin() && configuration.status !== 'INACTIVE') {
                       <button
                         type="button"
-                        class="btn-secondary text-red-600"
+                        class="btn-secondary text-danger"
                         [disabled]="busy()"
                         (click)="startRemove(configuration)"
                       >
@@ -622,7 +622,7 @@ const BRAZILIAN_BANKS = [
 
                   @if (removingId() === configuration.id) {
                     <div
-                      class="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300"
+                      class="mt-4 rounded-lg border border-danger/30 bg-danger-subtle p-3 text-sm text-danger"
                     >
                       <p>
                         Este meio deixará de aparecer nas novas compras. O histórico de pagamentos
@@ -646,7 +646,7 @@ const BRAZILIAN_BANKS = [
 
                   @if (suspendingId() === configuration.id) {
                     <form
-                      class="mt-4 flex flex-col gap-2 rounded-lg bg-neutral-50 p-3 sm:flex-row dark:bg-neutral-800/60"
+                      class="mt-4 flex flex-col gap-2 rounded-lg bg-surface-subtle p-3 sm:flex-row"
                       (ngSubmit)="suspend(configuration)"
                     >
                       <input
@@ -672,10 +672,10 @@ const BRAZILIAN_BANKS = [
                 <div
                   class="rounded-2xl bg-surface px-6 py-14 text-center ring-1 ring-dashed ring-border-strong lg:col-span-2"
                 >
-                  <p class="font-medium text-neutral-800 dark:text-neutral-200">
+                  <p class="font-medium text-foreground">
                     Nenhum meio configurado
                   </p>
-                  <p class="mt-1 text-sm text-neutral-500">
+                  <p class="mt-1 text-sm text-muted">
                     Crie o primeiro meio para começar a receber pagamentos.
                   </p>
                   <button type="button" class="btn-primary mt-4" (click)="openCreate()">
@@ -1011,12 +1011,12 @@ export class PaymentSettingsPage {
 
   providerIconClass(providerCode: string): string {
     if (providerCode === 'PIX_MANUAL') {
-      return 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300';
+      return 'bg-info-subtle text-info';
     }
     if (providerCode === 'MERCADO_PAGO') {
-      return 'bg-sky-100 text-xs font-black text-sky-700 dark:bg-sky-900/40 dark:text-sky-300';
+      return 'bg-brand-subtle text-xs font-black text-brand';
     }
-    return 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300';
+    return 'bg-brand-subtle text-brand';
   }
 
   providerDescription(providerCode: string): string {
@@ -1037,8 +1037,8 @@ export class PaymentSettingsPage {
 
   flagClass(enabled: boolean): string {
     return enabled
-      ? 'rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300'
-      : 'rounded-full bg-neutral-100 px-2.5 py-1 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400';
+      ? 'rounded-full bg-success-subtle px-2.5 py-1 text-success'
+      : 'rounded-full bg-surface-subtle px-2.5 py-1 text-muted';
   }
 
   formatDate(value: string): string {

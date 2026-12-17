@@ -14,12 +14,12 @@ import { CreditSale, PaginatedResult } from '../../../core/models/reseller-credi
   template: ` <div class="p-6 space-y-6">
     <header>
       <h1 class="text-3xl font-bold">Relatórios oficiais</h1>
-      <p class="text-sm text-neutral-500">Somente dados disponíveis nas fontes oficiais.</p>
+      <p class="text-sm text-muted">Somente dados disponíveis nas fontes oficiais.</p>
     </header>
     @if (loading()) {
       <p>Carregando...</p>
     } @else if (error()) {
-      <p class="text-red-600">{{ error() }}</p>
+      <p class="text-danger">{{ error() }}</p>
     }
     @if (analytics(); as a) {
       <section class="grid gap-4 sm:grid-cols-4">
@@ -55,7 +55,7 @@ import { CreditSale, PaginatedResult } from '../../../core/models/reseller-credi
       </section>
     }
     @if (!loading() && !analytics() && !sales().length && !error()) {
-      <p class="text-neutral-500">Nenhum relatório oficial disponível para este papel.</p>
+      <p class="text-muted">Nenhum relatório oficial disponível para este papel.</p>
     }
   </div>`,
 })

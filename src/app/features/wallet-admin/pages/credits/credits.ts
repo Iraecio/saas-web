@@ -19,8 +19,8 @@ import { Credit, CreditStatus } from '../../../../core/models/wallet.model';
   template: `
     <div class="p-6 max-w-6xl mx-auto space-y-6">
       <header>
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Busca de Créditos</h1>
-        <p class="mt-1 text-sm text-neutral-500">Filtre e explore créditos de todos os usuários</p>
+        <h1 class="text-3xl font-bold text-foreground">Busca de Créditos</h1>
+        <p class="mt-1 text-sm text-muted">Filtre e explore créditos de todos os usuários</p>
       </header>
 
       <!-- Filtros -->
@@ -71,62 +71,62 @@ import { Credit, CreditStatus } from '../../../../core/models/wallet.model';
       </div>
       <button
         (click)="search()"
-        class="px-4 py-2 text-sm bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg font-medium hover:opacity-90 transition-opacity"
+        class="px-4 py-2 text-sm rounded-lg font-medium hover:opacity-90 transition-opacity bg-brand text-brand-foreground hover:bg-brand-hover"
       >
         Buscar
       </button>
 
       <!-- Resultados -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 overflow-hidden"
+        class="bg-surface rounded-xl border border-border overflow-hidden"
       >
         @if (loading()) {
           <div class="flex justify-center py-12">
             <div
-              class="w-6 h-6 border-2 border-neutral-400 border-t-transparent rounded-full animate-spin"
+              class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
             ></div>
           </div>
         } @else if (credits().length === 0) {
-          <p class="text-sm text-neutral-500 text-center py-12">Nenhum crédito encontrado.</p>
+          <p class="text-sm text-muted text-center py-12">Nenhum crédito encontrado.</p>
         } @else {
           <table class="w-full text-sm">
             <thead
-              class="bg-neutral-50 dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700"
+              class="bg-surface-subtle border-b border-border"
             >
               <tr>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   ID
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Valor
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Tipo
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Origem
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Status
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Criado em
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
+            <tbody class="divide-y divide-border">
               @for (credit of credits(); track credit.id) {
-                <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/50">
-                  <td class="px-4 py-3 font-mono text-xs text-neutral-500">
+                <tr class="hover:bg-surface-subtle">
+                  <td class="px-4 py-3 font-mono text-xs text-muted">
                     {{ credit.id | slice: 0 : 8 }}…
                   </td>
-                  <td class="px-4 py-3 font-semibold text-neutral-900 dark:text-white">
+                  <td class="px-4 py-3 font-semibold text-foreground">
                     {{ credit.valueCents / 100 | number: '1.2-2' }}
                   </td>
-                  <td class="px-4 py-3 text-neutral-700 dark:text-neutral-300">
+                  <td class="px-4 py-3 text-foreground">
                     {{ credit.type }}
                   </td>
-                  <td class="px-4 py-3 text-neutral-700 dark:text-neutral-300">
+                  <td class="px-4 py-3 text-foreground">
                     {{ credit.originType }}
                   </td>
                   <td class="px-4 py-3">
@@ -137,7 +137,7 @@ import { Credit, CreditStatus } from '../../../../core/models/wallet.model';
                       {{ credit.status }}
                     </span>
                   </td>
-                  <td class="px-4 py-3 text-neutral-500 text-xs">
+                  <td class="px-4 py-3 text-muted text-xs">
                     {{ credit.issuedAt | date: 'dd/MM/yyyy' }}
                   </td>
                 </tr>
@@ -147,20 +147,20 @@ import { Credit, CreditStatus } from '../../../../core/models/wallet.model';
 
           <!-- Paginação -->
           <div
-            class="flex items-center justify-between px-4 py-4 border-t border-neutral-200 dark:border-neutral-800"
+            class="flex items-center justify-between px-4 py-4 border-t border-border"
           >
             <button
               (click)="prevPage()"
               [disabled]="currentPage() === 1"
-              class="text-sm px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 disabled:opacity-40 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
+              class="text-sm px-3 py-1.5 rounded-lg border border-border disabled:opacity-40 hover:bg-surface-subtle transition-colors"
             >
               ← Anterior
             </button>
-            <span class="text-sm text-neutral-500">Página {{ currentPage() }}</span>
+            <span class="text-sm text-muted">Página {{ currentPage() }}</span>
             <button
               (click)="nextPage()"
               [disabled]="credits().length < pageSize"
-              class="text-sm px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 disabled:opacity-40 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors"
+              class="text-sm px-3 py-1.5 rounded-lg border border-border disabled:opacity-40 hover:bg-surface-subtle transition-colors"
             >
               Próxima →
             </button>
@@ -240,13 +240,13 @@ export class CreditsSearchPage implements OnInit {
 
   statusBadge(status: CreditStatus): string {
     const map: Record<CreditStatus, string> = {
-      AVAILABLE: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
-      FROZEN: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
-      SPENT: 'bg-neutral-100 text-neutral-600',
-      CANCELLED: 'bg-red-100 text-red-800',
-      REFUNDED: 'bg-amber-100 text-amber-800',
-      EXPIRED: 'bg-neutral-100 text-neutral-500',
+      AVAILABLE: 'bg-success-subtle text-success',
+      FROZEN: 'bg-brand-subtle text-brand',
+      SPENT: 'bg-surface-subtle text-muted',
+      CANCELLED: 'bg-danger-subtle text-danger',
+      REFUNDED: 'bg-warning-subtle text-warning',
+      EXPIRED: 'bg-surface-subtle text-muted',
     };
-    return map[status] ?? 'bg-neutral-100 text-neutral-800';
+    return map[status] ?? 'bg-surface-subtle text-foreground';
   }
 }

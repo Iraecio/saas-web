@@ -22,31 +22,31 @@ import { CreditWithContext, CreditEvent, Dispute } from '../../../../core/models
       <header class="flex items-center gap-4">
         <a
           routerLink="../"
-          class="text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300 transition-colors"
+          class="text-muted hover:text-foreground transition-colors"
           >← Voltar</a
         >
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Detalhe do Crédito</h1>
+        <h1 class="text-3xl font-bold text-foreground">Detalhe do Crédito</h1>
       </header>
 
       @if (loading()) {
         <div class="flex justify-center py-12">
           <div
-            class="w-8 h-8 border-2 border-neutral-400 border-t-transparent rounded-full animate-spin"
+            class="w-8 h-8 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
           ></div>
         </div>
       } @else if (credit()) {
         <!-- Info do crédito -->
         <section
-          class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6 grid grid-cols-2 gap-4"
+          class="bg-surface rounded-xl border border-border p-6 grid grid-cols-2 gap-4"
         >
           <div>
-            <p class="text-xs text-neutral-500">Valor</p>
-            <p class="text-2xl font-bold text-neutral-900 dark:text-white">
+            <p class="text-xs text-muted">Valor</p>
+            <p class="text-2xl font-bold text-foreground">
               {{ credit()!.valueCents / 100 | number: '1.2-2' }}
             </p>
           </div>
           <div>
-            <p class="text-xs text-neutral-500">Status</p>
+            <p class="text-xs text-muted">Status</p>
             <span
               class="text-sm font-medium px-2 py-0.5 rounded-full"
               [class]="statusBadge(credit()!.status)"
@@ -55,25 +55,25 @@ import { CreditWithContext, CreditEvent, Dispute } from '../../../../core/models
             </span>
           </div>
           <div>
-            <p class="text-xs text-neutral-500">Tipo</p>
-            <p class="text-sm font-medium text-neutral-900 dark:text-white">{{ credit()!.type }}</p>
+            <p class="text-xs text-muted">Tipo</p>
+            <p class="text-sm font-medium text-foreground">{{ credit()!.type }}</p>
           </div>
           <div>
-            <p class="text-xs text-neutral-500">Origem</p>
-            <p class="text-sm font-medium text-neutral-900 dark:text-white">
+            <p class="text-xs text-muted">Origem</p>
+            <p class="text-sm font-medium text-foreground">
               {{ credit()!.originType }}
             </p>
           </div>
           <div>
-            <p class="text-xs text-neutral-500">Criado em</p>
-            <p class="text-sm text-neutral-700 dark:text-neutral-300">
+            <p class="text-xs text-muted">Criado em</p>
+            <p class="text-sm text-foreground">
               {{ credit()!.issuedAt | date: 'dd/MM/yyyy HH:mm' }}
             </p>
           </div>
           @if (credit()!.expiresAt) {
             <div>
-              <p class="text-xs text-neutral-500">Expira em</p>
-              <p class="text-sm text-neutral-700 dark:text-neutral-300">
+              <p class="text-xs text-muted">Expira em</p>
+              <p class="text-sm text-foreground">
                 {{ credit()!.expiresAt | date: 'dd/MM/yyyy' }}
               </p>
             </div>
@@ -82,34 +82,34 @@ import { CreditWithContext, CreditEvent, Dispute } from '../../../../core/models
 
         <!-- Linha do tempo de eventos -->
         <section
-          class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6"
+          class="bg-surface rounded-xl border border-border p-6"
         >
-          <h2 class="text-lg font-semibold mb-4 text-neutral-900 dark:text-white">
+          <h2 class="text-lg font-semibold mb-4 text-foreground">
             Histórico de Eventos
           </h2>
           @if (credit()!.events.length === 0) {
-            <p class="text-sm text-neutral-500 text-center py-4">Nenhum evento registrado.</p>
+            <p class="text-sm text-muted text-center py-4">Nenhum evento registrado.</p>
           } @else {
             <div
-              class="relative pl-4 border-l-2 border-neutral-200 dark:border-neutral-700 space-y-4"
+              class="relative pl-4 border-l-2 border-border space-y-4"
             >
               @for (event of credit()!.events; track event.id) {
                 <div class="relative">
                   <div
                     class="absolute -left-[1.4rem] w-3 h-3 rounded-full bg-neutral-300 dark:bg-neutral-600 top-0.5"
                   ></div>
-                  <p class="text-sm font-medium text-neutral-900 dark:text-white">
+                  <p class="text-sm font-medium text-foreground">
                     {{ event.eventType }}
                   </p>
                   @if (event.note) {
-                    <p class="text-xs text-neutral-500 mt-0.5">{{ event.note }}</p>
+                    <p class="text-xs text-muted mt-0.5">{{ event.note }}</p>
                   }
                   @if (event.amount != null) {
-                    <p class="text-xs text-neutral-500">
+                    <p class="text-xs text-muted">
                       Valor: {{ event.amount | number: '1.2-2' }}
                     </p>
                   }
-                  <p class="text-xs text-neutral-400 mt-0.5">
+                  <p class="text-xs text-muted mt-0.5">
                     {{ event.createdAt | date: 'dd/MM/yyyy HH:mm' }}
                   </p>
                 </div>
@@ -120,13 +120,13 @@ import { CreditWithContext, CreditEvent, Dispute } from '../../../../core/models
 
         <!-- Disputas -->
         <section
-          class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6 space-y-4"
+          class="bg-surface rounded-xl border border-border p-6 space-y-4"
         >
           <div class="flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-neutral-900 dark:text-white">Disputas</h2>
+            <h2 class="text-lg font-semibold text-foreground">Disputas</h2>
             <button
               (click)="showDisputeForm.set(!showDisputeForm())"
-              class="text-sm px-3 py-1.5 bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400 rounded-lg hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
+              class="text-sm px-3 py-1.5 bg-danger-subtle text-danger rounded-lg hover:bg-danger-subtle transition-colors"
             >
               + Reportar disputa
             </button>
@@ -136,10 +136,10 @@ import { CreditWithContext, CreditEvent, Dispute } from '../../../../core/models
             <form
               [formGroup]="disputeForm"
               (ngSubmit)="submitDispute()"
-              class="space-y-3 p-4 bg-neutral-50 dark:bg-neutral-800 rounded-lg"
+              class="space-y-3 p-4 bg-surface-subtle rounded-lg"
             >
               <div>
-                <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+                <label class="block text-sm font-medium text-foreground mb-1"
                   >Motivo</label
                 >
                 <textarea
@@ -150,20 +150,20 @@ import { CreditWithContext, CreditEvent, Dispute } from '../../../../core/models
                 ></textarea>
               </div>
               @if (disputeError()) {
-                <p class="text-sm text-red-500">{{ disputeError() }}</p>
+                <p class="text-sm text-danger">{{ disputeError() }}</p>
               }
               <div class="flex justify-end gap-2">
                 <button
                   type="button"
                   (click)="showDisputeForm.set(false)"
-                  class="px-3 py-1.5 text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                  class="px-3 py-1.5 text-sm text-muted hover:text-foreground"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   [disabled]="disputeForm.invalid || submittingDispute()"
-                  class="px-3 py-1.5 text-sm bg-red-600 text-white rounded-lg disabled:opacity-50 hover:bg-red-700 transition-colors"
+                  class="px-3 py-1.5 text-sm bg-danger text-surface rounded-lg disabled:opacity-50 hover:bg-danger-hover transition-colors"
                 >
                   {{ submittingDispute() ? 'Enviando...' : 'Reportar' }}
                 </button>
@@ -172,24 +172,24 @@ import { CreditWithContext, CreditEvent, Dispute } from '../../../../core/models
           }
 
           @if (credit()!.disputes.length === 0 && !showDisputeForm()) {
-            <p class="text-sm text-neutral-500 text-center py-2">Nenhuma disputa registrada.</p>
+            <p class="text-sm text-muted text-center py-2">Nenhuma disputa registrada.</p>
           } @else {
             @for (dispute of credit()!.disputes; track dispute.id) {
-              <div class="p-3 bg-neutral-50 dark:bg-neutral-800 rounded-lg text-sm space-y-1">
+              <div class="p-3 bg-surface-subtle rounded-lg text-sm space-y-1">
                 <div class="flex items-center justify-between">
-                  <span class="font-medium text-neutral-900 dark:text-white">{{
+                  <span class="font-medium text-foreground">{{
                     dispute.reason
                   }}</span>
                   <span
-                    class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                    class="text-xs px-2 py-0.5 rounded-full bg-danger-subtle text-danger"
                   >
                     {{ dispute.status }}
                   </span>
                 </div>
                 @if (dispute.investigationNotes) {
-                  <p class="text-xs text-neutral-500">Notas: {{ dispute.investigationNotes }}</p>
+                  <p class="text-xs text-muted">Notas: {{ dispute.investigationNotes }}</p>
                 }
-                <p class="text-xs text-neutral-400">{{ dispute.createdAt | date: 'dd/MM/yyyy' }}</p>
+                <p class="text-xs text-muted">{{ dispute.createdAt | date: 'dd/MM/yyyy' }}</p>
               </div>
             }
           }
@@ -197,13 +197,13 @@ import { CreditWithContext, CreditEvent, Dispute } from '../../../../core/models
 
         <!-- Solicitar reembolso -->
         <section
-          class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6 space-y-4"
+          class="bg-surface rounded-xl border border-border p-6 space-y-4"
         >
           <div class="flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-neutral-900 dark:text-white">Reembolso</h2>
+            <h2 class="text-lg font-semibold text-foreground">Reembolso</h2>
             <button
               (click)="showRefundForm.set(!showRefundForm())"
-              class="text-sm px-3 py-1.5 bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400 rounded-lg hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors"
+              class="text-sm px-3 py-1.5 bg-warning-subtle text-warning rounded-lg hover:bg-warning-subtle transition-colors"
             >
               Solicitar reembolso
             </button>
@@ -213,10 +213,10 @@ import { CreditWithContext, CreditEvent, Dispute } from '../../../../core/models
             <form
               [formGroup]="refundForm"
               (ngSubmit)="submitRefund()"
-              class="space-y-3 p-4 bg-neutral-50 dark:bg-neutral-800 rounded-lg"
+              class="space-y-3 p-4 bg-surface-subtle rounded-lg"
             >
               <div>
-                <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+                <label class="block text-sm font-medium text-foreground mb-1"
                   >Justificativa *</label
                 >
                 <textarea
@@ -227,31 +227,31 @@ import { CreditWithContext, CreditEvent, Dispute } from '../../../../core/models
                 ></textarea>
               </div>
               <div>
-                <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+                <label class="block text-sm font-medium text-foreground mb-1"
                   >Observações (opcional)</label
                 >
                 <input type="text" formControlName="note" class="form-input w-full text-sm" />
               </div>
               @if (refundSuccess()) {
-                <p class="text-sm text-green-600 dark:text-green-400">
+                <p class="text-sm text-success">
                   ✓ Reembolso solicitado com sucesso.
                 </p>
               }
               @if (refundError()) {
-                <p class="text-sm text-red-500">{{ refundError() }}</p>
+                <p class="text-sm text-danger">{{ refundError() }}</p>
               }
               <div class="flex justify-end gap-2">
                 <button
                   type="button"
                   (click)="showRefundForm.set(false)"
-                  class="px-3 py-1.5 text-sm text-neutral-600 dark:text-neutral-400"
+                  class="px-3 py-1.5 text-sm text-muted"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   [disabled]="refundForm.invalid || submittingRefund()"
-                  class="px-3 py-1.5 text-sm bg-amber-600 text-white rounded-lg disabled:opacity-50 hover:bg-amber-700 transition-colors"
+                  class="px-3 py-1.5 text-sm bg-warning text-surface rounded-lg disabled:opacity-50 hover:bg-warning transition-colors"
                 >
                   {{ submittingRefund() ? 'Enviando...' : 'Solicitar' }}
                 </button>
@@ -350,13 +350,13 @@ export class CreditDetailPage implements OnInit {
 
   statusBadge(status: string): string {
     const map: Record<string, string> = {
-      AVAILABLE: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
-      FROZEN: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
-      SPENT: 'bg-neutral-100 text-neutral-600',
-      CANCELLED: 'bg-red-100 text-red-800',
-      REFUNDED: 'bg-amber-100 text-amber-800',
-      EXPIRED: 'bg-neutral-100 text-neutral-500',
+      AVAILABLE: 'bg-success-subtle text-success',
+      FROZEN: 'bg-brand-subtle text-brand',
+      SPENT: 'bg-surface-subtle text-muted',
+      CANCELLED: 'bg-danger-subtle text-danger',
+      REFUNDED: 'bg-warning-subtle text-warning',
+      EXPIRED: 'bg-surface-subtle text-muted',
     };
-    return map[status] ?? 'bg-neutral-100 text-neutral-800';
+    return map[status] ?? 'bg-surface-subtle text-foreground';
   }
 }

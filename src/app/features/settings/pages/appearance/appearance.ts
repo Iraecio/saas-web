@@ -15,8 +15,8 @@ import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
       <ui-card title="Aparência">
         <div class="flex items-center justify-between">
           <div>
-            <p class="font-medium text-neutral-900 dark:text-white">Tema escuro</p>
-            <p class="text-sm text-neutral-500">Alterar entre tema claro e escuro.</p>
+            <p class="font-medium text-foreground">Tema escuro</p>
+            <p class="text-sm text-muted">Alterar entre tema claro e escuro.</p>
           </div>
           <button type="button" class="btn-secondary" (click)="appState.toggleTheme()">
             {{ appState.theme() === 'dark' ? 'Desligar' : 'Ligar' }}
@@ -28,7 +28,7 @@ import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
       <ui-card title="Alterar senha">
         <form [formGroup]="form" (ngSubmit)="changePassword()" class="space-y-4 max-w-sm">
           <div>
-            <label class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+            <label class="mb-1 block text-sm font-medium text-foreground">
               Senha atual
             </label>
             <input
@@ -41,7 +41,7 @@ import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+            <label class="mb-1 block text-sm font-medium text-foreground">
               Nova senha
             </label>
             <input
@@ -52,12 +52,12 @@ import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
               autocomplete="new-password"
             />
             @if (form.get('newPassword')?.invalid && form.get('newPassword')?.touched) {
-              <p class="mt-1 text-xs text-red-500">Mínimo 8 caracteres</p>
+              <p class="mt-1 text-xs text-danger">Mínimo 8 caracteres</p>
             }
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+            <label class="mb-1 block text-sm font-medium text-foreground">
               Confirmar nova senha
             </label>
             <input
@@ -68,7 +68,7 @@ import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
               autocomplete="new-password"
             />
             @if (form.errors?.['mismatch'] && form.get('confirmNewPassword')?.touched) {
-              <p class="mt-1 text-xs text-red-500">As senhas não coincidem</p>
+              <p class="mt-1 text-xs text-danger">As senhas não coincidem</p>
             }
           </div>
 
@@ -76,21 +76,21 @@ import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
             <input
               type="checkbox"
               (change)="showPwd.set($any($event.target).checked)"
-              class="h-4 w-4 rounded border-neutral-300 accent-violet-600"
+              class="h-4 w-4 rounded border-border accent-brand"
             />
-            <span class="text-sm text-neutral-500">Mostrar senhas</span>
+            <span class="text-sm text-muted">Mostrar senhas</span>
           </label>
 
           @if (pwdError()) {
             <div
-              class="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800/50 dark:bg-red-900/20 dark:text-red-400"
+              class="rounded-lg border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger"
             >
               {{ pwdError() }}
             </div>
           }
           @if (pwdSuccess()) {
             <div
-              class="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700 dark:border-green-800/50 dark:bg-green-900/20 dark:text-green-400"
+              class="rounded-lg border border-success/30 bg-success-subtle px-3 py-2 text-sm text-success"
             >
               ✓ Senha alterada. Faça login novamente.
             </div>

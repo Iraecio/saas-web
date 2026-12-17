@@ -33,7 +33,7 @@ import { ServiceAuditEntry } from '../../../../core/models/service.model';
             }
           </div>
         } @else if (entries().length === 0) {
-          <p class="py-12 text-center text-sm text-neutral-500">Nenhum registro de auditoria.</p>
+          <p class="py-12 text-center text-sm text-muted">Nenhum registro de auditoria.</p>
         } @else {
           <ol class="space-y-3">
             @for (e of entries(); track e.id) {
@@ -44,9 +44,9 @@ import { ServiceAuditEntry } from '../../../../core/models/service.model';
                   >
                     {{ actionLabel(e.action) }}
                   </span>
-                  <span class="text-xs text-neutral-500">{{ e.createdAt | date: 'short' }}</span>
+                  <span class="text-xs text-muted">{{ e.createdAt | date: 'short' }}</span>
                 </div>
-                <p class="mt-2 text-xs text-neutral-500">Por {{ e.actorRole }} ({{ e.actorId }})</p>
+                <p class="mt-2 text-xs text-muted">Por {{ e.actorRole }} ({{ e.actorId }})</p>
                 <pre
                   class="mt-3 overflow-x-auto rounded-lg bg-surface-subtle p-3 text-xs text-foreground"
                   >{{ e.changedFields | json }}</pre

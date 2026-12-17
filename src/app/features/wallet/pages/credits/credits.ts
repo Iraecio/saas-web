@@ -21,12 +21,12 @@ import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
     <div class="p-6 max-w-4xl mx-auto space-y-6">
       <header class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Créditos</h1>
-          <p class="mt-1 text-sm text-neutral-500">Histórico de créditos da sua carteira</p>
+          <h1 class="text-3xl font-bold text-foreground">Créditos</h1>
+          <p class="mt-1 text-sm text-muted">Histórico de créditos da sua carteira</p>
         </div>
         <a
           routerLink="../"
-          class="text-sm text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300 transition-colors"
+          class="text-sm text-muted hover:text-foreground transition-colors"
           >← Voltar</a
         >
       </header>
@@ -62,22 +62,22 @@ import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
 
       <!-- Lista -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 overflow-hidden"
+        class="bg-surface rounded-xl border border-border overflow-hidden"
       >
         @if (loading()) {
           <div class="flex justify-center py-12">
             <div
-              class="w-6 h-6 border-2 border-neutral-400 border-t-transparent rounded-full animate-spin"
+              class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
             ></div>
           </div>
         } @else if (credits().length === 0) {
-          <p class="text-neutral-500 text-sm text-center py-12">Nenhum crédito encontrado.</p>
+          <p class="text-muted text-sm text-center py-12">Nenhum crédito encontrado.</p>
         } @else {
-          <div class="divide-y divide-neutral-200 dark:divide-neutral-800">
+          <div class="divide-y divide-border">
             @for (credit of credits(); track credit.id) {
               <a
                 [routerLink]="[credit.id]"
-                class="flex items-center justify-between px-6 py-4 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors"
+                class="flex items-center justify-between px-6 py-4 hover:bg-surface-subtle transition-colors"
               >
                 <div class="flex items-center gap-4">
                   <div
@@ -87,10 +87,10 @@ import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
                     {{ creditIcon(credit.type) }}
                   </div>
                   <div>
-                    <p class="text-sm font-medium text-neutral-900 dark:text-white">
+                    <p class="text-sm font-medium text-foreground">
                       {{ credit.type | titlecase }} · {{ credit.originType | titlecase }}
                     </p>
-                    <p class="text-xs text-neutral-500 mt-0.5">
+                    <p class="text-xs text-muted mt-0.5">
                       {{ credit.issuedAt | date: 'dd/MM/yyyy' }}
                       @if (credit.expiresAt) {
                         · Expira {{ credit.expiresAt | date: 'dd/MM/yyyy' }}
@@ -114,11 +114,11 @@ import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
           </div>
 
           @if (hasMore()) {
-            <div class="px-6 py-4 border-t border-neutral-200 dark:border-neutral-800 text-center">
+            <div class="px-6 py-4 border-t border-border text-center">
               <button
                 (click)="loadMore()"
                 [disabled]="loadingMore()"
-                class="px-4 py-2 text-sm bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-700 disabled:opacity-50 transition-colors"
+                class="px-4 py-2 text-sm bg-surface-subtle text-foreground rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-700 disabled:opacity-50 transition-colors"
               >
                 {{ loadingMore() ? 'Carregando...' : 'Carregar mais' }}
               </button>
@@ -211,33 +211,33 @@ export class CreditsListPage implements OnInit {
 
   creditIconBg(status: CreditStatus): string {
     const map: Record<CreditStatus, string> = {
-      AVAILABLE: 'bg-green-100 dark:bg-green-900/30',
-      FROZEN: 'bg-blue-100 dark:bg-blue-900/30',
-      SPENT: 'bg-neutral-100 dark:bg-neutral-800',
-      CANCELLED: 'bg-red-100 dark:bg-red-900/30',
-      REFUNDED: 'bg-amber-100 dark:bg-amber-900/30',
-      EXPIRED: 'bg-neutral-100 dark:bg-neutral-800',
+      AVAILABLE: 'bg-success-subtle',
+      FROZEN: 'bg-brand-subtle',
+      SPENT: 'bg-surface-subtle',
+      CANCELLED: 'bg-danger-subtle',
+      REFUNDED: 'bg-warning-subtle',
+      EXPIRED: 'bg-surface-subtle',
     };
-    return map[status] ?? 'bg-neutral-100';
+    return map[status] ?? 'bg-surface-subtle';
   }
 
   amountClass(status: CreditStatus): string {
-    if (status === 'AVAILABLE') return 'text-green-600 dark:text-green-400';
+    if (status === 'AVAILABLE') return 'text-success';
     if (status === 'SPENT' || status === 'EXPIRED' || status === 'CANCELLED')
-      return 'text-neutral-400';
-    return 'text-neutral-900 dark:text-white';
+      return 'text-muted';
+    return 'text-foreground';
   }
 
   statusBadgeClass(status: CreditStatus): string {
     const map: Record<CreditStatus, string> = {
-      AVAILABLE: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
-      FROZEN: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
-      SPENT: 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400',
-      CANCELLED: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
-      REFUNDED: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-      EXPIRED: 'bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-500',
+      AVAILABLE: 'bg-success-subtle text-success',
+      FROZEN: 'bg-brand-subtle text-brand',
+      SPENT: 'bg-surface-subtle text-muted',
+      CANCELLED: 'bg-danger-subtle text-danger',
+      REFUNDED: 'bg-warning-subtle text-warning',
+      EXPIRED: 'bg-surface-subtle text-muted',
     };
-    return map[status] ?? 'bg-neutral-100 text-neutral-800';
+    return map[status] ?? 'bg-surface-subtle text-foreground';
   }
 
   statusLabel(status: CreditStatus): string {

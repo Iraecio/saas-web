@@ -15,7 +15,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
   imports: [FormsModule, CurrencyPipe, DatePipe, DecimalPipe],
   template: `
     <div
-      class="min-h-full space-y-6 bg-neutral-50 p-4 text-neutral-900 dark:bg-neutral-950 dark:text-white sm:p-6"
+      class="min-h-full space-y-6 bg-surface-subtle p-4 text-foreground sm:p-6"
     >
       <header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
@@ -23,7 +23,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
             Gestão de créditos
           </p>
           <h1 class="mt-1 text-2xl font-bold sm:text-3xl">Estoque</h1>
-          <p class="mt-1 max-w-2xl text-sm text-neutral-500 dark:text-neutral-400">
+          <p class="mt-1 max-w-2xl text-sm text-muted">
             Acompanhe saldos, reservas, entradas, saídas, custos e pagamentos em um só lugar.
           </p>
         </div>
@@ -44,7 +44,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
 
       @if (error()) {
         <div
-          class="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+          class="flex items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger-subtle p-4 text-sm text-danger"
         >
           <span>{{ error() }}</span
           ><button type="button" class="font-semibold underline" (click)="load()">
@@ -73,42 +73,42 @@ import { ResellerCreditService } from '../../services/reseller-credit';
       } @else if (data(); as view) {
         <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <article
-            class="rounded-xl border border-emerald-200 bg-emerald-50 p-5 dark:border-emerald-900 dark:bg-emerald-950/30"
+            class="rounded-xl border border-success/30 bg-success-subtle p-5"
           >
-            <span class="text-xs font-medium text-emerald-700 dark:text-emerald-300"
+            <span class="text-xs font-medium text-success"
               >Disponível para venda</span
             >
             <strong class="mt-2 block text-3xl">{{
               view.summary.totalAvailable | number: '1.0-0'
             }}</strong>
-            <span class="text-xs text-emerald-700/70 dark:text-emerald-300/70"
+            <span class="text-xs text-success"
               >créditos livres</span
             >
           </article>
           <article class="card p-5">
-            <span class="text-xs text-neutral-500">Estoque físico</span
+            <span class="text-xs text-muted">Estoque físico</span
             ><strong class="mt-2 block text-3xl">{{
               view.summary.totalStock | number: '1.0-0'
             }}</strong
-            ><span class="text-xs text-neutral-500">em todos os lotes</span>
+            ><span class="text-xs text-muted">em todos os lotes</span>
           </article>
           <article
-            class="rounded-xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30"
+            class="rounded-xl border border-warning/30 bg-warning-subtle p-5"
           >
-            <span class="text-xs text-amber-700 dark:text-amber-300">Reservado</span
+            <span class="text-xs text-warning">Reservado</span
             ><strong class="mt-2 block text-3xl">{{
               view.summary.reservedCredits | number: '1.0-0'
             }}</strong
-            ><span class="text-xs text-amber-700/70 dark:text-amber-300/70"
+            ><span class="text-xs text-warning"
               >aguardando pagamento</span
             >
           </article>
           <article class="card p-5">
-            <span class="text-xs text-neutral-500">Margem acumulada</span
+            <span class="text-xs text-muted">Margem acumulada</span
             ><strong class="mt-2 block text-2xl">{{
               view.summary.marginCents / 100 | currency: 'BRL'
             }}</strong
-            ><span class="text-xs text-neutral-500"
+            ><span class="text-xs text-muted"
               >Receita: {{ view.summary.revenueCents / 100 | currency: 'BRL' }}</span
             >
           </article>
@@ -117,7 +117,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
         <section class="grid gap-3 sm:grid-cols-2">
           <div class="card flex items-center justify-between p-4">
             <div>
-              <p class="text-xs text-neutral-500">Total recebido</p>
+              <p class="text-xs text-muted">Total recebido</p>
               <strong class="text-xl"
                 >{{ view.summary.totalReceived | number: '1.0-0' }} créditos</strong
               >
@@ -126,7 +126,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
           </div>
           <div class="card flex items-center justify-between p-4">
             <div>
-              <p class="text-xs text-neutral-500">Total vendido</p>
+              <p class="text-xs text-muted">Total vendido</p>
               <strong class="text-xl"
                 >{{ view.summary.totalSold | number: '1.0-0' }} créditos</strong
               >
@@ -136,9 +136,9 @@ import { ResellerCreditService } from '../../services/reseller-credit';
         </section>
 
         <section
-          class="overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900"
+          class="overflow-hidden rounded-xl border border-border bg-surface"
         >
-          <div class="flex border-b border-neutral-200 dark:border-neutral-800">
+          <div class="flex border-b border-border">
             <button
               type="button"
               class="px-5 py-3 text-sm font-semibold"
@@ -163,9 +163,9 @@ import { ResellerCreditService } from '../../services/reseller-credit';
 
           @if (tab() === 'history') {
             <div
-              class="grid gap-3 border-b border-neutral-200 p-4 dark:border-neutral-800 md:grid-cols-2 xl:grid-cols-5"
+              class="grid gap-3 border-b border-border p-4 md:grid-cols-2 xl:grid-cols-5"
             >
-              <label class="text-xs text-neutral-500 xl:col-span-2"
+              <label class="text-xs text-muted xl:col-span-2"
                 >Buscar
                 <input
                   class="form-input mt-1 w-full"
@@ -174,7 +174,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                   placeholder="Cliente, pedido, pagamento ou ID"
                 />
               </label>
-              <label class="text-xs text-neutral-500"
+              <label class="text-xs text-muted"
                 >Movimento
                 <select class="form-input mt-1 w-full" [(ngModel)]="type">
                   <option value="">Todos</option>
@@ -185,10 +185,10 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                   <option value="CONSUMPTION">Consumidos</option>
                 </select>
               </label>
-              <label class="text-xs text-neutral-500"
+              <label class="text-xs text-muted"
                 >De<input class="form-input mt-1 w-full" type="date" [(ngModel)]="startDate"
               /></label>
-              <label class="text-xs text-neutral-500"
+              <label class="text-xs text-muted"
                 >Até<input class="form-input mt-1 w-full" type="date" [(ngModel)]="endDate"
               /></label>
               <div class="flex gap-2 md:col-span-2 xl:col-span-5">
@@ -211,7 +211,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
             </div>
             @if (loading()) {
               <div
-                class="flex items-center justify-center gap-3 border-b border-neutral-200 p-4 text-sm text-neutral-500 dark:border-neutral-800"
+                class="flex items-center justify-center gap-3 border-b border-border p-4 text-sm text-muted"
               >
                 <span
                   class="h-4 w-4 animate-spin rounded-full border-2 border-primary-600 border-t-transparent"
@@ -223,7 +223,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
             @if (view.movements.items.length === 0) {
               <div class="p-12 text-center">
                 <p class="font-semibold">Nenhuma movimentação encontrada</p>
-                <p class="mt-1 text-sm text-neutral-500">
+                <p class="mt-1 text-sm text-muted">
                   Ajuste os filtros para ampliar a consulta.
                 </p>
               </div>
@@ -231,7 +231,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
               <div class="hidden overflow-x-auto md:block">
                 <table class="w-full min-w-[62rem] text-sm">
                   <thead
-                    class="bg-neutral-50 text-left text-xs uppercase text-neutral-500 dark:bg-neutral-800/70"
+                    class="bg-surface-subtle text-left text-xs uppercase text-muted"
                   >
                     <tr>
                       <th class="p-4">Data</th>
@@ -242,9 +242,9 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                       <th class="p-4 text-right">Ação</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-neutral-100 dark:divide-neutral-800">
+                  <tbody class="divide-y divide-border">
                     @for (movement of view.movements.items; track movement.id) {
-                      <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/50">
+                      <tr class="hover:bg-surface-subtle">
                         <td class="p-4 whitespace-nowrap">
                           {{ movement.occurredAt | date: 'dd/MM/yyyy HH:mm' }}
                         </td>
@@ -254,13 +254,13 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                             [class]="badgeClass(movement.type)"
                             >{{ movementLabel(movement.type) }}</span
                           >
-                          <p class="mt-2 text-xs text-neutral-500">{{ movement.title }}</p>
+                          <p class="mt-2 text-xs text-muted">{{ movement.title }}</p>
                         </td>
                         <td class="p-4">
                           <p class="font-medium">
                             {{ movement.person?.name || movement.person?.email || '—' }}
                           </p>
-                          <p class="font-mono text-xs text-neutral-500">
+                          <p class="font-mono text-xs text-muted">
                             {{ shortId(movement.referenceId) }}
                           </p>
                         </td>
@@ -277,7 +277,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                         </td>
                         <td class="p-4">
                           <p>{{ movement.payment?.method || '—' }}</p>
-                          <p class="text-xs text-neutral-500">
+                          <p class="text-xs text-muted">
                             {{
                               movement.payment
                                 ? paymentStatus(movement.payment.status)
@@ -299,7 +299,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                   </tbody>
                 </table>
               </div>
-              <div class="divide-y divide-neutral-100 dark:divide-neutral-800 md:hidden">
+              <div class="divide-y divide-border md:hidden">
                 @for (movement of view.movements.items; track movement.id) {
                   <button
                     type="button"
@@ -314,7 +314,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                           >{{ movementLabel(movement.type) }}</span
                         >
                         <p class="mt-2 font-medium">{{ movement.title }}</p>
-                        <p class="text-xs text-neutral-500">
+                        <p class="text-xs text-muted">
                           {{ movement.occurredAt | date: 'dd/MM/yyyy HH:mm' }}
                         </p>
                       </div>
@@ -328,7 +328,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                         >{{ sign(movement.type) }}{{ movement.credits }}</strong
                       >
                     </div>
-                    <p class="mt-2 text-xs text-neutral-500">
+                    <p class="mt-2 text-xs text-muted">
                       {{
                         movement.person?.name ||
                           movement.payment?.method ||
@@ -340,7 +340,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
               </div>
             }
             <footer
-              class="flex flex-col gap-3 border-t border-neutral-200 p-4 text-sm dark:border-neutral-800 sm:flex-row sm:items-center sm:justify-between"
+              class="flex flex-col gap-3 border-t border-border p-4 text-sm sm:flex-row sm:items-center sm:justify-between"
             >
               <span>{{ view.movements.total }} movimentação(ões)</span>
               <div class="flex items-center gap-2">
@@ -366,7 +366,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
             <div class="overflow-x-auto">
               <table class="w-full min-w-[50rem] text-sm">
                 <thead
-                  class="bg-neutral-50 text-left text-xs uppercase text-neutral-500 dark:bg-neutral-800/70"
+                  class="bg-surface-subtle text-left text-xs uppercase text-muted"
                 >
                   <tr>
                     <th class="p-4">Lote / origem</th>
@@ -377,12 +377,12 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                     <th class="p-4">Referência</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-neutral-100 dark:divide-neutral-800">
+                <tbody class="divide-y divide-border">
                   @for (lot of view.lots; track lot.id) {
                     <tr>
                       <td class="p-4">
                         <p class="font-semibold">{{ sourceLabel(lot.sourceType) }}</p>
-                        <p class="font-mono text-xs text-neutral-500">{{ shortId(lot.id) }}</p>
+                        <p class="font-mono text-xs text-muted">{{ shortId(lot.id) }}</p>
                       </td>
                       <td class="p-4">{{ lot.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
                       <td class="p-4">
@@ -404,7 +404,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                             "
                           ></div>
                         </div>
-                        <p class="mt-1 text-xs text-neutral-500">
+                        <p class="mt-1 text-xs text-muted">
                           {{ lot.initialCredits - lot.remainingCredits }} utilizados
                         </p>
                       </td>
@@ -428,7 +428,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
         (click)="selected.set(null)"
       >
         <aside
-          class="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl dark:bg-neutral-900 sm:max-h-none sm:max-w-lg sm:rounded-none"
+          class="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-surface p-5 shadow-2xl sm:max-h-none sm:max-w-lg sm:rounded-none"
           (click)="$event.stopPropagation()"
         >
           <div class="flex items-start justify-between gap-4">
@@ -439,7 +439,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
               <h2 class="mt-1 text-xl font-bold">{{ movement.title }}</h2>
             </div>
             <button
-              class="rounded-lg p-2 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+              class="rounded-lg p-2 hover:bg-surface-subtle"
               type="button"
               aria-label="Fechar"
               (click)="selected.set(null)"
@@ -449,61 +449,61 @@ import { ResellerCreditService } from '../../services/reseller-credit';
           </div>
           <dl class="mt-6 grid grid-cols-2 gap-4 text-sm">
             <div>
-              <dt class="text-neutral-500">Tipo</dt>
+              <dt class="text-muted">Tipo</dt>
               <dd class="mt-1 font-semibold">{{ movementLabel(movement.type) }}</dd>
             </div>
             <div>
-              <dt class="text-neutral-500">Créditos</dt>
+              <dt class="text-muted">Créditos</dt>
               <dd class="mt-1 text-lg font-bold">{{ movement.credits | number }}</dd>
             </div>
             <div>
-              <dt class="text-neutral-500">Data</dt>
+              <dt class="text-muted">Data</dt>
               <dd class="mt-1">{{ movement.occurredAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
             </div>
             <div>
-              <dt class="text-neutral-500">Status</dt>
+              <dt class="text-muted">Status</dt>
               <dd class="mt-1">{{ movement.status || '—' }}</dd>
             </div>
           </dl>
-          <section class="mt-6 rounded-xl bg-neutral-50 p-4 dark:bg-neutral-800">
+          <section class="mt-6 rounded-xl bg-surface-subtle p-4">
             <h3 class="font-semibold">Referência</h3>
-            <p class="mt-2 text-xs text-neutral-500">
+            <p class="mt-2 text-xs text-muted">
               {{ movement.referenceType || 'Movimentação' }}
             </p>
             <p class="break-all font-mono text-xs">{{ movement.referenceId || '—' }}</p>
             @if (movement.lotId) {
-              <p class="mt-3 text-xs text-neutral-500">Lote</p>
+              <p class="mt-3 text-xs text-muted">Lote</p>
               <p class="break-all font-mono text-xs">{{ movement.lotId }}</p>
             }
           </section>
           @if (movement.person) {
-            <section class="mt-4 rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
+            <section class="mt-4 rounded-xl border border-border p-4">
               <h3 class="font-semibold">Pessoa relacionada</h3>
               <p class="mt-2">{{ movement.person.name || 'Sem nome informado' }}</p>
-              <p class="text-sm text-neutral-500">{{ movement.person.email }}</p>
+              <p class="text-sm text-muted">{{ movement.person.email }}</p>
             </section>
           }
           @if (movement.financial; as financial) {
-            <section class="mt-4 rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
+            <section class="mt-4 rounded-xl border border-border p-4">
               <h3 class="font-semibold">Valores financeiros</h3>
               <dl class="mt-3 grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <dt class="text-neutral-500">Valor unitário</dt>
+                  <dt class="text-muted">Valor unitário</dt>
                   <dd>{{ financial.unitCents / 100 | currency: 'BRL' }}</dd>
                 </div>
                 <div>
-                  <dt class="text-neutral-500">Total</dt>
+                  <dt class="text-muted">Total</dt>
                   <dd>{{ financial.totalCents / 100 | currency: 'BRL' }}</dd>
                 </div>
                 @if (financial.costCents !== undefined) {
                   <div>
-                    <dt class="text-neutral-500">Custo</dt>
+                    <dt class="text-muted">Custo</dt>
                     <dd>{{ financial.costCents / 100 | currency: 'BRL' }}</dd>
                   </div>
                 }
                 @if (financial.marginCents !== undefined) {
                   <div>
-                    <dt class="text-neutral-500">Margem</dt>
+                    <dt class="text-muted">Margem</dt>
                     <dd>{{ financial.marginCents / 100 | currency: 'BRL' }}</dd>
                   </div>
                 }
@@ -511,35 +511,35 @@ import { ResellerCreditService } from '../../services/reseller-credit';
             </section>
           }
           @if (movement.payment; as payment) {
-            <section class="mt-4 rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
+            <section class="mt-4 rounded-xl border border-border p-4">
               <h3 class="font-semibold">Pagamento</h3>
               <dl class="mt-3 grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <dt class="text-neutral-500">Meio</dt>
+                  <dt class="text-muted">Meio</dt>
                   <dd>{{ payment.method }}</dd>
                 </div>
                 <div>
-                  <dt class="text-neutral-500">Status</dt>
+                  <dt class="text-muted">Status</dt>
                   <dd>{{ paymentStatus(payment.status) }}</dd>
                 </div>
                 <div>
-                  <dt class="text-neutral-500">Valor</dt>
+                  <dt class="text-muted">Valor</dt>
                   <dd>{{ payment.amountCents / 100 | currency: 'BRL' }}</dd>
                 </div>
                 <div>
-                  <dt class="text-neutral-500">Pago em</dt>
+                  <dt class="text-muted">Pago em</dt>
                   <dd>{{ payment.paidAt ? (payment.paidAt | date: 'dd/MM/yyyy HH:mm') : '—' }}</dd>
                 </div>
               </dl>
-              <p class="mt-3 text-xs text-neutral-500">Transação</p>
+              <p class="mt-3 text-xs text-muted">Transação</p>
               <p class="break-all font-mono text-xs">{{ payment.transactionId }}</p>
               @if (payment.proofs?.length) {
-                <div class="mt-4 border-t border-neutral-200 pt-3 dark:border-neutral-700">
-                  <p class="text-xs font-semibold uppercase text-neutral-500">Comprovantes</p>
+                <div class="mt-4 border-t border-border pt-3">
+                  <p class="text-xs font-semibold uppercase text-muted">Comprovantes</p>
                   @for (proof of payment.proofs; track proof.id) {
                     <p class="mt-2 text-sm">
                       {{ proof.originalName }}
-                      <span class="text-xs text-neutral-500">({{ proof.status }})</span>
+                      <span class="text-xs text-muted">({{ proof.status }})</span>
                     </p>
                   }
                 </div>
@@ -625,11 +625,11 @@ export class CreditStockPage {
   }
   badgeClass(type: StockMovementType): string {
     return {
-      ENTRY: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-      EXIT: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
-      RESERVATION: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-      RELEASE: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
-      CONSUMPTION: 'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
+      ENTRY: 'bg-success-subtle text-success',
+      EXIT: 'bg-danger-subtle text-danger',
+      RESERVATION: 'bg-warning-subtle text-warning',
+      RELEASE: 'bg-brand-subtle text-brand',
+      CONSUMPTION: 'bg-brand-subtle text-brand',
     }[type];
   }
   sourceLabel(source: string): string {

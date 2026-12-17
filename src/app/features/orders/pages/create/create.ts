@@ -207,9 +207,9 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
         <section class="card space-y-3">
           <label class="form-label">4. Serviço</label>
           @if (loadingServices()) {
-            <p class="text-sm text-neutral-500">Carregando serviços...</p>
+            <p class="text-sm text-muted">Carregando serviços...</p>
           } @else if (compatibleServices().length === 0) {
-            <p class="text-sm text-amber-600">Nenhum serviço disponível para este profissional.</p>
+            <p class="text-sm text-warning">Nenhum serviço disponível para este profissional.</p>
           } @else if (orderType() === 'VOICE') {
             @if (!briefingText().trim()) {
               <p class="text-sm text-muted">Digite o texto da locução para definirmos o serviço.</p>
@@ -222,12 +222,12 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
                 <p class="mt-1 text-sm text-muted">{{ svc.description }}</p>
               </div>
             } @else if (longestVoiceRange(); as maxSeconds) {
-              <p class="text-sm text-amber-600">
+              <p class="text-sm text-warning">
                 A duração estimada ({{ estimatedDurationLabel() }}) ultrapassa o limite de
                 {{ maxSeconds | number }} s para este profissional.
               </p>
             } @else {
-              <p class="text-sm text-amber-600">
+              <p class="text-sm text-warning">
                 Nenhum serviço de locução deste profissional tem uma duração máxima configurada.
                 Selecione outro profissional ou fale com o suporte.
               </p>
@@ -250,7 +250,7 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
       <!-- Indicador de carteira/crédito -->
       @if (selectedService(); as svc) {
         <div
-          class="rounded-lg border border-blue-200 bg-blue-50 p-4 text-blue-800 dark:border-blue-800 dark:bg-blue-900/20 dark:text-blue-300"
+          class="rounded-lg border border-brand/30 bg-brand-subtle p-4 text-brand"
         >
           <p class="text-xs font-semibold uppercase tracking-wide">Créditos do serviço</p>
           <p class="mt-1 text-lg font-bold">{{ svc.creditCost | number }} créditos</p>
@@ -389,7 +389,7 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
 
       @if (uploadProgress() !== null) {
         <div class="h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
-          <div class="h-full bg-blue-600 transition-all" [style.width.%]="uploadProgress()"></div>
+          <div class="h-full bg-brand transition-all" [style.width.%]="uploadProgress()"></div>
         </div>
       }
 

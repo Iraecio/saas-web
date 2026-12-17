@@ -20,18 +20,18 @@ import { ReconciliationResult } from '../../../../core/models/wallet.model';
   template: `
     <div class="p-6 max-w-5xl mx-auto space-y-6">
       <header>
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Reconciliação</h1>
-        <p class="mt-1 text-sm text-neutral-500">Verificar consistência dos saldos de carteiras</p>
+        <h1 class="text-3xl font-bold text-foreground">Reconciliação</h1>
+        <p class="mt-1 text-sm text-muted">Verificar consistência dos saldos de carteiras</p>
       </header>
 
       <!-- Confirmação de correção -->
       @if (confirmingCorrection()) {
         <div class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div
-            class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-6 max-w-md w-full space-y-4"
+            class="bg-surface rounded-2xl border border-border p-6 max-w-md w-full space-y-4"
           >
-            <h3 class="text-lg font-bold text-neutral-900 dark:text-white">Confirmar Correção</h3>
-            <p class="text-sm text-neutral-600 dark:text-neutral-400">
+            <h3 class="text-lg font-bold text-foreground">Confirmar Correção</h3>
+            <p class="text-sm text-muted">
               Informe o motivo da correção da reconciliação da carteira
               <span class="font-mono">{{ confirmingCorrection()!.walletId | slice: 0 : 12 }}…</span>
             </p>
@@ -43,19 +43,19 @@ import { ReconciliationResult } from '../../../../core/models/wallet.model';
             >
             </textarea>
             @if (correctionError()) {
-              <p class="text-sm text-red-500">{{ correctionError() }}</p>
+              <p class="text-sm text-danger">{{ correctionError() }}</p>
             }
             <div class="flex justify-end gap-3">
               <button
                 (click)="confirmingCorrection.set(null)"
-                class="px-4 py-2 text-sm text-neutral-600 dark:text-neutral-400"
+                class="px-4 py-2 text-sm text-muted"
               >
                 Cancelar
               </button>
               <button
                 (click)="doCorrection()"
                 [disabled]="!correctionReason.trim() || correcting()"
-                class="px-4 py-2 text-sm bg-amber-600 text-white rounded-lg font-medium disabled:opacity-50 hover:bg-amber-700 transition-colors"
+                class="px-4 py-2 text-sm bg-warning text-surface rounded-lg font-medium disabled:opacity-50 hover:bg-warning transition-colors"
               >
                 {{ correcting() ? 'Corrigindo...' : 'Confirmar Correção' }}
               </button>
@@ -77,7 +77,7 @@ import { ReconciliationResult } from '../../../../core/models/wallet.model';
         </select>
         <button
           (click)="loadResults()"
-          class="px-4 py-2 text-sm bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg font-medium hover:opacity-90 transition-opacity"
+          class="px-4 py-2 text-sm rounded-lg font-medium hover:opacity-90 transition-opacity bg-brand text-brand-foreground hover:bg-brand-hover"
         >
           Atualizar
         </button>
@@ -85,59 +85,59 @@ import { ReconciliationResult } from '../../../../core/models/wallet.model';
 
       <!-- Tabela -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 overflow-hidden"
+        class="bg-surface rounded-xl border border-border overflow-hidden"
       >
         @if (loading()) {
           <div class="flex justify-center py-12">
             <div
-              class="w-6 h-6 border-2 border-neutral-400 border-t-transparent rounded-full animate-spin"
+              class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
             ></div>
           </div>
         } @else if (results().length === 0) {
-          <p class="text-sm text-neutral-500 text-center py-12">Nenhum resultado encontrado.</p>
+          <p class="text-sm text-muted text-center py-12">Nenhum resultado encontrado.</p>
         } @else {
           <table class="w-full text-sm">
             <thead
-              class="bg-neutral-50 dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700"
+              class="bg-surface-subtle border-b border-border"
             >
               <tr>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Carteira
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Esperado
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Real
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Diferença
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Status
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Verificado
                 </th>
                 <th class="px-4 py-3"></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
+            <tbody class="divide-y divide-border">
               @for (result of results(); track result.id) {
                 <tr
-                  class="hover:bg-neutral-50 dark:hover:bg-neutral-800/50"
+                  class="hover:bg-surface-subtle"
                   [class.bg-red-50]="!result.isBalanced"
                   [class.dark:bg-red-900/10]="!result.isBalanced"
                 >
-                  <td class="px-4 py-3 font-mono text-xs text-neutral-500">
+                  <td class="px-4 py-3 font-mono text-xs text-muted">
                     {{ result.walletId | slice: 0 : 12 }}…
                   </td>
-                  <td class="px-4 py-3 text-neutral-700 dark:text-neutral-300">—</td>
-                  <td class="px-4 py-3 text-neutral-700 dark:text-neutral-300">—</td>
+                  <td class="px-4 py-3 text-foreground">—</td>
+                  <td class="px-4 py-3 text-foreground">—</td>
                   <td
                     class="px-4 py-3 font-semibold"
                     [class]="
-                      result.discrepancy ? 'text-red-600 dark:text-red-400' : 'text-neutral-500'
+                      result.discrepancy ? 'text-danger' : 'text-muted'
                     "
                   >
                     {{ result.discrepancy ?? 0 | number }}
@@ -147,21 +147,21 @@ import { ReconciliationResult } from '../../../../core/models/wallet.model';
                       class="text-xs px-2 py-0.5 rounded-full font-medium"
                       [class]="
                         result.isBalanced
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-red-100 text-red-800'
+                          ? 'bg-success-subtle text-success'
+                          : 'bg-danger-subtle text-danger'
                       "
                     >
                       {{ result.isBalanced ? 'OK' : 'DIVERGENTE' }}
                     </span>
                   </td>
-                  <td class="px-4 py-3 text-neutral-500 text-xs">
+                  <td class="px-4 py-3 text-muted text-xs">
                     {{ result.createdAt | date: 'dd/MM/yyyy HH:mm' }}
                   </td>
                   <td class="px-4 py-3 text-right">
                     @if (!result.isBalanced && isSuperAdmin()) {
                       <button
                         (click)="openCorrection(result)"
-                        class="text-xs text-amber-600 hover:text-amber-800 font-medium"
+                        class="text-xs text-warning hover:text-warning font-medium"
                       >
                         Corrigir
                       </button>

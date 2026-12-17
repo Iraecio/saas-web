@@ -11,27 +11,27 @@ import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
     <div class="p-6">
       <header class="mb-6">
         <a routerLink=".." class="text-sm text-primary-600 hover:underline">← Voltar</a>
-        <h1 class="mt-2 text-3xl font-bold text-neutral-900 dark:text-white">Novo usuário</h1>
+        <h1 class="mt-2 text-3xl font-bold text-foreground">Novo usuário</h1>
       </header>
 
       <ui-card>
         <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
           <div>
-            <label class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-200">
+            <label class="mb-1 block text-sm font-medium text-foreground">
               Nome
             </label>
             <input type="text" class="form-input" formControlName="name" />
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-200">
+            <label class="mb-1 block text-sm font-medium text-foreground">
               Email
             </label>
             <input type="email" class="form-input" formControlName="email" />
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-200">
+            <label class="mb-1 block text-sm font-medium text-foreground">
               Função
             </label>
             <select class="form-input" formControlName="role">
@@ -41,7 +41,7 @@ import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
           </div>
 
           @if (userId()) {
-            <div class="pt-2 border-t border-neutral-200 dark:border-neutral-700">
+            <div class="pt-2 border-t border-border">
               <a
                 [routerLink]="['..', userId(), 'permissions']"
                 class="inline-flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition-colors"

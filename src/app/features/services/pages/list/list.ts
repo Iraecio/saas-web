@@ -44,7 +44,7 @@ import { ProfessionalRole, Service } from '../../../../core/models/service.model
         </select>
 
         @if (canSeeInactiveToggle()) {
-          <label class="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
+          <label class="flex items-center gap-2 text-sm text-muted">
             <input
               type="checkbox"
               [checked]="includeInactive()"
@@ -58,7 +58,7 @@ import { ProfessionalRole, Service } from '../../../../core/models/service.model
       @if (loading()) {
         <div class="flex justify-center py-12">
           <div
-            class="w-6 h-6 border-2 border-neutral-400 border-t-transparent rounded-full animate-spin"
+            class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
           ></div>
         </div>
       } @else if (services().length === 0) {
@@ -66,7 +66,7 @@ import { ProfessionalRole, Service } from '../../../../core/models/service.model
       } @else {
         <div class="kuber-table-shell overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="bg-neutral-50 dark:bg-neutral-900 text-left text-neutral-500">
+            <thead class="bg-surface-subtle text-left text-muted">
               <tr>
                 <th class="px-4 py-3 font-medium">Nome</th>
                 <th class="px-4 py-3 font-medium">Tipo</th>
@@ -77,10 +77,10 @@ import { ProfessionalRole, Service } from '../../../../core/models/service.model
                 <th class="px-4 py-3"></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
+            <tbody class="divide-y divide-border">
               @for (svc of services(); track svc.id) {
-                <tr class="bg-white dark:bg-neutral-950">
-                  <td class="px-4 py-3 font-medium text-neutral-900 dark:text-white">
+                <tr class="bg-surface">
+                  <td class="px-4 py-3 font-medium text-foreground">
                     {{ svc.name }}
                   </td>
                   <td class="px-4 py-3">
@@ -92,12 +92,12 @@ import { ProfessionalRole, Service } from '../../../../core/models/service.model
                   <td class="px-4 py-3 text-center">
                     @if (svc.isActive) {
                       <span
-                        class="inline-flex rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                        class="inline-flex rounded-full bg-success-subtle px-2 py-0.5 text-xs text-success"
                         >Ativo</span
                       >
                     } @else {
                       <span
-                        class="inline-flex rounded-full bg-neutral-200 px-2 py-0.5 text-xs text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
+                        class="inline-flex rounded-full bg-neutral-200 px-2 py-0.5 text-xs text-muted dark:bg-neutral-800"
                         >Inativo</span
                       >
                     }
@@ -105,25 +105,25 @@ import { ProfessionalRole, Service } from '../../../../core/models/service.model
                   <td class="px-4 py-3 text-right whitespace-nowrap">
                     <a
                       [routerLink]="['../services', svc.id, 'audit']"
-                      class="text-xs text-blue-600 hover:underline dark:text-blue-400"
+                      class="text-xs text-brand hover:underline"
                       >Histórico</a
                     >
                     @if (canManage(svc)) {
                       <a
                         [routerLink]="['../services', svc.id, 'edit']"
-                        class="ml-3 text-xs text-blue-600 hover:underline dark:text-blue-400"
+                        class="ml-3 text-xs text-brand hover:underline"
                         >Editar</a
                       >
                       @if (svc.isActive) {
                         <button
-                          class="ml-3 text-xs text-red-600 hover:underline"
+                          class="ml-3 text-xs text-danger hover:underline"
                           (click)="deactivate(svc)"
                         >
                           Inativar
                         </button>
                       } @else {
                         <button
-                          class="ml-3 text-xs text-green-600 hover:underline"
+                          class="ml-3 text-xs text-success hover:underline"
                           (click)="activate(svc)"
                         >
                           Reativar

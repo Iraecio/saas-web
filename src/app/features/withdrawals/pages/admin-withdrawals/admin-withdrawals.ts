@@ -14,8 +14,8 @@ import { finalize } from 'rxjs';
   template: `
     <div class="p-6 max-w-4xl mx-auto space-y-6">
       <header>
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Saques (administração)</h1>
-        <p class="mt-1 text-sm text-neutral-500">Processe e confirme pagamentos de saque</p>
+        <h1 class="text-3xl font-bold text-foreground">Saques (administração)</h1>
+        <p class="mt-1 text-sm text-muted">Processe e confirme pagamentos de saque</p>
       </header>
 
       <select
@@ -33,16 +33,16 @@ import { finalize } from 'rxjs';
       @if (loading()) {
         <div class="flex justify-center py-12">
           <div
-            class="w-6 h-6 border-2 border-neutral-400 border-t-transparent rounded-full animate-spin"
+            class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
           ></div>
         </div>
       } @else if (withdrawals().length === 0) {
-        <p class="py-12 text-center text-sm text-neutral-500">Nenhum saque encontrado.</p>
+        <p class="py-12 text-center text-sm text-muted">Nenhum saque encontrado.</p>
       } @else {
         <ul class="space-y-2">
           @for (w of withdrawals(); track w.id) {
             <li
-              class="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950"
+              class="rounded-lg border border-border bg-surface p-4"
             >
               <div class="flex items-center justify-between">
                 <div>
@@ -50,21 +50,21 @@ import { finalize } from 'rxjs';
                     >{{ w.creditAmount }} créditos — R$
                     {{ w.amountCents / 100 | number: '1.2-2' }}</span
                   >
-                  <p class="text-xs text-neutral-500">
+                  <p class="text-xs text-muted">
                     {{ w.requestedAt | date: 'short' }} · {{ statusLabel(w.status) }}
                   </p>
                 </div>
                 <div class="flex gap-2">
                   @if (w.status === 'PENDING') {
                     <button
-                      class="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                      class="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface-subtle"
                       [disabled]="busyId() === w.id"
                       (click)="process(w)"
                     >
                       Processar
                     </button>
                     <button
-                      class="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                      class="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface-subtle"
                       [disabled]="busyId() === w.id"
                       (click)="openReject(w)"
                     >
@@ -73,14 +73,14 @@ import { finalize } from 'rxjs';
                   }
                   @if (w.status === 'PROCESSING') {
                     <button
-                      class="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                      class="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface-subtle"
                       [disabled]="busyId() === w.id"
                       (click)="openComplete(w)"
                     >
                       Confirmar pagamento
                     </button>
                     <button
-                      class="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                      class="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface-subtle"
                       [disabled]="busyId() === w.id"
                       (click)="openReject(w)"
                     >

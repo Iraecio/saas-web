@@ -19,8 +19,8 @@ import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.mode
   template: `
     <div class="p-6 max-w-5xl mx-auto space-y-6">
       <header>
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Reembolsos</h1>
-        <p class="mt-1 text-sm text-neutral-500">Aprovar ou rejeitar solicitações de reembolso</p>
+        <h1 class="text-3xl font-bold text-foreground">Reembolsos</h1>
+        <p class="mt-1 text-sm text-muted">Aprovar ou rejeitar solicitações de reembolso</p>
       </header>
 
       <!-- Filtro -->
@@ -42,16 +42,16 @@ import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.mode
       @if (actionModal()) {
         <div class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div
-            class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-6 max-w-md w-full space-y-4"
+            class="bg-surface rounded-2xl border border-border p-6 max-w-md w-full space-y-4"
           >
-            <h3 class="text-lg font-bold text-neutral-900 dark:text-white">
+            <h3 class="text-lg font-bold text-foreground">
               {{ actionModal()!.action === 'approve' ? 'Aprovar Reembolso' : 'Rejeitar Reembolso' }}
             </h3>
             <form [formGroup]="actionForm" (ngSubmit)="submitAction()" class="space-y-4">
               @if (actionModal()!.action === 'approve') {
                 <div>
                   <label
-                    class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+                    class="block text-sm font-medium text-foreground mb-1"
                     >Observações (opcional)</label
                   >
                   <textarea
@@ -64,7 +64,7 @@ import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.mode
               } @else {
                 <div>
                   <label
-                    class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+                    class="block text-sm font-medium text-foreground mb-1"
                     >Motivo da rejeição *</label
                   >
                   <textarea
@@ -77,13 +77,13 @@ import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.mode
                 </div>
               }
               @if (actionError()) {
-                <p class="text-sm text-red-500">{{ actionError() }}</p>
+                <p class="text-sm text-danger">{{ actionError() }}</p>
               }
               <div class="flex justify-end gap-3">
                 <button
                   type="button"
                   (click)="actionModal.set(null)"
-                  class="px-4 py-2 text-sm text-neutral-600 dark:text-neutral-400"
+                  class="px-4 py-2 text-sm text-muted"
                 >
                   Cancelar
                 </button>
@@ -96,8 +96,8 @@ import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.mode
                   class="px-4 py-2 text-sm rounded-lg font-medium disabled:opacity-50 transition-opacity"
                   [class]="
                     actionModal()!.action === 'approve'
-                      ? 'bg-green-600 text-white hover:bg-green-700'
-                      : 'bg-red-600 text-white hover:bg-red-700'
+                      ? 'bg-success text-surface hover:bg-success'
+                      : 'bg-danger text-surface hover:bg-danger-hover'
                   "
                 >
                   {{
@@ -116,50 +116,50 @@ import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.mode
 
       <!-- Tabela -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 overflow-hidden"
+        class="bg-surface rounded-xl border border-border overflow-hidden"
       >
         @if (loading()) {
           <div class="flex justify-center py-12">
             <div
-              class="w-6 h-6 border-2 border-neutral-400 border-t-transparent rounded-full animate-spin"
+              class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
             ></div>
           </div>
         } @else if (refunds().length === 0) {
-          <p class="text-sm text-neutral-500 text-center py-12">Nenhum reembolso encontrado.</p>
+          <p class="text-sm text-muted text-center py-12">Nenhum reembolso encontrado.</p>
         } @else {
           <table class="w-full text-sm">
             <thead
-              class="bg-neutral-50 dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700"
+              class="bg-surface-subtle border-b border-border"
             >
               <tr>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Crédito
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Usuário
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Motivo
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Status
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Data
                 </th>
                 <th class="px-4 py-3"></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
+            <tbody class="divide-y divide-border">
               @for (refund of refunds(); track refund.id) {
-                <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/50">
-                  <td class="px-4 py-3 font-mono text-xs text-neutral-500">
+                <tr class="hover:bg-surface-subtle">
+                  <td class="px-4 py-3 font-mono text-xs text-muted">
                     {{ refund.creditId | slice: 0 : 8 }}…
                   </td>
-                  <td class="px-4 py-3 font-mono text-xs text-neutral-500">
+                  <td class="px-4 py-3 font-mono text-xs text-muted">
                     {{ refund.requestedBy | slice: 0 : 8 }}…
                   </td>
-                  <td class="px-4 py-3 text-neutral-700 dark:text-neutral-300 max-w-xs truncate">
+                  <td class="px-4 py-3 text-foreground max-w-xs truncate">
                     {{ refund.reason }}
                   </td>
                   <td class="px-4 py-3">
@@ -170,7 +170,7 @@ import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.mode
                       {{ refund.status }}
                     </span>
                   </td>
-                  <td class="px-4 py-3 text-neutral-500 text-xs">
+                  <td class="px-4 py-3 text-muted text-xs">
                     {{ refund.createdAt | date: 'dd/MM/yyyy' }}
                   </td>
                   <td class="px-4 py-3">
@@ -178,13 +178,13 @@ import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.mode
                       <div class="flex items-center gap-2">
                         <button
                           (click)="openAction(refund, 'approve')"
-                          class="text-xs text-green-600 hover:text-green-800 font-medium"
+                          class="text-xs text-success hover:text-success font-medium"
                         >
                           Aprovar
                         </button>
                         <button
                           (click)="openAction(refund, 'reject')"
-                          class="text-xs text-red-500 hover:text-red-700 font-medium"
+                          class="text-xs text-danger hover:text-danger font-medium"
                         >
                           Rejeitar
                         </button>
@@ -272,13 +272,13 @@ export class RefundsAdminPage implements OnInit {
 
   statusBadge(status: RefundStatus): string {
     const map: Record<RefundStatus, string> = {
-      REQUESTED: 'bg-blue-100 text-blue-800',
-      APPROVED: 'bg-green-100 text-green-800',
-      PROCESSING: 'bg-amber-100 text-amber-800',
-      COMPLETED: 'bg-emerald-100 text-emerald-800',
-      REJECTED: 'bg-red-100 text-red-800',
-      CANCELLED: 'bg-neutral-100 text-neutral-600',
+      REQUESTED: 'bg-brand-subtle text-brand',
+      APPROVED: 'bg-success-subtle text-success',
+      PROCESSING: 'bg-warning-subtle text-warning',
+      COMPLETED: 'bg-success-subtle text-success',
+      REJECTED: 'bg-danger-subtle text-danger',
+      CANCELLED: 'bg-surface-subtle text-muted',
     };
-    return map[status] ?? 'bg-neutral-100 text-neutral-800';
+    return map[status] ?? 'bg-surface-subtle text-foreground';
   }
 }

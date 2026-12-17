@@ -69,7 +69,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
       }
       @if (copied()) {
         <div
-          class="fixed bottom-5 right-5 z-[60] rounded-lg bg-neutral-900 px-4 py-3 text-sm font-medium text-white shadow-xl dark:bg-white dark:text-neutral-900"
+          class="fixed bottom-5 right-5 z-[60] rounded-lg px-4 py-3 text-sm font-medium shadow-xl bg-brand text-brand-foreground hover:bg-brand-hover"
           role="status"
         >
           Copiado para a área de transferência.
@@ -92,7 +92,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
           role="status"
         >
           <div
-            class="flex items-center gap-3 rounded-xl bg-white p-5 text-sm font-medium text-neutral-800 shadow-xl dark:bg-neutral-900 dark:text-white"
+            class="flex items-center gap-3 rounded-xl bg-surface p-5 text-sm font-medium text-foreground shadow-xl"
           >
             <span
               class="h-5 w-5 animate-spin rounded-full border-2 border-primary-600 border-t-transparent"
@@ -303,14 +303,14 @@ import { ResellerCreditService } from '../../services/reseller-credit';
 
       @if (transaction(); as payment) {
         <section
-          class="rounded-2xl border border-primary-200 bg-white p-4 shadow-sm dark:border-primary-900 dark:bg-neutral-900 sm:p-6"
+          class="rounded-2xl border border-primary-200 bg-surface p-4 shadow-sm dark:border-primary-900 sm:p-6"
         >
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 class="text-lg font-semibold text-neutral-900 dark:text-white">
+              <h2 class="text-lg font-semibold text-foreground">
                 Acompanhar pagamento
               </h2>
-              <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+              <p class="mt-1 text-sm text-muted">
                 {{ payment.configuration.policy.displayName }} ·
                 {{ payment.amountCents / 100 | currency: payment.currency }}
               </p>
@@ -339,17 +339,17 @@ import { ResellerCreditService } from '../../services/reseller-credit';
             </a>
           } @else {
             @if (qrCodeImage(payment); as qrCode) {
-              <div class="mt-5 flex justify-center rounded-lg bg-white p-4 dark:bg-neutral-900">
+              <div class="mt-5 flex justify-center rounded-lg bg-surface p-4">
                 <img class="h-56 w-56" [src]="qrCode" alt="QR Code para pagamento" />
               </div>
             }
             <dl
-              class="mt-5 grid gap-3 rounded-lg bg-white p-4 text-sm md:grid-cols-2 dark:bg-neutral-900"
+              class="mt-5 grid gap-3 rounded-lg bg-surface p-4 text-sm md:grid-cols-2"
             >
               @for (item of paymentInstructions(payment); track item.key) {
                 <div [class.md:col-span-2]="item.wide">
-                  <dt class="text-neutral-500">{{ item.label }}</dt>
-                  <dd class="mt-0.5 break-all font-medium text-neutral-900 dark:text-white">
+                  <dt class="text-muted">{{ item.label }}</dt>
+                  <dd class="mt-0.5 break-all font-medium text-foreground">
                     {{ item.value }}
                   </dd>
                 </div>
@@ -357,8 +357,8 @@ import { ResellerCreditService } from '../../services/reseller-credit';
             </dl>
 
             @if (latestProof(payment); as sentProof) {
-              <div class="mt-5 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
-                <p class="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+              <div class="mt-5 rounded-lg border border-border p-3">
+                <p class="text-xs font-semibold uppercase tracking-wide text-muted">
                   Comprovante enviado
                 </p>
                 <button
@@ -367,7 +367,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                   (click)="openProof(payment, sentProof)"
                 >
                   <span
-                    class="flex h-16 w-20 items-center justify-center overflow-hidden rounded bg-neutral-100 dark:bg-neutral-800"
+                    class="flex h-16 w-20 items-center justify-center overflow-hidden rounded bg-surface-subtle"
                   >
                     @if (proofThumbnailUrl() && sentProof.mimeType.startsWith('image/')) {
                       <img
@@ -376,17 +376,17 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                         [alt]="sentProof.originalName"
                       />
                     } @else {
-                      <span class="text-xs font-bold text-red-500">{{
+                      <span class="text-xs font-bold text-danger">{{
                         sentProof.mimeType === 'application/pdf' ? 'PDF' : 'ARQUIVO'
                       }}</span>
                     }
                   </span>
                   <span class="min-w-0">
                     <span
-                      class="block truncate text-sm font-medium text-neutral-900 dark:text-white"
+                      class="block truncate text-sm font-medium text-foreground"
                       >{{ sentProof.originalName }}</span
                     >
-                    <span class="text-xs text-violet-600 dark:text-violet-400"
+                    <span class="text-xs text-brand"
                       >Clique para visualizar</span
                     >
                   </span>
@@ -396,7 +396,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
 
             @if (canSubmitProof(payment)) {
               <div class="mt-5">
-                <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                <label class="block text-sm font-medium text-foreground">
                   {{
                     latestProof(payment)
                       ? 'Editar e reenviar comprovante'
@@ -408,12 +408,12 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                     [accept]="paymentProofAccept"
                     (change)="selectProof($event)"
                   />
-                  <span class="mt-1 block text-xs font-normal text-neutral-500">
+                  <span class="mt-1 block text-xs font-normal text-muted">
                     JPG, PNG, WebP, HEIC, HEIF ou PDF, com até 10 MB.
                   </span>
                 </label>
                 @if (proof(); as selectedProof) {
-                  <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+                  <p class="mt-2 text-sm text-muted">
                     Arquivo selecionado: <strong>{{ selectedProof.name }}</strong>
                   </p>
                 }
@@ -433,44 +433,44 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                 </button>
               </div>
             } @else if (payment.status === 'AWAITING_REVIEW') {
-              <p class="mt-5 text-sm font-medium text-emerald-800 dark:text-emerald-300">
+              <p class="mt-5 text-sm font-medium text-success">
                 Comprovante enviado. O pagamento está aguardando análise da plataforma.
               </p>
             } @else if (payment.status === 'PAID') {
-              <p class="mt-5 text-sm font-medium text-emerald-800 dark:text-emerald-300">
+              <p class="mt-5 text-sm font-medium text-success">
                 Pagamento aprovado. Os créditos foram liberados para a revenda.
               </p>
             } @else if (payment.status === 'DECLINED') {
-              <p class="mt-5 text-sm font-medium text-red-700 dark:text-red-300">
+              <p class="mt-5 text-sm font-medium text-danger">
                 O comprovante foi recusado. Consulte a resolução abaixo para mais informações.
               </p>
             } @else {
-              <p class="mt-5 text-sm font-medium text-neutral-600 dark:text-neutral-300">
+              <p class="mt-5 text-sm font-medium text-muted">
                 {{ paymentStatusDescription(payment.status) }}
               </p>
             }
           }
 
           @if (payment.events.length) {
-            <div class="mt-6 border-t border-emerald-200 pt-5 dark:border-emerald-900">
-              <h3 class="text-sm font-semibold text-neutral-900 dark:text-white">
+            <div class="mt-6 border-t border-success/30 pt-5">
+              <h3 class="text-sm font-semibold text-foreground">
                 Histórico da resolução
               </h3>
               <ol class="mt-3 space-y-3">
                 @for (event of payment.events; track event.id ?? $index) {
                   <li class="flex gap-3 text-sm">
-                    <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-violet-500"></span>
+                    <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand"></span>
                     <div>
-                      <p class="font-medium text-neutral-900 dark:text-white">
+                      <p class="font-medium text-foreground">
                         {{ paymentEventLabel(event.type) }}
                       </p>
                       @if (event.reason) {
-                        <p class="mt-0.5 text-neutral-600 dark:text-neutral-400">
+                        <p class="mt-0.5 text-muted">
                           {{ event.reason }}
                         </p>
                       }
                       @if (event.createdAt || event.occurredAt; as eventDate) {
-                        <time class="mt-0.5 block text-xs text-neutral-500">
+                        <time class="mt-0.5 block text-xs text-muted">
                           {{ eventDate | date: 'short' }}
                         </time>
                       }
@@ -480,14 +480,14 @@ import { ResellerCreditService } from '../../services/reseller-credit';
               </ol>
             </div>
           }
-          <div class="mt-6 border-t border-emerald-200 pt-5 dark:border-emerald-900">
-            <h3 class="text-sm font-semibold text-neutral-900 dark:text-white">
+          <div class="mt-6 border-t border-success/30 pt-5">
+            <h3 class="text-sm font-semibold text-foreground">
               Conversa sobre o pagamento
             </h3>
             <div class="mt-3 max-h-72 space-y-3 overflow-y-auto">
               @for (message of payment.messages ?? []; track message.id) {
                 <article
-                  class="rounded-lg bg-white p-3 text-sm dark:bg-neutral-900"
+                  class="rounded-lg bg-surface p-3 text-sm"
                   [class.ml-8]="message.author.role !== 'SUPER_ADMIN'"
                 >
                   <div class="flex justify-between gap-3">
@@ -496,11 +496,11 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                         ? 'Administrador'
                         : message.author.name || message.author.email
                     }}</strong
-                    ><time class="text-xs text-neutral-500">{{
+                    ><time class="text-xs text-muted">{{
                       message.createdAt | date: 'dd/MM/yyyy HH:mm'
                     }}</time>
                   </div>
-                  <p class="mt-1 whitespace-pre-wrap text-neutral-700 dark:text-neutral-300">
+                  <p class="mt-1 whitespace-pre-wrap text-foreground">
                     {{ message.message }}
                   </p>
                   @if (canReplyTo(payment, message.id)) {
@@ -534,7 +534,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                   }
                 </article>
               } @empty {
-                <p class="text-sm text-neutral-500">Nenhuma mensagem nesta conversa.</p>
+                <p class="text-sm text-muted">Nenhuma mensagem nesta conversa.</p>
               }
             </div>
           </div>
@@ -547,11 +547,11 @@ import { ResellerCreditService } from '../../services/reseller-credit';
           (click)="closeProof()"
         >
           <div
-            class="flex h-[90vh] w-full max-w-5xl flex-col rounded-xl bg-white p-4 dark:bg-neutral-950"
+            class="flex h-[90vh] w-full max-w-5xl flex-col rounded-xl bg-surface p-4"
             (click)="$event.stopPropagation()"
           >
             <div class="mb-3 flex items-center justify-between gap-3">
-              <p class="truncate font-semibold text-neutral-900 dark:text-white">
+              <p class="truncate font-semibold text-foreground">
                 {{ proofModalName() }}
               </p>
               <button type="button" class="btn-secondary" (click)="closeProof()">Fechar</button>
@@ -570,7 +570,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
               ></iframe>
             }
             <a
-              class="mt-3 text-center text-sm font-medium text-violet-600"
+              class="mt-3 text-center text-sm font-medium text-brand"
               [href]="proofUrl"
               target="_blank"
               rel="noopener"
@@ -1143,17 +1143,17 @@ const PAYMENT_STATUS_LABEL: Record<PaymentTransactionStatus, string> = {
 };
 
 const PAYMENT_STATUS_CLASS: Record<PaymentTransactionStatus, string> = {
-  CREATED: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300',
-  AWAITING_PAYMENT: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-  AWAITING_REVIEW: 'bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-300',
-  PROCESSING: 'bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-300',
-  PAID: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
-  DECLINED: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
-  EXPIRED: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300',
-  CANCELLED: 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300',
-  DIVERGENT: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300',
-  REFUNDED: 'bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-900/30 dark:text-fuchsia-300',
-  DISPUTED: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
+  CREATED: 'bg-surface-subtle text-foreground',
+  AWAITING_PAYMENT: 'bg-warning-subtle text-warning',
+  AWAITING_REVIEW: 'bg-brand-subtle text-brand',
+  PROCESSING: 'bg-brand-subtle text-brand',
+  PAID: 'bg-success-subtle text-success',
+  DECLINED: 'bg-danger-subtle text-danger',
+  EXPIRED: 'bg-surface-subtle text-foreground',
+  CANCELLED: 'bg-surface-subtle text-foreground',
+  DIVERGENT: 'bg-warning-subtle text-warning',
+  REFUNDED: 'bg-brand-subtle text-brand',
+  DISPUTED: 'bg-danger-subtle text-danger',
 };
 
 const PAYMENT_STATUS_DESCRIPTION: Record<PaymentTransactionStatus, string> = {

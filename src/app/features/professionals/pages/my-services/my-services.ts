@@ -71,7 +71,7 @@ import { ProfessionalService } from '../../services/professional';
       <section class="grid gap-4 sm:grid-cols-3">
         <article class="summary-card">
           <span
-            class="summary-icon bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400"
+            class="summary-icon bg-brand-subtle text-brand"
           >
             <svg [lucideIcon]="LucideSlidersHorizontal" class="size-5"></svg>
           </span>
@@ -82,7 +82,7 @@ import { ProfessionalService } from '../../services/professional';
         </article>
         <article class="summary-card">
           <span
-            class="summary-icon bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"
+            class="summary-icon bg-success-subtle text-success"
           >
             <svg [lucideIcon]="LucidePower" class="size-5"></svg>
           </span>
@@ -93,7 +93,7 @@ import { ProfessionalService } from '../../services/professional';
         </article>
         <article class="summary-card">
           <span
-            class="summary-icon bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400"
+            class="summary-icon bg-warning-subtle text-warning"
           >
             <svg [lucideIcon]="LucideClock3" class="size-5"></svg>
           </span>
@@ -106,18 +106,18 @@ import { ProfessionalService } from '../../services/professional';
 
       @if (negotiationEnabled()) {
         <section
-          class="rounded-2xl border border-blue-200 bg-blue-50/80 p-4 dark:border-blue-900/60 dark:bg-blue-950/20"
+          class="rounded-2xl border border-brand/30 bg-brand-subtle p-4"
         >
           <div class="flex gap-3">
             <svg
               [lucideIcon]="LucideCircleAlert"
-              class="mt-0.5 size-5 shrink-0 text-blue-600 dark:text-blue-400"
+              class="mt-0.5 size-5 shrink-0 text-brand"
             ></svg>
             <div class="text-sm">
-              <p class="font-semibold text-blue-900 dark:text-blue-200">
+              <p class="font-semibold text-brand">
                 Como funciona a negociação?
               </p>
-              <p class="mt-1 leading-6 text-blue-800/80 dark:text-blue-300/80">
+              <p class="mt-1 leading-6 text-brand">
                 O valor atual continua válido enquanto sua proposta é analisada. A plataforma pode
                 aceitar, recusar ou enviar uma contraproposta para sua decisão.
               </p>
@@ -154,7 +154,7 @@ import { ProfessionalService } from '../../services/professional';
         </section>
       } @else if (loadError()) {
         <section class="empty-state" role="alert">
-          <span class="empty-icon bg-red-50 text-red-500 dark:bg-red-950/30">
+          <span class="empty-icon bg-danger-subtle text-danger">
             <svg [lucideIcon]="LucideCircleAlert" class="size-6"></svg>
           </span>
           <h2 class="mt-4 font-semibold text-foreground">
@@ -167,7 +167,7 @@ import { ProfessionalService } from '../../services/professional';
         </section>
       } @else if (!filteredOfferings().length) {
         <section class="empty-state">
-          <span class="empty-icon bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400">
+          <span class="empty-icon bg-brand-subtle text-brand">
             <svg [lucideIcon]="LucideMic2" class="size-6"></svg>
           </span>
           <h2 class="mt-4 font-semibold text-foreground">Nenhum serviço encontrado</h2>
@@ -188,7 +188,7 @@ import { ProfessionalService } from '../../services/professional';
               <div class="p-5 sm:p-6">
                 <div class="flex items-start justify-between gap-4">
                   <span
-                    class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-950/40 dark:text-violet-400"
+                    class="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-subtle text-brand"
                   >
                     <svg [lucideIcon]="LucideMic2" class="size-5"></svg>
                   </span>
@@ -209,7 +209,7 @@ import { ProfessionalService } from '../../services/professional';
                 </p>
                 @if (!offering.active) {
                   <p
-                    class="mt-3 rounded-lg bg-blue-50 px-3 py-2 text-xs leading-5 text-blue-700 dark:bg-blue-950/30 dark:text-blue-300"
+                    class="mt-3 rounded-lg bg-brand-subtle px-3 py-2 text-xs leading-5 text-brand"
                   >
                     Ative este serviço para começar a oferecê-lo e, se necessário, negociar outro
                     valor.
@@ -228,7 +228,7 @@ import { ProfessionalService } from '../../services/professional';
                   </div>
                   @if (offering.pendingNegotiationId) {
                     <span
-                      class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
+                      class="rounded-full bg-warning-subtle px-2.5 py-1 text-xs font-semibold text-warning"
                     >
                       Em análise
                     </span>
@@ -292,7 +292,7 @@ import { ProfessionalService } from '../../services/professional';
                       Carregando histórico...
                     </div>
                   } @else if (historyError()[offering.serviceId]) {
-                    <p class="py-4 text-center text-sm text-red-600">
+                    <p class="py-4 text-center text-sm text-danger">
                       {{ historyError()[offering.serviceId] }}
                     </p>
                   } @else if (!historyFor(offering.serviceId).length) {
@@ -445,7 +445,7 @@ import { ProfessionalService } from '../../services/professional';
 
             @if (proposalError()) {
               <p
-                class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/30 dark:text-red-300"
+                class="rounded-lg bg-danger-subtle px-3 py-2 text-sm text-danger"
                 role="alert"
               >
                 {{ proposalError() }}
@@ -836,20 +836,20 @@ export class MyServicesPage implements OnInit {
 
   negotiationBadgeClass(status: NegotiationStatus): string {
     const classes: Record<NegotiationStatus, string> = {
-      PENDING: 'bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300',
-      ACCEPTED: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300',
-      REJECTED: 'bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300',
-      COUNTERED: 'bg-violet-100 text-violet-800 dark:bg-violet-950/50 dark:text-violet-300',
-      APPLIED: 'bg-blue-100 text-blue-800 dark:bg-blue-950/50 dark:text-blue-300',
+      PENDING: 'bg-warning-subtle text-warning',
+      ACCEPTED: 'bg-success-subtle text-success',
+      REJECTED: 'bg-danger-subtle text-danger',
+      COUNTERED: 'bg-brand-subtle text-brand',
+      APPLIED: 'bg-brand-subtle text-brand',
     };
     return classes[status];
   }
 
   timelineDotClass(status: NegotiationStatus): string {
-    if (status === 'ACCEPTED' || status === 'APPLIED') return 'bg-emerald-500';
-    if (status === 'PENDING') return 'bg-amber-500';
-    if (status === 'REJECTED') return 'bg-red-500';
-    return 'bg-violet-500';
+    if (status === 'ACCEPTED' || status === 'APPLIED') return 'bg-success';
+    if (status === 'PENDING') return 'bg-warning';
+    if (status === 'REJECTED') return 'bg-danger';
+    return 'bg-brand';
   }
 
   private parsePriceToCents(value: string): number | null {

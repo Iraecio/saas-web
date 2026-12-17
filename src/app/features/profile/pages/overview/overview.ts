@@ -11,28 +11,28 @@ import { ProfileService } from '../../services/my-profile';
   template: `
     <div class="p-6 max-w-2xl mx-auto space-y-8">
       <header>
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Meu Perfil</h1>
-        <p class="mt-1 text-sm text-neutral-500">Gerencie suas informações pessoais</p>
+        <h1 class="text-3xl font-bold text-foreground">Meu Perfil</h1>
+        <p class="mt-1 text-sm text-muted">Gerencie suas informações pessoais</p>
       </header>
 
       <!-- Dados gerais -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6"
+        class="bg-surface rounded-xl border border-border p-6"
       >
-        <h2 class="text-lg font-semibold text-neutral-900 dark:text-white mb-4">
+        <h2 class="text-lg font-semibold text-foreground mb-4">
           Informações gerais
         </h2>
 
         <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >Nome</label
               >
               <input type="text" formControlName="name" class="form-input w-full" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >Email</label
               >
               <input
@@ -43,13 +43,13 @@ import { ProfileService } from '../../services/my-profile';
               />
             </div>
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >Departamento</label
               >
               <input type="text" formControlName="department" class="form-input w-full" />
             </div>
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >Cargo</label
               >
               <input type="text" formControlName="jobTitle" class="form-input w-full" />
@@ -57,19 +57,19 @@ import { ProfileService } from '../../services/my-profile';
           </div>
 
           @if (saveSuccess()) {
-            <p class="text-sm text-green-600 dark:text-green-400">
+            <p class="text-sm text-success">
               ✓ Perfil atualizado com sucesso
             </p>
           }
           @if (saveError()) {
-            <p class="text-sm text-red-500">{{ saveError() }}</p>
+            <p class="text-sm text-danger">{{ saveError() }}</p>
           }
 
           <div class="flex justify-end">
             <button
               type="submit"
               [disabled]="saving()"
-              class="px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
+              class="px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity bg-brand text-brand-foreground hover:bg-brand-hover"
             >
               {{ saving() ? 'Salvando...' : 'Salvar alterações' }}
             </button>
@@ -79,13 +79,13 @@ import { ProfileService } from '../../services/my-profile';
 
       <!-- Papel -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6"
+        class="bg-surface rounded-xl border border-border p-6"
       >
-        <h2 class="text-lg font-semibold text-neutral-900 dark:text-white mb-2">
+        <h2 class="text-lg font-semibold text-foreground mb-2">
           Papel na plataforma
         </h2>
         <span
-          class="inline-block px-3 py-1 bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 rounded-full text-sm font-mono"
+          class="inline-block px-3 py-1 bg-surface-subtle text-foreground rounded-full text-sm font-mono"
         >
           {{ user()?.role ?? '—' }}
         </span>

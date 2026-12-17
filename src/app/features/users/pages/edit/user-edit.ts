@@ -33,13 +33,13 @@ const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 const ROLE_COLORS: Record<UserRole, string> = {
-  SUPER_ADMIN: 'text-red-500',
-  ADMIN: 'text-orange-500',
-  RESELLER: 'text-blue-500',
-  RESELLER_MANAGER: 'text-blue-400',
-  VOICE_ACTOR: 'text-purple-500',
-  PRODUCER: 'text-pink-500',
-  CLIENT: 'text-green-500',
+  SUPER_ADMIN: 'text-danger',
+  ADMIN: 'text-warning',
+  RESELLER: 'text-brand',
+  RESELLER_MANAGER: 'text-brand',
+  VOICE_ACTOR: 'text-brand',
+  PRODUCER: 'text-brand',
+  CLIENT: 'text-success',
 };
 
 const PERMISSION_CATALOG: Record<UserRole, string[]> = {
@@ -80,18 +80,18 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
       <header class="mb-6">
         <a
           routerLink="/admin/users"
-          class="text-sm text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300"
+          class="text-sm text-muted hover:text-foreground"
         >
           ← Voltar para usuários
         </a>
         <div class="mt-3 flex items-center gap-3">
           <div
-            class="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-violet-700 dark:bg-violet-900/30 dark:text-violet-300"
+            class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-subtle text-sm font-bold text-brand"
           >
             {{ initials() }}
           </div>
           <div>
-            <h1 class="text-2xl font-bold text-neutral-900 dark:text-white">
+            <h1 class="text-2xl font-bold text-foreground">
               {{ user()?.name || user()?.email || 'Usuário' }}
             </h1>
             <span class="text-xs font-semibold uppercase tracking-wide" [class]="roleColor()">
@@ -103,16 +103,16 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
 
       @if (loadError()) {
         <div
-          class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800/50 dark:bg-red-900/20 dark:text-red-400"
+          class="rounded-lg border border-danger/30 bg-danger-subtle p-4 text-sm text-danger"
         >
           {{ loadError() }}
         </div>
       }
 
       @if (loading()) {
-        <div class="flex items-center gap-2 text-sm text-neutral-500">
+        <div class="flex items-center gap-2 text-sm text-muted">
           <div
-            class="h-4 w-4 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-600"
+            class="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-neutral-600"
           ></div>
           Carregando...
         </div>
@@ -120,15 +120,15 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
 
       @if (user()) {
         <!-- Abas (permissões ocultas até API suportar GET de permissões por usuário) -->
-        <nav class="mb-6 flex gap-1 border-b border-neutral-200 dark:border-neutral-700">
+        <nav class="mb-6 flex gap-1 border-b border-border">
           <button
             type="button"
             (click)="activeTab.set('dados')"
             class="px-4 pb-3 text-sm transition-colors"
             [class]="
               activeTab() === 'dados'
-                ? 'border-b-2 border-neutral-900 dark:border-white text-neutral-900 dark:text-white font-semibold'
-                : 'text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300'
+                ? 'border-b-2 border-neutral-900 dark:border-white text-foreground font-semibold'
+                : 'text-muted hover:text-foreground'
             "
           >
             Dados do usuário
@@ -142,7 +142,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
-                    class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-300"
+                    class="mb-1 block text-sm font-medium text-foreground"
                     >Nome completo</label
                   >
                   <input
@@ -152,12 +152,12 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                     placeholder="Nome do usuário"
                   />
                   @if (f['name'].invalid && f['name'].touched) {
-                    <p class="mt-1 text-xs text-red-500">Mínimo 2 caracteres</p>
+                    <p class="mt-1 text-xs text-danger">Mínimo 2 caracteres</p>
                   }
                 </div>
                 <div>
                   <label
-                    class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-300"
+                    class="mb-1 block text-sm font-medium text-foreground"
                     >Email</label
                   >
                   <input
@@ -167,7 +167,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                     placeholder="email@exemplo.com"
                   />
                   @if (f['email'].invalid && f['email'].touched) {
-                    <p class="mt-1 text-xs text-red-500">Email inválido</p>
+                    <p class="mt-1 text-xs text-danger">Email inválido</p>
                   }
                 </div>
               </div>
@@ -177,7 +177,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
-                    class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-300"
+                    class="mb-1 block text-sm font-medium text-foreground"
                     >Papel</label
                   >
                   <select formControlName="role" class="form-input w-full">
@@ -188,7 +188,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                 </div>
                 <div>
                   <label
-                    class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-300"
+                    class="mb-1 block text-sm font-medium text-foreground"
                     >Status</label
                   >
                   <select formControlName="isActive" class="form-input w-full">
@@ -203,7 +203,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
               <ui-card title="Vínculo com revendedor">
                 <div>
                   <label
-                    class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-300"
+                    class="mb-1 block text-sm font-medium text-foreground"
                   >
                     Revendedor responsável
                   </label>
@@ -222,7 +222,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
               <ui-card title="Senha do usuário">
                 <div class="flex items-center justify-between">
                   <div>
-                    <p class="text-sm text-neutral-600 dark:text-neutral-400">
+                    <p class="text-sm text-muted">
                       Envia um link de redefinição de senha para o email do usuário.
                     </p>
                   </div>
@@ -242,7 +242,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                   </button>
                 </div>
                 @if (resetLinkError()) {
-                  <p class="mt-2 text-sm text-red-500">{{ resetLinkError() }}</p>
+                  <p class="mt-2 text-sm text-danger">{{ resetLinkError() }}</p>
                 }
               </ui-card>
             }
@@ -250,14 +250,14 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
             <ui-card title="Informações da conta">
               <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
                 <div>
-                  <dt class="text-neutral-500">ID</dt>
-                  <dd class="break-all font-mono text-xs text-neutral-700 dark:text-neutral-300">
+                  <dt class="text-muted">ID</dt>
+                  <dd class="break-all font-mono text-xs text-foreground">
                     {{ user()?.id }}
                   </dd>
                 </div>
                 <div>
-                  <dt class="text-neutral-500">Último login</dt>
-                  <dd class="text-neutral-700 dark:text-neutral-300">
+                  <dt class="text-muted">Último login</dt>
+                  <dd class="text-foreground">
                     {{
                       user()?.lastLoginAt
                         ? (user()!.lastLoginAt! | date: 'dd/MM/yyyy HH:mm')
@@ -266,14 +266,14 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                   </dd>
                 </div>
                 <div>
-                  <dt class="text-neutral-500">Criado em</dt>
-                  <dd class="text-neutral-700 dark:text-neutral-300">
+                  <dt class="text-muted">Criado em</dt>
+                  <dd class="text-foreground">
                     {{ user()?.createdAt ? (user()!.createdAt! | date: 'dd/MM/yyyy') : '—' }}
                   </dd>
                 </div>
                 <div>
-                  <dt class="text-neutral-500">Atualizado em</dt>
-                  <dd class="text-neutral-700 dark:text-neutral-300">
+                  <dt class="text-muted">Atualizado em</dt>
+                  <dd class="text-foreground">
                     {{ user()?.updatedAt ? (user()!.updatedAt! | date: 'dd/MM/yyyy') : '—' }}
                   </dd>
                 </div>
@@ -282,21 +282,21 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
 
             @if (saveError()) {
               <div
-                class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800/50 dark:bg-red-900/20 dark:text-red-400"
+                class="rounded-lg border border-danger/30 bg-danger-subtle px-4 py-3 text-sm text-danger"
               >
                 {{ saveError() }}
               </div>
             }
             @if (saveSuccess()) {
               <div
-                class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800/50 dark:bg-green-900/20 dark:text-green-400"
+                class="rounded-lg border border-success/30 bg-success-subtle px-4 py-3 text-sm text-success"
               >
                 ✓ Usuário atualizado com sucesso
               </div>
             }
 
             <div
-              class="flex items-center justify-between border-t border-neutral-200 pt-4 dark:border-neutral-700"
+              class="flex items-center justify-between border-t border-border pt-4"
             >
               <a routerLink="/admin/users" class="btn-secondary">Cancelar</a>
               <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
@@ -313,48 +313,48 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_auto_1fr]">
               <!-- Coluna esquerda: disponíveis -->
               <div
-                class="flex flex-col rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden"
+                class="flex flex-col rounded-xl border border-border overflow-hidden"
               >
                 <div
-                  class="flex items-center justify-between border-b border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800/50"
+                  class="flex items-center justify-between border-b border-border bg-surface-subtle px-4 py-3"
                 >
-                  <span class="text-sm font-semibold text-neutral-700 dark:text-neutral-200"
+                  <span class="text-sm font-semibold text-foreground"
                     >Disponíveis</span
                   >
-                  <span class="text-xs text-neutral-500"
+                  <span class="text-xs text-muted"
                     >{{ availablePerms().length }} permissões</span
                   >
                 </div>
                 <div
-                  class="flex-1 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800 min-h-[200px] max-h-[360px]"
+                  class="flex-1 overflow-y-auto divide-y divide-border min-h-[200px] max-h-[360px]"
                 >
                   @if (availablePerms().length === 0) {
-                    <p class="p-6 text-center text-sm text-neutral-400">
+                    <p class="p-6 text-center text-sm text-muted">
                       Todas as permissões já foram concedidas
                     </p>
                   }
                   @for (perm of availablePerms(); track perm) {
                     <label
-                      class="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors"
+                      class="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-surface-subtle transition-colors"
                     >
                       <input
                         type="checkbox"
-                        class="h-4 w-4 rounded border-neutral-300 accent-violet-600"
+                        class="h-4 w-4 rounded border-border accent-brand"
                         [checked]="selectedAvailable().has(perm)"
                         (change)="toggleAvailable(perm)"
                       />
-                      <span class="font-mono text-xs text-neutral-800 dark:text-neutral-200">{{
+                      <span class="font-mono text-xs text-foreground">{{
                         perm
                       }}</span>
                     </label>
                   }
                 </div>
-                <div class="border-t border-neutral-200 dark:border-neutral-700 p-3">
+                <div class="border-t border-border p-3">
                   <button
                     type="button"
                     (click)="grantSelected()"
                     [disabled]="selectedAvailable().size === 0 || permBusy()"
-                    class="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-semibold text-neutral-700 transition-colors hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                    class="w-full rounded-lg border border-neutral-300 bg-surface px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-600"
                   >
                     @if (permBusy()) {
                       Processando...
@@ -367,7 +367,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
 
               <!-- Setas centrais -->
               <div
-                class="hidden lg:flex flex-col items-center justify-center gap-3 py-8 text-neutral-400"
+                class="hidden lg:flex flex-col items-center justify-center gap-3 py-8 text-muted"
               >
                 <svg
                   class="h-5 w-5"
@@ -399,41 +399,41 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
 
               <!-- Coluna direita: concedidas -->
               <div
-                class="flex flex-col rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden"
+                class="flex flex-col rounded-xl border border-border overflow-hidden"
               >
                 <div
-                  class="flex items-center justify-between border-b border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800/50"
+                  class="flex items-center justify-between border-b border-border bg-surface-subtle px-4 py-3"
                 >
-                  <span class="text-sm font-semibold text-neutral-700 dark:text-neutral-200"
+                  <span class="text-sm font-semibold text-foreground"
                     >Concedidas</span
                   >
-                  <span class="text-xs text-neutral-500"
+                  <span class="text-xs text-muted"
                     >{{ grantedPerms().length }} permissões</span
                   >
                 </div>
                 <div
-                  class="flex-1 overflow-y-auto divide-y divide-neutral-100 dark:divide-neutral-800 min-h-[200px] max-h-[360px]"
+                  class="flex-1 overflow-y-auto divide-y divide-border min-h-[200px] max-h-[360px]"
                 >
                   @if (grantedPerms().length === 0) {
-                    <p class="p-6 text-center text-sm text-neutral-400">
+                    <p class="p-6 text-center text-sm text-muted">
                       Nenhuma permissão concedida
                     </p>
                   }
                   @for (perm of grantedPerms(); track perm.permissionName) {
                     <label
-                      class="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors"
+                      class="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-surface-subtle transition-colors"
                     >
                       <input
                         type="checkbox"
-                        class="h-4 w-4 rounded border-neutral-300 accent-violet-600"
+                        class="h-4 w-4 rounded border-border accent-brand"
                         [checked]="selectedGranted().has(perm.permissionName)"
                         (change)="toggleGranted(perm.permissionName)"
                       />
                       <div class="min-w-0 flex-1">
-                        <span class="font-mono text-xs text-neutral-800 dark:text-neutral-200">{{
+                        <span class="font-mono text-xs text-foreground">{{
                           perm.permissionName
                         }}</span>
-                        <p class="text-[10px] text-neutral-400 mt-0.5">
+                        <p class="text-[10px] text-muted mt-0.5">
                           Concedida {{ perm.grantedAt | date: 'dd/MM/yyyy' }}
                           @if (perm.expiresAt) {
                             · Expira {{ perm.expiresAt | date: 'dd/MM/yyyy' }}
@@ -443,12 +443,12 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                     </label>
                   }
                 </div>
-                <div class="border-t border-neutral-200 dark:border-neutral-700 p-3">
+                <div class="border-t border-border p-3">
                   <button
                     type="button"
                     (click)="revokeSelected()"
                     [disabled]="selectedGranted().size === 0 || permBusy()"
-                    class="w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-800/50 dark:bg-neutral-900 dark:text-red-400 dark:hover:bg-red-900/20"
+                    class="w-full rounded-lg border border-danger/30 bg-surface px-3 py-2 text-xs font-semibold text-danger transition-colors hover:bg-danger-subtle disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     @if (permBusy()) {
                       Processando...
@@ -464,7 +464,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
             <div
               class="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-600 p-4"
             >
-              <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-neutral-500">
+              <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-muted">
                 Permissão customizada
               </p>
               <div class="flex gap-2">
@@ -488,14 +488,14 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
 
             @if (permError()) {
               <div
-                class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800/50 dark:bg-red-900/20 dark:text-red-400"
+                class="rounded-lg border border-danger/30 bg-danger-subtle px-4 py-3 text-sm text-danger"
               >
                 {{ permError() }}
               </div>
             }
             @if (permSuccess()) {
               <div
-                class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800/50 dark:bg-green-900/20 dark:text-green-400"
+                class="rounded-lg border border-success/30 bg-success-subtle px-4 py-3 text-sm text-success"
               >
                 ✓ {{ permSuccess() }}
               </div>

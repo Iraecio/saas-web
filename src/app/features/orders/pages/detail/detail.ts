@@ -41,7 +41,7 @@ import { OrderPronunciation } from '../../../../core/models/pronunciation.model'
       <header class="flex items-center justify-between">
         <a
           routerLink="/admin/orders"
-          class="text-sm text-blue-600 hover:underline dark:text-blue-400"
+          class="text-sm text-brand hover:underline"
           >← Pedidos</a
         >
       </header>
@@ -49,7 +49,7 @@ import { OrderPronunciation } from '../../../../core/models/pronunciation.model'
       @if (loading()) {
         <div class="flex justify-center py-12">
           <div
-            class="w-6 h-6 border-2 border-neutral-400 border-t-transparent rounded-full animate-spin"
+            class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
           ></div>
         </div>
       } @else if (order(); as o) {
@@ -70,29 +70,29 @@ import { OrderPronunciation } from '../../../../core/models/pronunciation.model'
           </nav>
         }
         <section
-          class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950"
+          class="rounded-xl border border-border bg-surface p-6"
         >
           <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold text-neutral-900 dark:text-white">
+            <h1 class="text-2xl font-bold text-foreground">
               {{ selectedItem()?.itemType === 'VOICE' ? 'Locução' : 'Produção' }}
             </h1>
             <span
-              class="inline-flex rounded-full bg-neutral-100 px-3 py-1 text-sm text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+              class="inline-flex rounded-full bg-surface-subtle px-3 py-1 text-sm text-foreground"
             >
               {{ statusLabel(selectedItem()?.status ?? o.status) }}
             </span>
           </div>
           <dl class="mt-4 grid grid-cols-2 gap-3 text-sm">
             <div>
-              <dt class="text-neutral-500">Créditos</dt>
+              <dt class="text-muted">Créditos</dt>
               <dd>{{ $safeNavigationMigration(selectedItem()?.creditCost) | number }}</dd>
             </div>
             <div>
-              <dt class="text-neutral-500">Revisões</dt>
+              <dt class="text-muted">Revisões</dt>
               <dd>{{ selectedItem()?.revisionCount }} / {{ selectedItem()?.maxRevisions }}</dd>
             </div>
             <div>
-              <dt class="text-neutral-500">Prazo</dt>
+              <dt class="text-muted">Prazo</dt>
               <dd>
                 {{
                   selectedItem()?.deadlineAt
@@ -102,7 +102,7 @@ import { OrderPronunciation } from '../../../../core/models/pronunciation.model'
               </dd>
             </div>
             <div>
-              <dt class="text-neutral-500">Criado em</dt>
+              <dt class="text-muted">Criado em</dt>
               <dd>{{ o.createdAt | date: 'short' }}</dd>
             </div>
           </dl>
@@ -111,43 +111,43 @@ import { OrderPronunciation } from '../../../../core/models/pronunciation.model'
         <!-- Briefing atual -->
         @if (selectedItem()?.currentBrief; as b) {
           <section
-            class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950"
+            class="rounded-xl border border-border bg-surface p-6"
           >
             <h2 class="mb-2 text-lg font-semibold">Briefing (v{{ b.versionNumber }})</h2>
-            <p class="whitespace-pre-wrap text-sm text-neutral-700 dark:text-neutral-300">
+            <p class="whitespace-pre-wrap text-sm text-foreground">
               {{ b.briefingText }}
             </p>
             @if (b.briefingFileUrl) {
               <a
                 [href]="b.briefingFileUrl"
                 download
-                class="mt-2 inline-block text-xs text-blue-600 hover:underline dark:text-blue-400"
+                class="mt-2 inline-block text-xs text-brand hover:underline"
                 >Baixar arquivo do briefing</a
               >
             }
             @if (b.revisionReason) {
-              <p class="mt-2 text-xs text-amber-600">Motivo da revisão: {{ b.revisionReason }}</p>
+              <p class="mt-2 text-xs text-warning">Motivo da revisão: {{ b.revisionReason }}</p>
             }
           </section>
         }
 
         <section
-          class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950"
+          class="rounded-xl border border-border bg-surface p-6"
         >
           <h2 class="mb-3 text-lg font-semibold">Pronúncias</h2>
           @if (loadingPronunciations()) {
-            <p class="text-sm text-neutral-500">Carregando orientações...</p>
+            <p class="text-sm text-muted">Carregando orientações...</p>
           } @else if (!pronunciations().length) {
-            <p class="text-sm text-neutral-500">Nenhuma orientação de pronúncia para este item.</p>
+            <p class="text-sm text-muted">Nenhuma orientação de pronúncia para este item.</p>
           } @else {
             <div class="space-y-3">
               @for (instruction of pronunciations(); track instruction.id) {
                 <div
-                  class="flex items-center gap-3 rounded-lg bg-neutral-50 p-3 dark:bg-neutral-900"
+                  class="flex items-center gap-3 rounded-lg bg-surface-subtle p-3"
                 >
                   <div class="min-w-0 flex-1">
                     <strong>{{ instruction.currentVersion.term }}</strong>
-                    <p class="text-sm text-neutral-600 dark:text-neutral-300">
+                    <p class="text-sm text-muted">
                       Pronunciar: {{ instruction.currentVersion.pronunciationText }}
                     </p>
                   </div>
@@ -168,7 +168,7 @@ import { OrderPronunciation } from '../../../../core/models/pronunciation.model'
 
         <!-- Entrega / re-entrega -->
         <section
-          class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950"
+          class="rounded-xl border border-border bg-surface p-6"
         >
           <h2 class="mb-2 text-lg font-semibold">Entrega</h2>
           <app-audio-delivery
@@ -185,7 +185,7 @@ import { OrderPronunciation } from '../../../../core/models/pronunciation.model'
         <!-- Reenvio de briefing (cliente, AWAITING_BRIEF) -->
         @if (showBriefUpdate()) {
           <section
-            class="space-y-2 rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950"
+            class="space-y-2 rounded-xl border border-border bg-surface p-6"
           >
             <h2 class="text-lg font-semibold">Reenviar briefing</h2>
             <textarea
@@ -206,7 +206,7 @@ import { OrderPronunciation } from '../../../../core/models/pronunciation.model'
                 class="h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800"
               >
                 <div
-                  class="h-full bg-blue-600 transition-all"
+                  class="h-full bg-brand transition-all"
                   [style.width.%]="uploadProgress()"
                 ></div>
               </div>
@@ -229,7 +229,7 @@ import { OrderPronunciation } from '../../../../core/models/pronunciation.model'
 
         <!-- Ações -->
         <section
-          class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950"
+          class="rounded-xl border border-border bg-surface p-6"
         >
           <h2 class="mb-3 text-lg font-semibold">Ações</h2>
           <app-order-actions
@@ -242,13 +242,13 @@ import { OrderPronunciation } from '../../../../core/models/pronunciation.model'
 
         <!-- Histórico -->
         <section
-          class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950"
+          class="rounded-xl border border-border bg-surface p-6"
         >
           <h2 class="mb-3 text-lg font-semibold">Histórico</h2>
           <app-order-timeline [entries]="history()" />
         </section>
       } @else {
-        <p class="py-12 text-center text-sm text-neutral-500">Pedido não encontrado.</p>
+        <p class="py-12 text-center text-sm text-muted">Pedido não encontrado.</p>
       }
     </div>
   `,

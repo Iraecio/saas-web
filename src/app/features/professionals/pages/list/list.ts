@@ -22,17 +22,17 @@ type Tab = 'voice-actors' | 'producers';
   template: `
     <div class="page-root mx-auto max-w-[90rem] space-y-6 p-4 sm:p-6 lg:p-8">
       <header
-        class="flex flex-col gap-5 border-b border-neutral-200 pb-6 dark:border-neutral-800 lg:flex-row lg:items-end lg:justify-between"
+        class="flex flex-col gap-5 border-b border-border pb-6 lg:flex-row lg:items-end lg:justify-between"
       >
         <div>
-          <p class="text-sm font-medium text-neutral-500 dark:text-neutral-400">Rede da revenda</p>
+          <p class="text-sm font-medium text-muted">Rede da revenda</p>
           <h1
-            class="mt-1 text-3xl font-black tracking-[-0.04em] text-neutral-950 dark:text-white sm:text-4xl"
+            class="mt-1 text-3xl font-black tracking-[-0.04em] text-foreground sm:text-4xl"
           >
             Profissionais
           </h1>
           <p
-            class="mt-2 max-w-2xl text-sm leading-6 text-neutral-600 dark:text-neutral-300 sm:text-base"
+            class="mt-2 max-w-2xl text-sm leading-6 text-muted sm:text-base"
           >
             Cadastre profissionais particulares e escolha exatamente o que seus clientes podem
             contratar.
@@ -55,12 +55,12 @@ type Tab = 'voice-actors' | 'producers';
 
       @if (settingsOpen()) {
         <section
-          class="rounded-2xl bg-white p-5 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800 sm:p-6"
+          class="rounded-2xl bg-surface p-5 ring-1 ring-border sm:p-6"
         >
           <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 class="text-lg font-semibold">Quem aparece para seus clientes</h2>
-              <p class="mt-1 max-w-2xl text-sm text-neutral-500">
+              <p class="mt-1 max-w-2xl text-sm text-muted">
                 Publique profissionais individualmente na lista ou aplique uma ação em todos os
                 {{ tab() === 'voice-actors' ? 'locutores' : 'produtores' }} do filtro atual.
               </p>
@@ -74,11 +74,11 @@ type Tab = 'voice-actors' | 'producers';
             </button>
           </div>
           <div
-            class="mt-5 flex flex-col gap-3 rounded-xl bg-neutral-100 p-4 dark:bg-neutral-900 sm:flex-row sm:items-center sm:justify-between"
+            class="mt-5 flex flex-col gap-3 rounded-xl bg-surface-subtle p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <div>
               <p class="text-sm font-semibold">Ação rápida</p>
-              <p class="text-xs text-neutral-500">
+              <p class="text-xs text-muted">
                 {{
                   scopeFilter() === 'GLOBAL'
                     ? 'Somente profissionais da plataforma'
@@ -136,12 +136,12 @@ type Tab = 'voice-actors' | 'producers';
 
       <section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumo da rede">
         <article
-          class="rounded-2xl bg-white p-4 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800"
+          class="rounded-2xl bg-surface p-4 ring-1 ring-border"
         >
-          <p class="flex items-center gap-2 text-xs font-medium text-neutral-500">
+          <p class="flex items-center gap-2 text-xs font-medium text-muted">
             <svg
               aria-hidden="true"
-              class="size-4 text-emerald-600"
+              class="size-4 text-success"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -154,9 +154,9 @@ type Tab = 'voice-actors' | 'producers';
           <p class="mt-2 text-2xl font-semibold tabular-nums">{{ visibleCount() }}</p>
         </article>
         <article
-          class="rounded-2xl bg-white p-4 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800"
+          class="rounded-2xl bg-surface p-4 ring-1 ring-border"
         >
-          <p class="flex items-center gap-2 text-xs font-medium text-neutral-500">
+          <p class="flex items-center gap-2 text-xs font-medium text-muted">
             <svg
               aria-hidden="true"
               class="size-4"
@@ -175,13 +175,13 @@ type Tab = 'voice-actors' | 'producers';
           <p class="mt-2 text-2xl font-semibold tabular-nums">{{ hiddenCount() }}</p>
         </article>
         <article
-          class="rounded-2xl bg-white p-4 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800"
+          class="rounded-2xl bg-surface p-4 ring-1 ring-border"
         >
-          <p class="text-xs font-medium text-neutral-500">Da sua revenda</p>
+          <p class="text-xs font-medium text-muted">Da sua revenda</p>
           <p class="mt-2 text-2xl font-semibold tabular-nums">{{ particularCount() }}</p>
         </article>
         <article
-          class="rounded-2xl bg-neutral-900 p-4 text-white dark:bg-white dark:text-neutral-950"
+          class="rounded-2xl p-4 bg-brand text-brand-foreground hover:bg-brand-hover"
         >
           <p class="text-xs font-medium opacity-70">Da plataforma</p>
           <p class="mt-2 text-2xl font-semibold tabular-nums">{{ globalCount() }}</p>
@@ -189,11 +189,11 @@ type Tab = 'voice-actors' | 'producers';
       </section>
 
       <section
-        class="flex flex-col gap-3 rounded-2xl bg-white p-3 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800 sm:flex-row sm:items-center sm:justify-between"
+        class="flex flex-col gap-3 rounded-2xl bg-surface p-3 ring-1 ring-border sm:flex-row sm:items-center sm:justify-between"
         aria-label="Filtros"
       >
         <div
-          class="grid grid-cols-2 rounded-xl bg-neutral-100 p-1 dark:bg-neutral-900"
+          class="grid grid-cols-2 rounded-xl bg-surface-subtle p-1"
           role="tablist"
           aria-label="Tipo de profissional"
         >
@@ -223,7 +223,7 @@ type Tab = 'voice-actors' | 'producers';
           </button>
         </div>
         <label class="flex items-center gap-3 sm:w-auto">
-          <span class="text-sm font-medium text-neutral-600 dark:text-neutral-300">Escopo</span>
+          <span class="text-sm font-medium text-muted">Escopo</span>
           <select
             class="form-input min-h-11 flex-1 sm:w-52"
             [value]="scopeFilter()"
@@ -239,7 +239,7 @@ type Tab = 'voice-actors' | 'producers';
       @if (error()) {
         <div
           role="alert"
-          class="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200"
+          class="rounded-2xl border border-danger/30 bg-danger-subtle p-5 text-sm text-danger"
         >
           <p class="font-semibold">Não foi possível carregar os profissionais</p>
           <p class="mt-1">{{ error() }}</p>
@@ -255,10 +255,10 @@ type Tab = 'voice-actors' | 'producers';
         </div>
       } @else if (professionals().length === 0) {
         <div
-          class="rounded-2xl border border-dashed border-neutral-300 px-6 py-14 text-center dark:border-neutral-700"
+          class="rounded-2xl border border-dashed border-border px-6 py-14 text-center"
         >
           <h2 class="font-semibold">Nenhum profissional encontrado</h2>
-          <p class="mt-1 text-sm text-neutral-500">
+          <p class="mt-1 text-sm text-muted">
             Altere o tipo ou o escopo selecionado para ampliar a busca.
           </p>
           <button class="btn-secondary mt-5" type="button" (click)="clearFilter()">
@@ -267,11 +267,11 @@ type Tab = 'voice-actors' | 'producers';
         </div>
       } @else {
         <div
-          class="hidden overflow-hidden rounded-2xl ring-1 ring-neutral-200/80 dark:ring-neutral-800 md:block"
+          class="hidden overflow-hidden rounded-2xl ring-1 ring-border md:block"
         >
           <table class="w-full text-left text-sm">
             <thead
-              class="bg-neutral-100/80 text-xs text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400"
+              class="bg-surface-subtle text-xs text-muted"
             >
               <tr>
                 <th class="px-5 py-3 font-medium">Profissional</th>
@@ -281,20 +281,20 @@ type Tab = 'voice-actors' | 'producers';
               </tr>
             </thead>
             <tbody
-              class="divide-y divide-neutral-200 bg-white dark:divide-neutral-800 dark:bg-neutral-950"
+              class="divide-y divide-border bg-surface"
             >
               @for (p of professionals(); track p.id) {
-                <tr class="transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-900/70">
+                <tr class="transition-colors hover:bg-surface-subtle">
                   <td class="px-5 py-4">
                     <div class="flex items-center gap-3">
                       <div
-                        class="grid size-10 place-items-center rounded-xl bg-neutral-100 font-semibold dark:bg-neutral-800"
+                        class="grid size-10 place-items-center rounded-xl bg-surface-subtle font-semibold"
                       >
                         {{ initials(p.name) }}
                       </div>
                       <div>
-                        <p class="font-semibold text-neutral-950 dark:text-white">{{ p.name }}</p>
-                        <p class="text-xs text-neutral-500">
+                        <p class="font-semibold text-foreground">{{ p.name }}</p>
+                        <p class="text-xs text-muted">
                           {{ p.email || (tab() === 'voice-actors' ? 'Locutor(a)' : 'Produtor(a)') }}
                         </p>
                       </div>
@@ -378,17 +378,17 @@ type Tab = 'voice-actors' | 'producers';
         <div class="grid gap-3 md:hidden">
           @for (p of professionals(); track p.id) {
             <article
-              class="rounded-2xl bg-white p-5 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800"
+              class="rounded-2xl bg-surface p-5 ring-1 ring-border"
             >
               <div class="flex items-start gap-3">
                 <div
-                  class="grid size-11 place-items-center rounded-xl bg-neutral-100 font-semibold dark:bg-neutral-800"
+                  class="grid size-11 place-items-center rounded-xl bg-surface-subtle font-semibold"
                 >
                   {{ initials(p.name) }}
                 </div>
                 <div class="min-w-0 flex-1">
                   <h2 class="truncate font-semibold">{{ p.name }}</h2>
-                  <p class="text-sm text-neutral-500">
+                  <p class="text-sm text-muted">
                     {{ tab() === 'voice-actors' ? 'Locutor(a)' : 'Produtor(a)' }}
                   </p>
                 </div>
@@ -396,8 +396,8 @@ type Tab = 'voice-actors' | 'producers';
                   p.scope === 'GLOBAL' ? 'Global' : 'Minha rede'
                 }}</span>
               </div>
-              <div class="my-4 border-y border-neutral-200 py-3 text-sm dark:border-neutral-800">
-                <span class="text-neutral-500">Verificação</span
+              <div class="my-4 border-y border-border py-3 text-sm">
+                <span class="text-muted">Verificação</span
                 ><span class="float-right font-medium">{{
                   verificationLabel(p.verificationStatus)
                 }}</span>
@@ -464,7 +464,7 @@ type Tab = 'voice-actors' | 'producers';
 
         @if (totalPages() > 1) {
           <nav class="flex items-center justify-between" aria-label="Paginação">
-            <p class="text-sm text-neutral-500">Página {{ page() }} de {{ totalPages() }}</p>
+            <p class="text-sm text-muted">Página {{ page() }} de {{ totalPages() }}</p>
             <div class="flex gap-2">
               <button
                 class="btn-secondary min-h-11"
@@ -492,7 +492,7 @@ type Tab = 'voice-actors' | 'producers';
         (click)="closeCreate()"
       >
         <section
-          class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl dark:bg-neutral-950"
+          class="w-full max-w-lg rounded-2xl bg-surface p-6 shadow-2xl"
           role="dialog"
           aria-modal="true"
           aria-labelledby="create-professional-title"
@@ -500,7 +500,7 @@ type Tab = 'voice-actors' | 'producers';
         >
           <div class="flex items-start justify-between gap-4">
             <div>
-              <p class="text-sm font-medium text-neutral-500">Profissional particular</p>
+              <p class="text-sm font-medium text-muted">Profissional particular</p>
               <h2 id="create-professional-title" class="mt-1 text-2xl font-bold tracking-tight">
                 Cadastrar na sua revenda
               </h2>
@@ -538,13 +538,13 @@ type Tab = 'voice-actors' | 'producers';
                 formControlName="password"
                 autocomplete="new-password"
                 aria-describedby="password-help"
-              /><small id="password-help" class="mt-1 block text-neutral-500"
+              /><small id="password-help" class="mt-1 block text-muted"
                 >Use pelo menos 8 caracteres e compartilhe a senha por um canal seguro.</small
               ></label
             >
             <label
               ><span class="form-label"
-                >Resumo <span class="font-normal text-neutral-500">(opcional)</span></span
+                >Resumo <span class="font-normal text-muted">(opcional)</span></span
               ><textarea
                 class="form-input min-h-24 resize-y"
                 formControlName="summary"
@@ -552,7 +552,7 @@ type Tab = 'voice-actors' | 'producers';
               ></textarea>
             </label>
             @if (createError()) {
-              <p role="alert" class="text-sm text-red-600 dark:text-red-400">{{ createError() }}</p>
+              <p role="alert" class="text-sm text-danger">{{ createError() }}</p>
             }
             <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
               <button type="button" class="btn-secondary min-h-11" (click)="closeCreate()">

@@ -29,7 +29,7 @@ import { ProfessionalService } from '../../../professionals/services/professiona
         }
       }
       @if (error()) {
-        <p role="alert" class="text-sm text-red-700 dark:text-red-300">{{ error() }}</p>
+        <p role="alert" class="text-sm text-danger">{{ error() }}</p>
       }
     </section>
   `,

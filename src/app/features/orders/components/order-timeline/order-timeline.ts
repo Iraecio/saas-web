@@ -9,23 +9,23 @@ import { ORDER_STATUS_LABELS } from '../../order-status.util';
   imports: [DatePipe],
   template: `
     @if (entries().length === 0) {
-      <p class="text-sm text-neutral-500">Sem histórico.</p>
+      <p class="text-sm text-muted">Sem histórico.</p>
     } @else {
-      <ol class="space-y-3 border-l border-neutral-200 pl-4 dark:border-neutral-800">
+      <ol class="space-y-3 border-l border-border pl-4">
         @for (e of entries(); track $index) {
           <li class="relative">
-            <span class="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-blue-600"></span>
+            <span class="absolute -left-[21px] top-1 h-2.5 w-2.5 rounded-full bg-brand"></span>
             <div class="flex items-center justify-between">
-              <span class="text-sm font-medium text-neutral-900 dark:text-white">
+              <span class="text-sm font-medium text-foreground">
                 {{ statusLabel(e.toStatus) }}
               </span>
-              <span class="text-xs text-neutral-500">{{ e.createdAt | date: 'short' }}</span>
+              <span class="text-xs text-muted">{{ e.createdAt | date: 'short' }}</span>
             </div>
-            <p class="text-xs text-neutral-500">
+            <p class="text-xs text-muted">
               {{ e.fromStatus ? statusLabel(e.fromStatus) + ' → ' : '' }}por {{ e.actorRole }}
             </p>
             @if (e.notes) {
-              <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{{ e.notes }}</p>
+              <p class="mt-1 text-sm text-muted">{{ e.notes }}</p>
             }
           </li>
         }

@@ -23,8 +23,8 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
   template: `
     <div class="p-6 max-w-4xl mx-auto space-y-6">
       <header>
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Gerenciador de Arquivos</h1>
-        <p class="mt-1 text-sm text-neutral-500">Upload e gestão de arquivos na plataforma</p>
+        <h1 class="text-3xl font-bold text-foreground">Gerenciador de Arquivos</h1>
+        <p class="mt-1 text-sm text-muted">Upload e gestão de arquivos na plataforma</p>
       </header>
 
       <!-- Seletor de bucket -->
@@ -35,8 +35,8 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
             class="min-h-11 px-4 py-2 text-sm rounded-lg font-medium transition-colors"
             [class]="
               selectedBucket() === b.value
-                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900'
-                : 'bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400'
+                ? 'bg-brand text-brand-foreground hover:bg-brand-hover'
+                : 'bg-surface border border-border text-foreground hover:border-border-strong'
             "
           >
             {{ b.icon }} {{ b.label }}
@@ -46,7 +46,7 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
 
       <!-- Área de upload -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border-2 border-dashed border-neutral-200 dark:border-neutral-700 p-8 text-center space-y-4"
+        class="bg-surface rounded-xl border-2 border-dashed border-border p-8 text-center space-y-4"
         [class.border-primary-400]="isDragOver()"
         (dragover)="onDragOver($event)"
         (dragleave)="isDragOver.set(false)"
@@ -55,10 +55,10 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
         @if (!uploading()) {
           <div class="space-y-3">
             <div
-              class="w-12 h-12 mx-auto rounded-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center"
+              class="w-12 h-12 mx-auto rounded-full bg-surface-subtle flex items-center justify-center"
             >
               <svg
-                class="w-6 h-6 text-neutral-400"
+                class="w-6 h-6 text-muted"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke-width="1.5"
@@ -72,19 +72,19 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
               </svg>
             </div>
             <div>
-              <p class="text-sm text-neutral-600 dark:text-neutral-400">
+              <p class="text-sm text-muted">
                 Arraste um arquivo aqui ou
                 <label class="text-primary-600 hover:underline cursor-pointer">
                   selecione do computador
                   <input type="file" class="sr-only" (change)="onFileSelected($event)" />
                 </label>
               </p>
-              <p class="text-xs text-neutral-400 mt-1">Tamanho máximo: 50MB</p>
+              <p class="text-xs text-muted mt-1">Tamanho máximo: 50MB</p>
             </div>
           </div>
         } @else {
           <div class="space-y-3">
-            <p class="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+            <p class="text-sm font-medium text-foreground">
               {{ uploadProgress() }}%
             </p>
             <div
@@ -95,17 +95,17 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
                 [style.width.%]="uploadProgress()"
               ></div>
             </div>
-            <p class="text-xs text-neutral-500">Fazendo upload...</p>
+            <p class="text-xs text-muted">Fazendo upload...</p>
           </div>
         }
 
         @if (uploadError()) {
-          <p class="text-sm text-red-500">{{ uploadError() }}</p>
+          <p class="text-sm text-danger">{{ uploadError() }}</p>
         }
         @if (uploadedFile()) {
-          <div class="p-3 bg-green-50 dark:bg-green-900/20 rounded-lg text-left">
-            <p class="text-sm font-medium text-green-800 dark:text-green-300">✓ Upload concluído</p>
-            <p class="text-xs text-green-600 dark:text-green-400 font-mono mt-0.5">
+          <div class="p-3 bg-success-subtle rounded-lg text-left">
+            <p class="text-sm font-medium text-success">✓ Upload concluído</p>
+            <p class="text-xs text-success font-mono mt-0.5">
               {{ uploadedFile()!.path }}
             </p>
           </div>
@@ -115,38 +115,38 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
       <!-- Tabela de arquivos recentes -->
       @if (recentFiles().length > 0) {
         <section
-          class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 overflow-hidden"
+          class="bg-surface rounded-xl border border-border overflow-hidden"
         >
-          <div class="px-6 py-4 border-b border-neutral-200 dark:border-neutral-800">
-            <h2 class="text-lg font-semibold text-neutral-900 dark:text-white">
+          <div class="px-6 py-4 border-b border-border">
+            <h2 class="text-lg font-semibold text-foreground">
               Arquivos recentes
             </h2>
           </div>
           <table class="w-full text-sm">
-            <thead class="bg-neutral-50 dark:bg-neutral-800">
+            <thead class="bg-surface-subtle">
               <tr>
-                <th class="text-left px-6 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-6 py-3 text-xs font-medium text-muted uppercase">
                   Caminho
                 </th>
-                <th class="text-left px-6 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-6 py-3 text-xs font-medium text-muted uppercase">
                   Tipo
                 </th>
-                <th class="text-left px-6 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-6 py-3 text-xs font-medium text-muted uppercase">
                   Tamanho
                 </th>
                 <th class="px-6 py-3"></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
+            <tbody class="divide-y divide-border">
               @for (file of recentFiles(); track file.path) {
-                <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/50">
+                <tr class="hover:bg-surface-subtle">
                   <td
-                    class="px-6 py-3 font-mono text-xs text-neutral-600 dark:text-neutral-400 max-w-xs truncate"
+                    class="px-6 py-3 font-mono text-xs text-muted max-w-xs truncate"
                   >
                     {{ file.path }}
                   </td>
-                  <td class="px-6 py-3 text-neutral-500 text-xs">{{ file.mimeType }}</td>
-                  <td class="px-6 py-3 text-neutral-500 text-xs">{{ formatSize(file.size) }}</td>
+                  <td class="px-6 py-3 text-muted text-xs">{{ file.mimeType }}</td>
+                  <td class="px-6 py-3 text-muted text-xs">{{ formatSize(file.size) }}</td>
                   <td class="px-6 py-3">
                     <div class="flex items-center justify-end gap-2">
                       <button
@@ -158,7 +158,7 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
                       </button>
                       <button
                         (click)="deleteFile(file)"
-                        class="text-xs text-red-500 hover:text-red-700"
+                        class="text-xs text-danger hover:text-danger"
                       >
                         Deletar
                       </button>
@@ -175,29 +175,29 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
       @if (signedUrl()) {
         <div class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div
-            class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-6 max-w-lg w-full space-y-4"
+            class="bg-surface rounded-2xl border border-border p-6 max-w-lg w-full space-y-4"
           >
-            <h3 class="text-lg font-bold text-neutral-900 dark:text-white">
+            <h3 class="text-lg font-bold text-foreground">
               Link temporário gerado
             </h3>
-            <p class="text-xs text-neutral-500">
+            <p class="text-xs text-muted">
               Este link expira em: {{ signedUrl()!.expiresAt | slice: 0 : 10 }}
             </p>
             <div
-              class="bg-neutral-50 dark:bg-neutral-800 rounded-lg p-3 font-mono text-xs text-neutral-700 dark:text-neutral-300 break-all"
+              class="bg-surface-subtle rounded-lg p-3 font-mono text-xs text-foreground break-all"
             >
               {{ signedUrl()!.signedUrl }}
             </div>
             <div class="flex flex-wrap gap-3 justify-end">
               <button
                 (click)="copyLink()"
-                class="px-4 py-2 text-sm bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg hover:opacity-90 transition-opacity"
+                class="px-4 py-2 text-sm rounded-lg hover:opacity-90 transition-opacity bg-brand text-brand-foreground hover:bg-brand-hover"
               >
                 {{ linkCopied() ? '✓ Copiado!' : 'Copiar link' }}
               </button>
               <button
                 (click)="signedUrl.set(null)"
-                class="px-4 py-2 text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900"
+                class="px-4 py-2 text-sm text-muted hover:text-foreground"
               >
                 Fechar
               </button>
@@ -210,10 +210,10 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
       @if (confirmDelete()) {
         <div class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div
-            class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-6 max-w-sm w-full space-y-4"
+            class="bg-surface rounded-2xl border border-border p-6 max-w-sm w-full space-y-4"
           >
-            <h3 class="text-lg font-bold text-neutral-900 dark:text-white">Confirmar exclusão</h3>
-            <p class="text-sm text-neutral-600 dark:text-neutral-400">
+            <h3 class="text-lg font-bold text-foreground">Confirmar exclusão</h3>
+            <p class="text-sm text-muted">
               Deseja excluir o arquivo
               <span class="font-mono font-medium">{{ confirmDelete()!.path }}</span
               >? Esta ação não pode ser desfeita.
@@ -221,14 +221,14 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
             <div class="flex flex-wrap gap-3 justify-end">
               <button
                 (click)="confirmDelete.set(null)"
-                class="px-4 py-2 text-sm text-neutral-600 dark:text-neutral-400"
+                class="px-4 py-2 text-sm text-muted"
               >
                 Cancelar
               </button>
               <button
                 (click)="doDelete()"
                 [disabled]="deleting()"
-                class="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 transition-colors"
+                class="px-4 py-2 text-sm bg-danger text-surface rounded-lg hover:bg-danger-hover disabled:opacity-50 transition-colors"
               >
                 {{ deleting() ? 'Excluindo...' : 'Excluir' }}
               </button>

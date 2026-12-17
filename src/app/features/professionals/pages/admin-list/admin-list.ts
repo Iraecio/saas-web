@@ -37,16 +37,16 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
       <header class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div class="max-w-2xl">
           <p
-            class="mb-2 text-xs font-semibold tracking-[.18em] text-emerald-700 dark:text-emerald-400"
+            class="mb-2 text-xs font-semibold tracking-[.18em] text-success"
           >
             OPERAÇÃO · PROFISSIONAIS
           </p>
           <h1
-            class="text-balance text-3xl font-semibold tracking-[-.035em] text-neutral-950 dark:text-neutral-50 sm:text-4xl"
+            class="text-balance text-3xl font-semibold tracking-[-.035em] text-foreground sm:text-4xl"
           >
             Profissionais, sem pontos cegos
           </h1>
-          <p class="mt-2 max-w-xl text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+          <p class="mt-2 max-w-xl text-sm leading-6 text-muted">
             Consulte contas globais e de revendas, acompanhe a operação e resolva bloqueios sem sair
             deste fluxo.
           </p>
@@ -68,11 +68,11 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
         <section aria-label="Resumo" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           @for (metric of metrics(result); track metric.label) {
             <article
-              class="rounded-2xl bg-white p-4 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800"
+              class="rounded-2xl bg-surface p-4 ring-1 ring-border"
             >
-              <p class="text-xs font-medium text-neutral-500">{{ metric.label }}</p>
+              <p class="text-xs font-medium text-muted">{{ metric.label }}</p>
               <p
-                class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-neutral-950 dark:text-white"
+                class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-foreground"
               >
                 {{ metric.value }}
               </p>
@@ -89,7 +89,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
 
       <section class="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside
-          class="hidden rounded-2xl bg-white p-5 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800 lg:block"
+          class="hidden rounded-2xl bg-surface p-5 ring-1 ring-border lg:block"
           aria-label="Filtros da listagem"
         >
           <ng-container [ngTemplateOutlet]="filterFields" />
@@ -123,7 +123,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
           @if (error()) {
             <div
               role="alert"
-              class="rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
+              class="rounded-2xl border border-danger/30 bg-danger-subtle p-5 text-sm text-danger"
             >
               <p class="font-semibold">Não foi possível carregar os profissionais</p>
               <p class="mt-1">{{ error() }}</p>
@@ -142,23 +142,23 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
             </div>
           } @else if (page()?.items?.length === 0) {
             <div
-              class="rounded-2xl border border-dashed border-neutral-300 px-6 py-14 text-center dark:border-neutral-700"
+              class="rounded-2xl border border-dashed border-border px-6 py-14 text-center"
             >
-              <p class="font-semibold text-neutral-900 dark:text-white">
+              <p class="font-semibold text-foreground">
                 Nenhum profissional corresponde aos filtros
               </p>
-              <p class="mt-1 text-sm text-neutral-500">
+              <p class="mt-1 text-sm text-muted">
                 Revise a busca ou limpe os filtros selecionados.
               </p>
               <button class="btn-secondary mt-5" (click)="clearFilters()">Limpar filtros</button>
             </div>
           } @else {
             <div
-              class="hidden overflow-hidden rounded-2xl ring-1 ring-neutral-200/80 dark:ring-neutral-800 md:block"
+              class="hidden overflow-hidden rounded-2xl ring-1 ring-border md:block"
             >
               <table class="w-full text-left text-sm">
                 <thead
-                  class="bg-neutral-100/80 text-xs text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400"
+                  class="bg-surface-subtle text-xs text-muted"
                 >
                   <tr>
                     <th class="px-5 py-3 font-medium">Profissional</th>
@@ -169,24 +169,24 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
                   </tr>
                 </thead>
                 <tbody
-                  class="divide-y divide-neutral-200 bg-white dark:divide-neutral-800 dark:bg-neutral-950"
+                  class="divide-y divide-border bg-surface"
                 >
                   @for (item of page()!.items; track item.userId) {
-                    <tr class="transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-900/70">
+                    <tr class="transition-colors hover:bg-surface-subtle">
                       <td class="px-5 py-4">
                         <div class="flex items-center gap-3">
                           <div
-                            class="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-100 font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                            class="grid size-10 shrink-0 place-items-center rounded-xl bg-success-subtle font-semibold text-success"
                           >
                             {{ initials(item.name) }}
                           </div>
                           <div class="min-w-0">
                             <a
-                              class="font-semibold text-neutral-950 hover:underline dark:text-white"
+                              class="font-semibold text-foreground hover:underline"
                               [routerLink]="[item.userId]"
                               >{{ item.name }}</a
                             >
-                            <p class="truncate text-xs text-neutral-500">
+                            <p class="truncate text-xs text-muted">
                               {{ item.email || item.userId }}
                             </p>
                           </div>
@@ -194,7 +194,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
                       </td>
                       <td class="px-4 py-4">
                         <p>{{ roleLabel(item) }}</p>
-                        <p class="text-xs text-neutral-500">{{ scopeLabel(item) }}</p>
+                        <p class="text-xs text-muted">{{ scopeLabel(item) }}</p>
                       </td>
                       <td class="px-4 py-4">
                         <span
@@ -207,13 +207,13 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
                           ></span
                           >{{ item.accountStatus === 'ACTIVE' ? 'Ativa' : 'Bloqueada' }}</span
                         >
-                        <p class="mt-1 text-xs text-neutral-500">
+                        <p class="mt-1 text-xs text-muted">
                           {{ item.verificationStatus || 'Sem verificação' }}
                         </p>
                       </td>
                       <td class="px-4 py-4 tabular-nums">
                         <p>{{ item.activeOrders || 0 }} pedidos ativos</p>
-                        <p class="text-xs text-neutral-500">
+                        <p class="text-xs text-muted">
                           {{ (item.walletBalanceCents || 0) / 100 | currency: 'BRL' }}
                         </p>
                       </td>
@@ -233,19 +233,19 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
             <div class="grid gap-3 md:hidden">
               @for (item of page()!.items; track item.userId) {
                 <article
-                  class="rounded-2xl bg-white p-5 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800"
+                  class="rounded-2xl bg-surface p-5 ring-1 ring-border"
                 >
                   <div class="flex items-start gap-3">
                     <div
-                      class="grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-100 font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                      class="grid size-11 shrink-0 place-items-center rounded-xl bg-success-subtle font-semibold text-success"
                     >
                       {{ initials(item.name) }}
                     </div>
                     <div class="min-w-0 flex-1">
-                      <h2 class="truncate font-semibold text-neutral-950 dark:text-white">
+                      <h2 class="truncate font-semibold text-foreground">
                         {{ item.name }}
                       </h2>
-                      <p class="text-sm text-neutral-500">
+                      <p class="text-sm text-muted">
                         {{ roleLabel(item) }} · {{ scopeLabel(item) }}
                       </p>
                     </div>
@@ -257,14 +257,14 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
                     >
                   </div>
                   <dl
-                    class="my-4 grid grid-cols-2 gap-3 border-y border-neutral-200 py-4 text-sm dark:border-neutral-800"
+                    class="my-4 grid grid-cols-2 gap-3 border-y border-border py-4 text-sm"
                   >
                     <div>
-                      <dt class="text-xs text-neutral-500">Pedidos ativos</dt>
+                      <dt class="text-xs text-muted">Pedidos ativos</dt>
                       <dd class="mt-1 font-semibold tabular-nums">{{ item.activeOrders || 0 }}</dd>
                     </div>
                     <div>
-                      <dt class="text-xs text-neutral-500">Verificação</dt>
+                      <dt class="text-xs text-muted">Verificação</dt>
                       <dd class="mt-1 font-semibold">
                         {{ item.verificationStatus || 'Pendente' }}
                       </dd>
@@ -280,7 +280,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
             </div>
 
             <nav class="flex items-center justify-between pt-2" aria-label="Paginação">
-              <p class="text-sm text-neutral-500">{{ page()!.total }} profissionais</p>
+              <p class="text-sm text-muted">{{ page()!.total }} profissionais</p>
               <div class="flex gap-2">
                 <button
                   class="btn-secondary min-h-11"
@@ -308,7 +308,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
         (click)="filtersOpen.set(false)"
       ></div>
       <aside
-        class="fixed inset-y-0 right-0 z-50 w-[min(90vw,22rem)] overflow-y-auto bg-white p-6 shadow-2xl dark:bg-neutral-950 lg:hidden"
+        class="fixed inset-y-0 right-0 z-50 w-[min(90vw,22rem)] overflow-y-auto bg-surface p-6 shadow-2xl lg:hidden"
         role="dialog"
         aria-modal="true"
         aria-label="Filtros"
@@ -363,7 +363,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
           </select>
         </div>
         <button
-          class="w-full text-left text-sm font-semibold text-neutral-600 underline underline-offset-4 dark:text-neutral-300"
+          class="w-full text-left text-sm font-semibold text-muted underline underline-offset-4"
           (click)="clearFilters()"
         >
           Limpar todos os filtros

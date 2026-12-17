@@ -22,40 +22,40 @@ import { UserPermission } from '../../../../core/models/user.model';
       <header class="flex items-center gap-4">
         <a
           [routerLink]="['../../', userId()]"
-          class="text-neutral-500 hover:text-white transition-colors"
+          class="text-muted hover:text-white transition-colors"
           >← Voltar</a
         >
         <div>
-          <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Permissões do usuário</h1>
-          <p class="text-sm text-neutral-500 mt-1">ID: {{ userId() }}</p>
+          <h1 class="text-3xl font-bold text-foreground">Permissões do usuário</h1>
+          <p class="text-sm text-muted mt-1">ID: {{ userId() }}</p>
         </div>
       </header>
 
       <!-- Lista de permissões ativas -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6"
+        class="bg-surface rounded-xl border border-border p-6"
       >
-        <h2 class="text-lg font-semibold text-neutral-900 dark:text-white mb-4">
+        <h2 class="text-lg font-semibold text-foreground mb-4">
           Permissões ativas
         </h2>
 
         @if (loading()) {
           <div class="flex justify-center py-8">
             <div
-              class="w-5 h-5 border-2 border-neutral-400 border-t-transparent rounded-full animate-spin"
+              class="w-5 h-5 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
             ></div>
           </div>
         } @else if (permissions().length === 0) {
-          <p class="text-neutral-500 text-sm py-4 text-center">Nenhuma permissão concedida.</p>
+          <p class="text-muted text-sm py-4 text-center">Nenhuma permissão concedida.</p>
         } @else {
-          <div class="divide-y divide-neutral-200 dark:divide-neutral-800">
+          <div class="divide-y divide-border">
             @for (perm of permissions(); track perm.id) {
               <div class="py-3 flex items-center justify-between">
                 <div>
-                  <span class="font-mono text-sm text-neutral-900 dark:text-white">{{
+                  <span class="font-mono text-sm text-foreground">{{
                     perm.permissionName
                   }}</span>
-                  <p class="text-xs text-neutral-500 mt-0.5">
+                  <p class="text-xs text-muted mt-0.5">
                     Concedida em {{ perm.grantedAt | date: 'dd/MM/yyyy' }}
                     @if (perm.expiresAt) {
                       · Expira {{ perm.expiresAt | date: 'dd/MM/yyyy' }}
@@ -64,7 +64,7 @@ import { UserPermission } from '../../../../core/models/user.model';
                 </div>
                 <button
                   (click)="revoke(perm.permissionName)"
-                  class="text-xs text-red-500 hover:text-red-700 transition-colors px-2 py-1 rounded hover:bg-red-50 dark:hover:bg-red-900/20"
+                  class="text-xs text-danger hover:text-danger transition-colors px-2 py-1 rounded hover:bg-danger-subtle"
                 >
                   Revogar
                 </button>
@@ -76,15 +76,15 @@ import { UserPermission } from '../../../../core/models/user.model';
 
       <!-- Formulário para conceder permissão -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6"
+        class="bg-surface rounded-xl border border-border p-6"
       >
-        <h2 class="text-lg font-semibold text-neutral-900 dark:text-white mb-4">
+        <h2 class="text-lg font-semibold text-foreground mb-4">
           Conceder permissão
         </h2>
 
         <form [formGroup]="form" (ngSubmit)="grant()" class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+            <label class="block text-sm font-medium text-foreground mb-1">
               Nome da permissão
             </label>
             <input
@@ -95,17 +95,17 @@ import { UserPermission } from '../../../../core/models/user.model';
             />
           </div>
           <div>
-            <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1">
+            <label class="block text-sm font-medium text-foreground mb-1">
               Data de expiração (opcional)
             </label>
             <input type="date" formControlName="expiresAt" class="form-input w-full" />
           </div>
 
           @if (grantError()) {
-            <p class="text-sm text-red-500">{{ grantError() }}</p>
+            <p class="text-sm text-danger">{{ grantError() }}</p>
           }
           @if (grantSuccess()) {
-            <p class="text-sm text-green-600 dark:text-green-400">
+            <p class="text-sm text-success">
               ✓ Permissão concedida com sucesso
             </p>
           }
@@ -114,7 +114,7 @@ import { UserPermission } from '../../../../core/models/user.model';
             <button
               type="submit"
               [disabled]="form.invalid || granting()"
-              class="px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
+              class="px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity bg-brand text-brand-foreground hover:bg-brand-hover"
             >
               {{ granting() ? 'Concedendo...' : 'Conceder permissão' }}
             </button>

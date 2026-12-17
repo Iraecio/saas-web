@@ -12,20 +12,20 @@ import { ServiceScope } from '../../../../core/models/service.model';
       (click)="close.emit()"
     >
       <div
-        class="w-full max-w-md space-y-4 rounded-xl bg-white p-6 dark:bg-neutral-900"
+        class="w-full max-w-md space-y-4 rounded-xl bg-surface p-6"
         (click)="$event.stopPropagation()"
       >
-        <h2 class="text-lg font-semibold text-neutral-900 dark:text-white">
+        <h2 class="text-lg font-semibold text-foreground">
           Definir escopo — {{ professional().name }}
         </h2>
 
         @if (isAdmin()) {
-          <p class="text-sm text-neutral-500">
+          <p class="text-sm text-muted">
             Como administrador, você classifica este profissional como <strong>Global</strong> (da
             plataforma).
           </p>
         } @else {
-          <p class="text-sm text-neutral-500">
+          <p class="text-sm text-muted">
             Como revenda, você vincula este profissional como <strong>Particular</strong> da sua
             rede.
           </p>

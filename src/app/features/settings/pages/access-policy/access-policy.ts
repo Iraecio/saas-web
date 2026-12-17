@@ -129,7 +129,7 @@ interface ManagedUser {
       }
 
       @if (error()) {
-        <p role="alert" class="text-sm text-red-600 dark:text-red-400">{{ error() }}</p>
+        <p role="alert" class="text-sm text-danger">{{ error() }}</p>
       }
       @if (status()) {
         <p role="status" class="text-sm">{{ status() }}</p>

@@ -19,8 +19,8 @@ import { VoiceProfile } from '../../../../core/models/profile.model';
   template: `
     <div class="p-6 max-w-2xl mx-auto space-y-8">
       <header>
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Perfil de Locutor</h1>
-        <p class="mt-1 text-sm text-neutral-500">
+        <h1 class="text-3xl font-bold text-foreground">Perfil de Locutor</h1>
+        <p class="mt-1 text-sm text-muted">
           Configure suas informações profissionais de locução
         </p>
       </header>
@@ -28,16 +28,16 @@ import { VoiceProfile } from '../../../../core/models/profile.model';
       @if (loading()) {
         <div class="flex justify-center py-12">
           <div
-            class="w-6 h-6 border-2 border-neutral-400 border-t-transparent rounded-full animate-spin"
+            class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
           ></div>
         </div>
       } @else {
         <section
-          class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6"
+          class="bg-surface rounded-xl border border-border p-6"
         >
           <form [formGroup]="form" (ngSubmit)="save()" class="space-y-5">
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >Bio</label
               >
               <textarea
@@ -49,7 +49,7 @@ import { VoiceProfile } from '../../../../core/models/profile.model';
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >Idiomas (separados por vírgula)</label
               >
               <input
@@ -61,7 +61,7 @@ import { VoiceProfile } from '../../../../core/models/profile.model';
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >Estilos de voz (separados por vírgula)</label
               >
               <input
@@ -73,7 +73,7 @@ import { VoiceProfile } from '../../../../core/models/profile.model';
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >URL de amostra de áudio</label
               >
               <input
@@ -85,19 +85,19 @@ import { VoiceProfile } from '../../../../core/models/profile.model';
             </div>
 
             @if (saveSuccess()) {
-              <p class="text-sm text-green-600 dark:text-green-400">
+              <p class="text-sm text-success">
                 ✓ Perfil de locutor atualizado
               </p>
             }
             @if (saveError()) {
-              <p class="text-sm text-red-500">{{ saveError() }}</p>
+              <p class="text-sm text-danger">{{ saveError() }}</p>
             }
 
             <div class="flex justify-end">
               <button
                 type="submit"
                 [disabled]="saving()"
-                class="px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
+                class="px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity bg-brand text-brand-foreground hover:bg-brand-hover"
               >
                 {{ saving() ? 'Salvando...' : 'Salvar' }}
               </button>

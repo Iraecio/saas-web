@@ -23,11 +23,11 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
     <div class="page-root mx-auto max-w-[1600px] space-y-5 p-4 sm:p-6 lg:p-8">
       <header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
             Operações
           </p>
           <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Gestão de pedidos</h1>
-          <p class="mt-1 max-w-2xl text-sm text-neutral-500 dark:text-neutral-400">
+          <p class="mt-1 max-w-2xl text-sm text-muted">
             Visão global dos pedidos, clientes, profissionais, valores e prazos.
           </p>
         </div>
@@ -43,26 +43,26 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
 
       <section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumo da consulta">
         <article class="card !p-4">
-          <p class="text-xs text-neutral-500">Resultados</p>
+          <p class="text-xs text-muted">Resultados</p>
           <p class="mt-2 text-2xl font-semibold">{{ page()?.total ?? '—' }}</p>
         </article>
         <article class="card !p-4">
-          <p class="text-xs text-neutral-500">Nesta página</p>
+          <p class="text-xs text-muted">Nesta página</p>
           <p class="mt-2 text-2xl font-semibold">{{ page()?.items?.length ?? '—' }}</p>
         </article>
         <article class="card !p-4">
-          <p class="text-xs text-neutral-500">Em atraso</p>
+          <p class="text-xs text-muted">Em atraso</p>
           <p class="mt-2 text-2xl font-semibold">{{ overdueCount() }}</p>
         </article>
         <article class="card !p-4">
-          <p class="text-xs text-neutral-500">Selecionados</p>
+          <p class="text-xs text-muted">Selecionados</p>
           <p class="mt-2 text-2xl font-semibold">{{ selected().size }}</p>
         </article>
       </section>
 
       @if (!online()) {
         <div
-          class="rounded-md border border-neutral-400 bg-neutral-100 px-4 py-3 text-sm dark:bg-neutral-800"
+          class="rounded-md border border-border-strong bg-surface-subtle px-4 py-3 text-sm"
           role="status"
         >
           Sem conexão. Os filtros foram preservados; tente novamente quando a conexão voltar.
@@ -135,7 +135,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
               [(ngModel)]="draft.endDate"
           /></label>
           <label
-            class="flex min-h-11 items-center gap-2 self-end rounded-md border border-neutral-300 px-3 dark:border-neutral-700"
+            class="flex min-h-11 items-center gap-2 self-end rounded-md border border-border px-3"
           >
             <input type="checkbox" name="overdue" [(ngModel)]="draft.overdue" /><span
               class="text-sm"
@@ -160,7 +160,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
 
       @if (selected().size > 0) {
         <section
-          class="sticky top-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-md bg-neutral-900 px-4 py-3 text-white shadow-lg dark:bg-white dark:text-neutral-900"
+          class="sticky top-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-md px-4 py-3 shadow-lg bg-brand text-brand-foreground hover:bg-brand-hover"
           aria-live="polite"
         >
           <p class="text-sm font-medium">{{ selected().size }} pedido(s) selecionado(s)</p>
@@ -191,7 +191,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
       } @else if (error()) {
         <section class="card py-12 text-center" role="alert">
           <h2 class="font-semibold">Não foi possível carregar os pedidos</h2>
-          <p class="mt-2 text-sm text-neutral-500">{{ error() }}</p>
+          <p class="mt-2 text-sm text-muted">{{ error() }}</p>
           <button class="btn-secondary mt-5" type="button" (click)="reload()">
             Tentar novamente
           </button>
@@ -199,7 +199,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
       } @else if (page()?.items?.length === 0) {
         <section class="card py-14 text-center">
           <h2 class="font-semibold">Nenhum pedido encontrado</h2>
-          <p class="mt-2 text-sm text-neutral-500">
+          <p class="mt-2 text-sm text-muted">
             Ajuste a busca ou limpe os filtros selecionados.
           </p>
           <button class="btn-secondary mt-5" type="button" (click)="clearFilters()">
@@ -208,14 +208,14 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
         </section>
       } @else {
         @if (loading()) {
-          <p class="text-xs text-neutral-500" role="status">Atualizando resultados…</p>
+          <p class="text-xs text-muted" role="status">Atualizando resultados…</p>
         }
         <section
-          class="hidden overflow-hidden rounded-md border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 lg:block"
+          class="hidden overflow-hidden rounded-md border border-border bg-surface lg:block"
         >
           <table class="w-full text-left text-sm">
             <thead
-              class="border-b border-neutral-200 bg-neutral-50 text-xs text-neutral-500 dark:border-neutral-800 dark:bg-neutral-950"
+              class="border-b border-border bg-surface-subtle text-xs text-muted"
             >
               <tr>
                 <th class="w-12 px-4 py-3">
@@ -236,9 +236,9 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
                 <th class="px-4 py-3"><span class="sr-only">Ações</span></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
+            <tbody class="divide-y divide-border">
               @for (order of page()?.items; track order.id) {
-                <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/40">
+                <tr class="hover:bg-surface-subtle">
                   <td class="px-4 py-4">
                     <input
                       type="checkbox"
@@ -254,13 +254,13 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
                       [queryParams]="{ return: currentUrl() }"
                       >#{{ shortId(order.id) }}</a
                     >
-                    <p class="mt-1 text-xs text-neutral-500">
+                    <p class="mt-1 text-xs text-muted">
                       {{ order.createdAt | date: 'dd/MM/yy HH:mm' }}
                     </p>
                   </td>
                   <td class="px-4 py-4">
                     <p class="font-medium">{{ order.client.name }}</p>
-                    <p class="max-w-48 truncate text-xs text-neutral-500">
+                    <p class="max-w-48 truncate text-xs text-muted">
                       {{ order.client.email }}
                     </p>
                   </td>
@@ -276,7 +276,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
                       }}</span
                     >
                     @if (isOverdue(order)) {
-                      <p class="text-xs text-red-700">Atrasado</p>
+                      <p class="text-xs text-danger">Atrasado</p>
                     }
                   </td>
                   <td class="px-4 py-4">
@@ -313,7 +313,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
                       [routerLink]="['/admin/orders/manage', order.id]"
                       >#{{ shortId(order.id) }}</a
                     >
-                    <p class="text-xs text-neutral-500">
+                    <p class="text-xs text-muted">
                       {{ order.createdAt | date: 'dd/MM/yy HH:mm' }}
                     </p>
                   </div>
@@ -322,19 +322,19 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
               </div>
               <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <p class="text-xs text-neutral-500">Cliente</p>
+                  <p class="text-xs text-muted">Cliente</p>
                   <p class="truncate font-medium">{{ order.client.name }}</p>
                 </div>
                 <div>
-                  <p class="text-xs text-neutral-500">Créditos</p>
+                  <p class="text-xs text-muted">Créditos</p>
                   <p class="font-medium">{{ credits(order) }}</p>
                 </div>
                 <div>
-                  <p class="text-xs text-neutral-500">Profissional</p>
+                  <p class="text-xs text-muted">Profissional</p>
                   <p class="truncate">{{ professionals(order) }}</p>
                 </div>
                 <div>
-                  <p class="text-xs text-neutral-500">Prazo</p>
+                  <p class="text-xs text-muted">Prazo</p>
                   <p [class.text-red-700]="isOverdue(order)">
                     {{ deadline(order) ? (deadline(order) | date: 'dd/MM/yy') : 'Sem prazo' }}
                     {{ isOverdue(order) ? '· Atrasado' : '' }}
@@ -354,7 +354,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
           class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
           aria-label="Paginação"
         >
-          <p class="text-sm text-neutral-500">
+          <p class="text-sm text-muted">
             Página {{ page()?.page }} de {{ page()?.totalPages || 1 }} ·
             {{ page()?.total }} resultado(s)
           </p>

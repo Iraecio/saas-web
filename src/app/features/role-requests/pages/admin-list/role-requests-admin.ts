@@ -25,8 +25,8 @@ const ROLE_LABEL: Record<string, string> = {
   template: `
     <div class="p-6 space-y-6">
       <header>
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Solicitações de Papel</h1>
-        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+        <h1 class="text-3xl font-bold text-foreground">Solicitações de Papel</h1>
+        <p class="mt-1 text-sm text-muted">
           Aprove ou rejeite pedidos de mudança de papel
         </p>
       </header>
@@ -55,69 +55,69 @@ const ROLE_LABEL: Record<string, string> = {
       @if (loading()) {
         <div class="flex justify-center py-12">
           <div
-            class="h-8 w-8 animate-spin rounded-full border-2 border-violet-600 border-t-transparent"
+            class="h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent"
           ></div>
         </div>
       } @else if (requests().length === 0) {
         <div
-          class="rounded-xl border-2 border-dashed border-neutral-200 bg-white p-12 text-center dark:border-neutral-700 dark:bg-neutral-800"
+          class="rounded-xl border-2 border-dashed border-border bg-surface p-12 text-center"
         >
           <div class="text-5xl">📭</div>
-          <h2 class="mt-4 text-lg font-semibold text-neutral-900 dark:text-white">
+          <h2 class="mt-4 text-lg font-semibold text-foreground">
             Nenhuma solicitação {{ statusFilterLabel() }}
           </h2>
         </div>
       } @else {
         <div
-          class="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-800 dark:ring-neutral-700"
+          class="overflow-hidden rounded-xl bg-surface shadow-sm ring-1 ring-border"
         >
-          <table class="min-w-full divide-y divide-neutral-200 dark:divide-neutral-700">
-            <thead class="bg-neutral-50 dark:bg-neutral-900">
+          <table class="min-w-full divide-y divide-border">
+            <thead class="bg-surface-subtle">
               <tr>
                 <th
-                  class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500"
+                  class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted"
                 >
                   Usuário
                 </th>
                 <th
-                  class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500"
+                  class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted"
                 >
                   Papel
                 </th>
                 <th
-                  class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500"
+                  class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted"
                 >
                   Data
                 </th>
                 <th
-                  class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-neutral-500"
+                  class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted"
                 >
                   Status
                 </th>
                 <th
-                  class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-neutral-500"
+                  class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-muted"
                 >
                   Ações
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-neutral-100 dark:divide-neutral-700">
+            <tbody class="divide-y divide-border">
               @for (req of requests(); track req.id) {
-                <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-700/50">
+                <tr class="hover:bg-surface-subtle">
                   <td class="px-5 py-4 text-sm">
-                    <p class="font-medium text-neutral-900 dark:text-white">
+                    <p class="font-medium text-foreground">
                       {{ req.user?.name || req.user?.email }}
                     </p>
-                    <p class="text-xs text-neutral-500">{{ req.user?.email }}</p>
+                    <p class="text-xs text-muted">{{ req.user?.email }}</p>
                   </td>
                   <td class="px-5 py-4 text-sm">
                     <span
-                      class="rounded-md bg-violet-50 px-2 py-1 text-xs font-medium text-violet-700 dark:bg-violet-900/20 dark:text-violet-400"
+                      class="rounded-md bg-brand-subtle px-2 py-1 text-xs font-medium text-brand"
                     >
                       {{ roleLabel(req.requestedRole) }}
                     </span>
                   </td>
-                  <td class="px-5 py-4 text-sm text-neutral-600 dark:text-neutral-400">
+                  <td class="px-5 py-4 text-sm text-muted">
                     {{ formatDate(req.createdAt) }}
                   </td>
                   <td class="px-5 py-4 text-sm">
@@ -131,7 +131,7 @@ const ROLE_LABEL: Record<string, string> = {
                   <td class="px-5 py-4 text-right text-sm">
                     <button
                       (click)="openDetails(req)"
-                      class="rounded-lg bg-blue-100 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-200 transition"
+                      class="rounded-lg bg-brand-subtle px-3 py-1.5 text-xs font-semibold text-brand hover:bg-brand-subtle transition"
                     >
                       Ver detalhes
                     </button>
@@ -150,21 +150,21 @@ const ROLE_LABEL: Record<string, string> = {
           (click)="closeDetails()"
         >
           <div
-            class="w-full max-w-2xl rounded-xl bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto dark:bg-neutral-800"
+            class="w-full max-w-2xl rounded-xl bg-surface p-6 shadow-2xl max-h-[90vh] overflow-y-auto"
             (click)="$event.stopPropagation()"
           >
             <div class="flex items-start justify-between">
               <div>
-                <h2 class="text-xl font-bold text-neutral-900 dark:text-white">
+                <h2 class="text-xl font-bold text-foreground">
                   Solicitação para {{ roleLabel(req.requestedRole) }}
                 </h2>
-                <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+                <p class="mt-1 text-sm text-muted">
                   {{ req.user?.name || '' }} · {{ req.user?.email }}
                 </p>
               </div>
               <button
                 (click)="closeDetails()"
-                class="rounded-lg p-2 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-700"
+                class="rounded-lg p-2 text-muted hover:bg-surface-subtle"
               >
                 ✕
               </button>
@@ -172,20 +172,20 @@ const ROLE_LABEL: Record<string, string> = {
 
             <div class="mt-6 space-y-4">
               <div>
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
                   Justificativa
                 </h3>
-                <p class="mt-1 text-sm text-neutral-700 dark:text-neutral-300">
+                <p class="mt-1 text-sm text-foreground">
                   {{ req.justification }}
                 </p>
               </div>
 
               @if (req.portfolioNotes) {
                 <div>
-                  <h3 class="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
                     Notas de Portfólio
                   </h3>
-                  <p class="mt-1 text-sm text-neutral-700 dark:text-neutral-300">
+                  <p class="mt-1 text-sm text-foreground">
                     {{ req.portfolioNotes }}
                   </p>
                 </div>
@@ -193,13 +193,13 @@ const ROLE_LABEL: Record<string, string> = {
 
               @if (req.voiceStyles && req.voiceStyles.length > 0) {
                 <div>
-                  <h3 class="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
                     Estilos de voz
                   </h3>
                   <div class="mt-2 flex flex-wrap gap-2">
                     @for (style of req.voiceStyles; track style) {
                       <span
-                        class="rounded-md bg-violet-50 px-2 py-1 text-xs text-violet-700 dark:bg-violet-900/20 dark:text-violet-400"
+                        class="rounded-md bg-brand-subtle px-2 py-1 text-xs text-brand"
                       >
                         {{ style }}
                       </span>
@@ -210,10 +210,10 @@ const ROLE_LABEL: Record<string, string> = {
 
               @if (req.companyName) {
                 <div>
-                  <h3 class="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
                     Empresa
                   </h3>
-                  <p class="mt-1 text-sm text-neutral-700 dark:text-neutral-300">
+                  <p class="mt-1 text-sm text-foreground">
                     {{ req.companyName }}
                   </p>
                 </div>
@@ -221,17 +221,17 @@ const ROLE_LABEL: Record<string, string> = {
 
               @if (req.specialty) {
                 <div>
-                  <h3 class="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
                     Especialidade
                   </h3>
-                  <p class="mt-1 text-sm text-neutral-700 dark:text-neutral-300">
+                  <p class="mt-1 text-sm text-foreground">
                     {{ req.specialty }}
                   </p>
                 </div>
               }
 
-              <div class="border-t border-neutral-200 pt-4 dark:border-neutral-700">
-                <p class="text-xs text-neutral-500">
+              <div class="border-t border-border pt-4">
+                <p class="text-xs text-muted">
                   Criada em {{ formatDate(req.createdAt) }}
                   @if (req.reviewedAt) {
                     · Revisada em {{ formatDate(req.reviewedAt) }}
@@ -240,8 +240,8 @@ const ROLE_LABEL: Record<string, string> = {
               </div>
 
               @if (req.status === 'REJECTED' && req.rejectionReason) {
-                <div class="rounded-lg bg-red-50 p-3 dark:bg-red-900/20">
-                  <p class="text-sm text-red-700 dark:text-red-400">
+                <div class="rounded-lg bg-danger-subtle p-3">
+                  <p class="text-sm text-danger">
                     <strong>Motivo da rejeição:</strong> {{ req.rejectionReason }}
                   </p>
                 </div>
@@ -249,10 +249,10 @@ const ROLE_LABEL: Record<string, string> = {
             </div>
 
             @if (req.status === 'PENDING') {
-              <div class="mt-6 border-t border-neutral-200 pt-6 dark:border-neutral-700">
+              <div class="mt-6 border-t border-border pt-6">
                 @if (showRejectForm()) {
                   <div class="space-y-3">
-                    <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                    <label class="block text-sm font-medium text-foreground">
                       Motivo da rejeição (opcional)
                     </label>
                     <textarea
@@ -260,19 +260,19 @@ const ROLE_LABEL: Record<string, string> = {
                       rows="3"
                       name="reason"
                       placeholder="Explique brevemente o motivo..."
-                      class="w-full rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                      class="w-full rounded-lg border border-border bg-surface-subtle px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand dark:text-white"
                     ></textarea>
                     <div class="flex justify-end gap-2">
                       <button
                         (click)="cancelReject()"
-                        class="rounded-lg px-4 py-2 text-sm font-semibold text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-700"
+                        class="rounded-lg px-4 py-2 text-sm font-semibold text-muted hover:bg-surface-subtle"
                       >
                         Cancelar
                       </button>
                       <button
                         (click)="confirmReject(req)"
                         [disabled]="actionLoading()"
-                        class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+                        class="rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-surface hover:bg-danger-hover disabled:opacity-50"
                       >
                         Confirmar Rejeição
                       </button>
@@ -281,7 +281,7 @@ const ROLE_LABEL: Record<string, string> = {
                 } @else {
                   @if (actionError()) {
                     <div
-                      class="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400"
+                      class="mb-3 rounded-lg bg-danger-subtle p-3 text-sm text-danger"
                     >
                       {{ actionError() }}
                     </div>
@@ -289,14 +289,14 @@ const ROLE_LABEL: Record<string, string> = {
                   <div class="flex justify-end gap-2">
                     <button
                       (click)="startReject()"
-                      class="rounded-lg bg-red-100 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-200 dark:bg-red-900/20 dark:text-red-400"
+                      class="rounded-lg bg-danger-subtle px-4 py-2 text-sm font-semibold text-danger hover:bg-danger-subtle"
                     >
                       ❌ Rejeitar
                     </button>
                     <button
                       (click)="approve(req)"
                       [disabled]="actionLoading()"
-                      class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                      class="rounded-lg bg-success px-4 py-2 text-sm font-semibold text-surface hover:bg-success disabled:opacity-50"
                     >
                       ✅ Aprovar
                     </button>
@@ -434,12 +434,12 @@ export class RoleRequestsAdminComponent implements OnInit {
 
   protected statusBadgeClass(status: string): string {
     if (status === 'PENDING')
-      return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400';
+      return 'bg-warning-subtle text-warning';
     if (status === 'APPROVED')
-      return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400';
+      return 'bg-success-subtle text-success';
     if (status === 'REJECTED')
-      return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
-    return 'bg-neutral-100 text-neutral-700';
+      return 'bg-danger-subtle text-danger';
+    return 'bg-surface-subtle text-foreground';
   }
 
   protected formatDate(date: string): string {

@@ -18,7 +18,7 @@ import { CreditSale, PaginatedResult } from '../../../../core/models/reseller-cr
       /><button class="btn-primary" (click)="sell()">Vender</button>
     </div>
     @if (error()) {
-      <p class="text-red-600">{{ error() }}</p>
+      <p class="text-danger">{{ error() }}</p>
     }
     <div class="card">
       <table class="w-full">

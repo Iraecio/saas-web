@@ -15,7 +15,7 @@ import { OrderAdminService } from '../../services/order-admin';
     <div class="page-root mx-auto max-w-7xl space-y-5 p-4 sm:p-6 lg:p-8">
       <nav aria-label="Breadcrumb">
         <a
-          class="text-sm text-neutral-500 underline-offset-4 hover:underline"
+          class="text-sm text-muted underline-offset-4 hover:underline"
           routerLink="/admin/orders/manage"
           >← Gestão de pedidos</a
         >
@@ -28,21 +28,21 @@ import { OrderAdminService } from '../../services/order-admin';
       } @else if (error()) {
         <section class="card py-14 text-center" role="alert">
           <h1 class="text-xl font-semibold">Pedido indisponível</h1>
-          <p class="mt-2 text-sm text-neutral-500">{{ error() }}</p>
+          <p class="mt-2 text-sm text-muted">{{ error() }}</p>
           <button class="btn-secondary mt-5" type="button" (click)="load()">
             Tentar novamente
           </button>
         </section>
       } @else if (order(); as current) {
         <header
-          class="flex flex-col gap-4 border-b border-neutral-200 pb-5 dark:border-neutral-800 md:flex-row md:items-end md:justify-between"
+          class="flex flex-col gap-4 border-b border-border pb-5 md:flex-row md:items-end md:justify-between"
         >
           <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">Pedido</p>
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-muted">Pedido</p>
             <h1 class="mt-1 font-mono text-2xl font-semibold sm:text-3xl">
               #{{ shortId(current.id) }}
             </h1>
-            <p class="mt-2 text-sm text-neutral-500">
+            <p class="mt-2 text-sm text-muted">
               Criado em {{ current.createdAt | date: 'dd/MM/yyyy HH:mm' }} · Atualizado em
               {{ current.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
             </p>
@@ -59,29 +59,29 @@ import { OrderAdminService } from '../../services/order-admin';
 
         <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumo do pedido">
           <article class="card !p-4">
-            <p class="text-xs text-neutral-500">Cliente</p>
+            <p class="text-xs text-muted">Cliente</p>
             <p class="mt-2 font-semibold">{{ current.client.name }}</p>
-            <p class="truncate text-xs text-neutral-500">{{ current.client.email }}</p>
+            <p class="truncate text-xs text-muted">{{ current.client.email }}</p>
           </article>
           <article class="card !p-4">
-            <p class="text-xs text-neutral-500">Origem</p>
+            <p class="text-xs text-muted">Origem</p>
             <p class="mt-2 font-semibold">{{ current.resellerId ? 'Revenda' : 'Plataforma' }}</p>
-            <p class="text-xs text-neutral-500">
+            <p class="text-xs text-muted">
               {{ current.reseller?.companyName || 'Operação direta' }}
             </p>
           </article>
           <article class="card !p-4">
-            <p class="text-xs text-neutral-500">Créditos</p>
+            <p class="text-xs text-muted">Créditos</p>
             <p class="mt-2 text-2xl font-semibold">{{ credits(current) }}</p>
-            <p class="text-xs text-neutral-500">{{ current.lineItems.length }} item(ns)</p>
+            <p class="text-xs text-muted">{{ current.lineItems.length }} item(ns)</p>
           </article>
           <article class="card !p-4">
-            <p class="text-xs text-neutral-500">Prazo mais próximo</p>
+            <p class="text-xs text-muted">Prazo mais próximo</p>
             <p class="mt-2 font-semibold" [class.text-red-700]="isOverdue(current)">
               {{ deadline(current) ? (deadline(current) | date: 'dd/MM/yyyy HH:mm') : 'Sem prazo' }}
             </p>
             @if (isOverdue(current)) {
-              <p class="text-xs font-medium text-red-700">Atrasado</p>
+              <p class="text-xs font-medium text-danger">Atrasado</p>
             }
           </article>
         </section>
@@ -90,7 +90,7 @@ import { OrderAdminService } from '../../services/order-admin';
           <div class="flex items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-semibold">Itens do pedido</h2>
-              <p class="text-sm text-neutral-500">
+              <p class="text-sm text-muted">
                 Serviços, responsáveis, valores e andamento individual.
               </p>
             </div>
@@ -98,17 +98,17 @@ import { OrderAdminService } from '../../services/order-admin';
           </div>
           <div class="mt-5 space-y-3">
             @for (item of current.lineItems; track item.id; let index = $index) {
-              <article class="rounded-md border border-neutral-200 p-4 dark:border-neutral-800">
+              <article class="rounded-md border border-border p-4">
                 <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                   <div>
-                    <p class="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-muted">
                       Item {{ index + 1 }} ·
                       {{ item.itemType === 'VOICE' ? 'Locução' : 'Produção' }}
                     </p>
                     <h3 class="mt-1 font-semibold">
                       {{ item.service?.name || 'Serviço não identificado' }}
                     </h3>
-                    <p class="mt-1 text-sm text-neutral-500">
+                    <p class="mt-1 text-sm text-muted">
                       {{ item.professional?.name || 'Profissional não atribuído'
                       }}<span class="block sm:inline">{{
                         item.professional?.email ? ' · ' + item.professional?.email : ''
@@ -121,14 +121,14 @@ import { OrderAdminService } from '../../services/order-admin';
                   </div>
                 </div>
                 <dl
-                  class="mt-4 grid gap-3 border-t border-neutral-200 pt-4 text-sm dark:border-neutral-800 sm:grid-cols-3"
+                  class="mt-4 grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-3"
                 >
                   <div>
-                    <dt class="text-xs text-neutral-500">Revisões</dt>
+                    <dt class="text-xs text-muted">Revisões</dt>
                     <dd>{{ item.revisionCount }} de {{ item.maxRevisions }}</dd>
                   </div>
                   <div>
-                    <dt class="text-xs text-neutral-500">Prazo</dt>
+                    <dt class="text-xs text-muted">Prazo</dt>
                     <dd>
                       {{
                         item.deadlineAt
@@ -138,15 +138,15 @@ import { OrderAdminService } from '../../services/order-admin';
                     </dd>
                   </div>
                   <div>
-                    <dt class="text-xs text-neutral-500">Última atualização</dt>
+                    <dt class="text-xs text-muted">Última atualização</dt>
                     <dd>
                       {{ item.updatedAt ? (item.updatedAt | date: 'dd/MM/yyyy HH:mm') : '—' }}
                     </dd>
                   </div>
                 </dl>
                 @if (item.briefing) {
-                  <div class="mt-4 rounded-md bg-neutral-50 p-3 text-sm dark:bg-neutral-950">
-                    <p class="mb-1 text-xs font-medium text-neutral-500">Briefing</p>
+                  <div class="mt-4 rounded-md bg-surface-subtle p-3 text-sm">
+                    <p class="mb-1 text-xs font-medium text-muted">Briefing</p>
                     <p class="whitespace-pre-wrap">{{ item.briefing }}</p>
                   </div>
                 }
@@ -169,7 +169,7 @@ import { OrderAdminService } from '../../services/order-admin';
           @if (current.briefing) {
             <p class="mt-3 whitespace-pre-wrap text-sm leading-6">{{ current.briefing }}</p>
           } @else {
-            <p class="mt-3 text-sm text-neutral-500">Nenhum briefing geral foi informado.</p>
+            <p class="mt-3 text-sm text-muted">Nenhum briefing geral foi informado.</p>
           }
         </section>
         <p class="sr-only" aria-live="polite">{{ announcement() }}</p>

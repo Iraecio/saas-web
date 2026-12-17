@@ -58,7 +58,7 @@ import { Order, OrderStatus, OrderType } from '../../../../core/models/order.mod
       @if (loading()) {
         <div class="flex justify-center py-12">
           <div
-            class="w-6 h-6 border-2 border-neutral-400 border-t-transparent rounded-full animate-spin"
+            class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
           ></div>
         </div>
       } @else if (orders().length === 0) {
@@ -66,7 +66,7 @@ import { Order, OrderStatus, OrderType } from '../../../../core/models/order.mod
       } @else {
         <div class="kuber-table-shell overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="bg-neutral-50 dark:bg-neutral-900 text-left text-neutral-500">
+            <thead class="bg-surface-subtle text-left text-muted">
               <tr>
                 <th class="px-4 py-3 font-medium">Pedido</th>
                 <th class="px-4 py-3 font-medium">Tipo</th>
@@ -76,10 +76,10 @@ import { Order, OrderStatus, OrderType } from '../../../../core/models/order.mod
                 <th class="px-4 py-3"></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
+            <tbody class="divide-y divide-border">
               @for (o of orders(); track o.id) {
-                <tr class="bg-white dark:bg-neutral-950">
-                  <td class="px-4 py-3 font-mono text-xs text-neutral-600 dark:text-neutral-400">
+                <tr class="bg-surface">
+                  <td class="px-4 py-3 font-mono text-xs text-muted">
                     {{ o.id.slice(0, 8) }}
                   </td>
                   <td class="px-4 py-3">{{ o.lineItems.length }} item(ns)</td>
@@ -87,7 +87,7 @@ import { Order, OrderStatus, OrderType } from '../../../../core/models/order.mod
                   <td class="px-4 py-3">{{ o.createdAt | date: 'short' }}</td>
                   <td class="px-4 py-3 text-center">
                     <span
-                      class="inline-flex rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+                      class="inline-flex rounded-full bg-surface-subtle px-2 py-0.5 text-xs text-foreground"
                     >
                       {{ label(o.status) }}
                     </span>
@@ -95,7 +95,7 @@ import { Order, OrderStatus, OrderType } from '../../../../core/models/order.mod
                   <td class="px-4 py-3 text-right">
                     <a
                       [routerLink]="['../orders', o.id]"
-                      class="text-xs text-blue-600 hover:underline dark:text-blue-400"
+                      class="text-xs text-brand hover:underline"
                       >Detalhes</a
                     >
                   </td>

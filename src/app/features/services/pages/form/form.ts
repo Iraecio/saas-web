@@ -26,10 +26,10 @@ import {
   template: `
     <div class="p-6 max-w-2xl mx-auto space-y-6">
       <header>
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-foreground">
           {{ isEdit() ? 'Editar serviço' : 'Novo serviço' }}
         </h1>
-        <p class="mt-1 text-sm text-neutral-500">
+        <p class="mt-1 text-sm text-muted">
           {{ isAdmin() ? 'Serviço global da plataforma' : 'Serviço particular da sua revenda' }}
         </p>
       </header>
@@ -84,7 +84,7 @@ import {
 
         @if (isEdit() && criticalChanged()) {
           <div
-            class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-300"
+            class="rounded-lg border border-warning/30 bg-warning-subtle p-3 text-sm text-warning"
           >
             Você alterou campos que afetam o serviço (custo, repasse, revisões ou duração). A mudança afetará
             <strong>novos pedidos</strong>. Ao salvar, a confirmação de impacto será enviada.

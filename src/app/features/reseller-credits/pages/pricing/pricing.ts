@@ -269,17 +269,17 @@ interface PendingConfirmation {
       [attr.aria-busy]="loading()"
     >
       <header
-        class="flex flex-col gap-5 border-b border-neutral-200 pb-6 dark:border-neutral-800 sm:flex-row sm:items-end sm:justify-between"
+        class="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between"
       >
         <div>
-          <p class="text-sm font-medium text-neutral-500 dark:text-neutral-400">
+          <p class="text-sm font-medium text-muted">
             Créditos de revenda
           </p>
           <h1 class="mt-1 text-3xl font-black tracking-[-0.045em] text-balance sm:text-4xl">
             Preços e pacotes
           </h1>
           <p
-            class="mt-2 max-w-2xl text-sm leading-6 text-neutral-600 dark:text-neutral-300 sm:text-base"
+            class="mt-2 max-w-2xl text-sm leading-6 text-muted sm:text-base"
           >
             Controle seu preço por crédito, margem e ofertas disponíveis para novas vendas.
           </p>
@@ -298,7 +298,7 @@ interface PendingConfirmation {
       @if (!online()) {
         <div
           role="alert"
-          class="notice border-l-amber-500 p-4 text-sm text-neutral-800 dark:text-neutral-200"
+          class="notice border-l-warning p-4 text-sm text-foreground"
         >
           <b>Você está offline.</b> O rascunho continua nesta página, mas as alterações ficam
           bloqueadas até a conexão voltar.
@@ -307,7 +307,7 @@ interface PendingConfirmation {
       @if (message()) {
         <div
           aria-live="polite"
-          class="notice border-l-emerald-600 p-4 text-sm text-neutral-800 dark:border-l-emerald-400 dark:text-neutral-200"
+          class="notice border-l-success p-4 text-sm text-foreground"
         >
           {{ message() }}
         </div>
@@ -315,7 +315,7 @@ interface PendingConfirmation {
       @if (error()) {
         <div
           role="alert"
-          class="notice border-l-red-600 p-4 text-sm text-neutral-800 dark:border-l-red-400 dark:text-neutral-200"
+          class="notice border-l-danger p-4 text-sm text-foreground"
         >
           <b>Não foi possível concluir.</b> {{ error() }}
           <button class="ml-2 underline" (click)="reload()">Tentar novamente</button>
@@ -328,7 +328,7 @@ interface PendingConfirmation {
           aria-label="Carregando resumo"
         >
           @for (_ of [1, 2, 3, 4]; track _) {
-            <div class="panel h-28 animate-pulse bg-slate-100 dark:bg-slate-800"></div>
+            <div class="panel h-28 animate-pulse bg-surface-subtle"></div>
           }
         </section>
       } @else if (overview(); as data) {
@@ -338,7 +338,7 @@ interface PendingConfirmation {
         >
           <article class="panel metric-card">
             <div class="flex items-center gap-2">
-              <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 sm:text-sm">
+              <p class="text-xs font-semibold text-muted sm:text-sm">
                 Custo por crédito
               </p>
               <button
@@ -353,22 +353,22 @@ interface PendingConfirmation {
             <strong class="metric-value mt-5 block text-xl sm:text-2xl">{{
               data.platformCost.unitPriceCents / 100 | currency: 'BRL'
             }}</strong
-            ><small class="text-neutral-500 dark:text-neutral-400">Definido pela plataforma</small>
+            ><small class="text-muted">Definido pela plataforma</small>
           </article>
           <article class="panel metric-card">
-            <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 sm:text-sm">
+            <p class="text-xs font-semibold text-muted sm:text-sm">
               Preço ao cliente
             </p>
             <strong class="metric-value mt-5 block text-xl sm:text-2xl">{{
               (data.config?.unitPriceCents ?? 0) / 100 | currency: 'BRL'
             }}</strong
-            ><small class="text-neutral-500 dark:text-neutral-400"
+            ><small class="text-muted"
               >Aplicado às próximas vendas</small
             >
           </article>
           <article class="panel metric-card">
             <div class="flex items-center gap-2">
-              <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 sm:text-sm">
+              <p class="text-xs font-semibold text-muted sm:text-sm">
                 Margem unitária
               </p>
               <button
@@ -384,12 +384,12 @@ interface PendingConfirmation {
               class="metric-value mt-5 block text-xl sm:text-2xl"
               [class.text-red-600]="(data.margin?.unitCents ?? 0) < 0"
               >{{ (data.margin?.unitCents ?? 0) / 100 | currency: 'BRL' }}</strong
-            ><small class="text-neutral-500 dark:text-neutral-400"
+            ><small class="text-muted"
               >{{ data.margin?.percent ?? 0 | number: '1.0-2' }}% sobre o custo</small
             >
           </article>
           <article class="panel metric-card">
-            <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 sm:text-sm">
+            <p class="text-xs font-semibold text-muted sm:text-sm">
               Canal de venda
             </p>
             <strong class="mt-5 flex items-center gap-2 text-xl"
@@ -399,7 +399,7 @@ interface PendingConfirmation {
                 [class.text-neutral-400]="!data.config?.allowDirectPurchase"
               ></span
               >{{ data.config?.allowDirectPurchase ? 'Ativo' : 'Suspenso' }}</strong
-            ><small class="text-neutral-500 dark:text-neutral-400"
+            ><small class="text-muted"
               >{{ data.activePackageCount }} pacotes ativos</small
             >
           </article>
@@ -414,7 +414,7 @@ interface PendingConfirmation {
         >
           <div>
             <h2 class="text-xl font-bold">Preço unitário</h2>
-            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+            <p class="mt-1 text-sm text-muted">
               O novo valor não altera vendas já realizadas.
             </p>
           </div>
@@ -426,30 +426,30 @@ interface PendingConfirmation {
               inputmode="decimal"
               placeholder="0,00"
               aria-describedby="price-help price-error"
-            /><small id="price-help" class="mt-1.5 block text-neutral-500 dark:text-neutral-400"
+            /><small id="price-help" class="mt-1.5 block text-muted"
               >Mínimo recomendado: custo vigente de
               {{ (overview()?.platformCost?.unitPriceCents ?? 0) / 100 | currency: 'BRL' }}.</small
             ></label
           >
           @if (pricingForm.controls.price.touched && pricingForm.controls.price.invalid) {
-            <p id="price-error" class="text-sm text-red-600">
+            <p id="price-error" class="text-sm text-danger">
               Informe um valor válido maior que zero.
             </p>
           }
           <label
-            class="flex min-h-12 items-start gap-3 rounded-xl border border-slate-200 p-3 dark:border-slate-700"
+            class="flex min-h-12 items-start gap-3 rounded-xl border border-border p-3"
             ><input
               class="mt-1 size-5"
               type="checkbox"
               formControlName="allowDirectPurchase"
             /><span
               ><b>Permitir compra direta</b
-              ><small class="block text-neutral-500 dark:text-neutral-400"
+              ><small class="block text-muted"
                 >Quando suspenso, novas compras diretas ficam indisponíveis.</small
               ></span
             ></label
           >
-          <div class="rounded-xl bg-neutral-100 p-4 dark:bg-neutral-800">
+          <div class="rounded-xl bg-surface-subtle p-4">
             <div class="flex items-center gap-2">
               <p class="text-sm font-medium">Estimativa imediata</p>
               <button
@@ -475,17 +475,17 @@ interface PendingConfirmation {
         </form>
 
         <aside class="panel p-5 sm:p-6 lg:sticky lg:top-6">
-          <p class="text-sm font-medium text-neutral-500 dark:text-neutral-400">
+          <p class="text-sm font-medium text-muted">
             Antes de publicar
           </p>
           <h2 class="mt-1 text-xl font-bold tracking-tight">Uma mudança segura em 3 passos</h2>
           <ol class="mt-5 space-y-5 text-sm">
             <li class="grid grid-cols-[2rem_1fr] gap-3">
               <span
-                class="grid size-8 place-items-center rounded-lg bg-neutral-900 text-xs font-bold text-white dark:bg-white dark:text-neutral-900"
+                class="grid size-8 place-items-center rounded-lg text-xs font-bold bg-brand text-brand-foreground hover:bg-brand-hover"
                 >1</span
               ><span
-                ><b>Confira o custo</b><br /><span class="text-neutral-500 dark:text-neutral-400"
+                ><b>Confira o custo</b><br /><span class="text-muted"
                   >Ele define o limite para proteger sua margem.</span
                 ></span
               >
@@ -495,7 +495,7 @@ interface PendingConfirmation {
                 class="grid size-8 place-items-center rounded-lg bg-neutral-200 text-xs font-bold dark:bg-neutral-700"
                 >2</span
               ><span
-                ><b>Revise a prévia</b><br /><span class="text-neutral-500 dark:text-neutral-400"
+                ><b>Revise a prévia</b><br /><span class="text-muted"
                   >O servidor recalcula tudo com os dados mais recentes.</span
                 ></span
               >
@@ -506,7 +506,7 @@ interface PendingConfirmation {
                 >3</span
               ><span
                 ><b>Confirme a publicação</b><br /><span
-                  class="text-neutral-500 dark:text-neutral-400"
+                  class="text-muted"
                   >Somente novas vendas recebem o novo preço.</span
                 ></span
               >
@@ -516,11 +516,11 @@ interface PendingConfirmation {
       </section>
 
       <section class="panel overflow-hidden">
-        <div class="border-b border-neutral-200 p-5 dark:border-neutral-700 sm:p-6">
+        <div class="border-b border-border p-5 sm:p-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-xl font-bold">Pacotes de créditos</h2>
-              <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+              <p class="mt-1 text-sm text-muted">
                 Ofertas com preço total próprio.
               </p>
             </div>
@@ -536,7 +536,7 @@ interface PendingConfirmation {
           </div>
           @if (packageEditor()) {
             <form
-              class="mt-5 grid gap-4 rounded-xl bg-neutral-100 p-4 dark:bg-neutral-800 sm:grid-cols-2 lg:grid-cols-4"
+              class="mt-5 grid gap-4 rounded-xl bg-surface-subtle p-4 sm:grid-cols-2 lg:grid-cols-4"
               [formGroup]="packageForm"
               (ngSubmit)="createPackage()"
             >
@@ -587,14 +587,14 @@ interface PendingConfirmation {
         @if (!packages().length && !loading()) {
           <div class="p-10 text-center">
             <h3 class="font-bold">Nenhum pacote encontrado</h3>
-            <p class="mt-1 text-neutral-500 dark:text-neutral-400">
+            <p class="mt-1 text-muted">
               Crie o primeiro pacote ou ajuste os filtros.
             </p>
           </div>
         }
         @if (selected().length) {
           <div
-            class="flex flex-wrap items-center gap-3 border-b border-neutral-200 bg-neutral-100 p-4 text-neutral-900 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
+            class="flex flex-wrap items-center gap-3 border-b border-border bg-surface-subtle p-4 text-foreground"
           >
             <b>{{ selected().length }} selecionado(s)</b
             ><button class="button secondary" (click)="bulkAction('ACTIVATE')">
@@ -606,7 +606,7 @@ interface PendingConfirmation {
         }
         <div class="hidden overflow-x-auto md:block">
           <table class="w-full text-left">
-            <thead class="bg-slate-50 text-sm dark:bg-slate-800">
+            <thead class="bg-surface-subtle text-sm">
               <tr>
                 <th class="p-4"><span class="sr-only">Selecionar</span></th>
                 <th class="p-4">Pacote</th>
@@ -621,7 +621,7 @@ interface PendingConfirmation {
             <tbody>
               @for (p of packages(); track p.id) {
                 <tr
-                  class="border-t border-neutral-200 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800/60"
+                  class="border-t border-border transition-colors hover:bg-surface-subtle"
                 >
                   <td class="p-4">
                     <input
@@ -659,7 +659,7 @@ interface PendingConfirmation {
         <div class="grid gap-3 p-4 md:hidden">
           @for (p of packages(); track p.id) {
             <article
-              class="rounded-xl border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-800/50"
+              class="rounded-xl border border-border bg-surface-subtle p-4"
             >
               <div class="flex justify-between gap-3">
                 <div>
@@ -676,7 +676,7 @@ interface PendingConfirmation {
                 >
               </div>
               <p class="mt-4 text-xl font-black">{{ p.priceCents / 100 | currency: 'BRL' }}</p>
-              <p class="text-sm text-slate-500">
+              <p class="text-sm text-muted">
                 Margem estimada {{ packageMargin(p) / 100 | currency: 'BRL' }}
               </p>
               <button class="button secondary mt-4 w-full" (click)="togglePackage(p)">
@@ -687,7 +687,7 @@ interface PendingConfirmation {
         </div>
         @if (packageMeta().totalPages > 1) {
           <footer
-            class="flex items-center justify-between border-t border-slate-200 p-4 dark:border-slate-700"
+            class="flex items-center justify-between border-t border-border p-4"
           >
             <button
               class="button secondary"
@@ -710,9 +710,9 @@ interface PendingConfirmation {
       <section class="panel p-5">
         <h2 class="text-xl font-bold">Histórico recente</h2>
         @if (!history().length) {
-          <p class="mt-4 text-slate-500">As alterações confirmadas aparecerão aqui.</p>
+          <p class="mt-4 text-muted">As alterações confirmadas aparecerão aqui.</p>
         } @else {
-          <ul class="mt-4 divide-y divide-slate-200 dark:divide-slate-700">
+          <ul class="mt-4 divide-y divide-border">
             @for (event of history(); track event.id) {
               <li class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <span
@@ -739,24 +739,24 @@ interface PendingConfirmation {
           (click)="$event.stopPropagation()"
         >
           <h2 id="confirm-title" class="text-2xl font-black">Confirmar novo preço?</h2>
-          <p class="mt-2 text-slate-500">A alteração afeta somente vendas futuras.</p>
+          <p class="mt-2 text-muted">A alteração afeta somente vendas futuras.</p>
           <dl class="mt-5 grid grid-cols-2 gap-4">
             <div>
-              <dt class="text-sm text-slate-500">Preço anterior</dt>
+              <dt class="text-sm text-muted">Preço anterior</dt>
               <dd class="font-bold">
                 {{ (item.before?.unitPriceCents ?? 0) / 100 | currency: 'BRL' }}
               </dd>
             </div>
             <div>
-              <dt class="text-sm text-slate-500">Novo preço</dt>
+              <dt class="text-sm text-muted">Novo preço</dt>
               <dd class="font-bold">{{ item.after.unitPriceCents / 100 | currency: 'BRL' }}</dd>
             </div>
             <div>
-              <dt class="text-sm text-slate-500">Custo vigente</dt>
+              <dt class="text-sm text-muted">Custo vigente</dt>
               <dd class="font-bold">{{ item.cost.unitPriceCents / 100 | currency: 'BRL' }}</dd>
             </div>
             <div>
-              <dt class="text-sm text-slate-500">Nova margem</dt>
+              <dt class="text-sm text-muted">Nova margem</dt>
               <dd class="font-bold">{{ item.margin.unitCents / 100 | currency: 'BRL' }}</dd>
             </div>
           </dl>
@@ -786,7 +786,7 @@ interface PendingConfirmation {
         >
           <div class="flex items-start justify-between gap-4">
             <div>
-              <p class="text-sm font-medium text-neutral-500 dark:text-neutral-400">
+              <p class="text-sm font-medium text-muted">
                 Confirme a ação
               </p>
               <h2 id="action-dialog-title" class="mt-1 text-2xl font-black tracking-tight">
@@ -804,7 +804,7 @@ interface PendingConfirmation {
           </div>
           <p
             id="action-dialog-description"
-            class="mt-4 text-sm leading-6 text-neutral-600 dark:text-neutral-300"
+            class="mt-4 text-sm leading-6 text-muted"
           >
             {{ confirmation.description }}
           </p>

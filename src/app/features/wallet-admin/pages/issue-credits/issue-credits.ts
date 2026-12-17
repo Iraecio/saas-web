@@ -19,22 +19,22 @@ import { CreditType, CreditOriginType } from '../../../../core/models/wallet.mod
   template: `
     <div class="p-6 max-w-2xl mx-auto space-y-6">
       <header>
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-foreground">
           Emitir / Cancelar Créditos
         </h1>
-        <p class="mt-1 text-sm text-neutral-500">Exclusivo para SUPER_ADMIN</p>
+        <p class="mt-1 text-sm text-muted">Exclusivo para SUPER_ADMIN</p>
       </header>
 
       <!-- Emitir créditos -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6"
+        class="bg-surface rounded-xl border border-border p-6"
       >
-        <h2 class="text-lg font-semibold mb-4 text-neutral-900 dark:text-white">Emitir Créditos</h2>
+        <h2 class="text-lg font-semibold mb-4 text-foreground">Emitir Créditos</h2>
 
         <form [formGroup]="issueForm" (ngSubmit)="issueCredits()" class="space-y-4">
           <div class="grid grid-cols-2 gap-4">
             <div class="col-span-2">
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >User ID *</label
               >
               <input
@@ -45,7 +45,7 @@ import { CreditType, CreditOriginType } from '../../../../core/models/wallet.mod
               />
             </div>
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >Quantidade *</label
               >
               <input
@@ -57,7 +57,7 @@ import { CreditType, CreditOriginType } from '../../../../core/models/wallet.mod
               />
             </div>
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >Tipo *</label
               >
               <select formControlName="type" class="form-input w-full text-sm">
@@ -68,7 +68,7 @@ import { CreditType, CreditOriginType } from '../../../../core/models/wallet.mod
               </select>
             </div>
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >Origem *</label
               >
               <select formControlName="originType" class="form-input w-full text-sm">
@@ -80,7 +80,7 @@ import { CreditType, CreditOriginType } from '../../../../core/models/wallet.mod
               </select>
             </div>
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >Valor unitário (centavos) *</label
               >
               <input
@@ -92,7 +92,7 @@ import { CreditType, CreditOriginType } from '../../../../core/models/wallet.mod
               />
             </div>
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >Custo unitário (centavos) *</label
               >
               <input
@@ -104,7 +104,7 @@ import { CreditType, CreditOriginType } from '../../../../core/models/wallet.mod
               />
             </div>
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >Validade (dias)</label
               >
               <input
@@ -116,7 +116,7 @@ import { CreditType, CreditOriginType } from '../../../../core/models/wallet.mod
               />
             </div>
             <div class="col-span-2">
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+              <label class="block text-sm font-medium text-foreground mb-1"
                 >Observação</label
               >
               <textarea
@@ -129,17 +129,17 @@ import { CreditType, CreditOriginType } from '../../../../core/models/wallet.mod
           </div>
 
           @if (issueSuccess()) {
-            <p class="text-sm text-green-600 dark:text-green-400">✓ Crédito emitido com sucesso.</p>
+            <p class="text-sm text-success">✓ Crédito emitido com sucesso.</p>
           }
           @if (issueError()) {
-            <p class="text-sm text-red-500">{{ issueError() }}</p>
+            <p class="text-sm text-danger">{{ issueError() }}</p>
           }
 
           <div class="flex justify-end">
             <button
               type="submit"
               [disabled]="issueForm.invalid || issuingCredits()"
-              class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 disabled:opacity-50 transition-colors"
+              class="px-4 py-2 bg-success text-surface rounded-lg text-sm font-medium hover:bg-success disabled:opacity-50 transition-colors"
             >
               {{ issuingCredits() ? 'Emitindo...' : 'Emitir Crédito' }}
             </button>
@@ -149,15 +149,15 @@ import { CreditType, CreditOriginType } from '../../../../core/models/wallet.mod
 
       <!-- Cancelar crédito -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6"
+        class="bg-surface rounded-xl border border-border p-6"
       >
-        <h2 class="text-lg font-semibold mb-4 text-neutral-900 dark:text-white">
+        <h2 class="text-lg font-semibold mb-4 text-foreground">
           Cancelar Crédito
         </h2>
 
         <form [formGroup]="cancelForm" (ngSubmit)="cancelCredit()" class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+            <label class="block text-sm font-medium text-foreground mb-1"
               >Credit ID *</label
             >
             <input
@@ -168,7 +168,7 @@ import { CreditType, CreditOriginType } from '../../../../core/models/wallet.mod
             />
           </div>
           <div>
-            <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+            <label class="block text-sm font-medium text-foreground mb-1"
               >Motivo</label
             >
             <input
@@ -180,17 +180,17 @@ import { CreditType, CreditOriginType } from '../../../../core/models/wallet.mod
           </div>
 
           @if (cancelSuccess()) {
-            <p class="text-sm text-green-600 dark:text-green-400">✓ Crédito cancelado.</p>
+            <p class="text-sm text-success">✓ Crédito cancelado.</p>
           }
           @if (cancelError()) {
-            <p class="text-sm text-red-500">{{ cancelError() }}</p>
+            <p class="text-sm text-danger">{{ cancelError() }}</p>
           }
 
           <div class="flex justify-end">
             <button
               type="submit"
               [disabled]="cancelForm.invalid || cancelingCredit()"
-              class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 disabled:opacity-50 transition-colors"
+              class="px-4 py-2 bg-danger text-surface rounded-lg text-sm font-medium hover:bg-danger-hover disabled:opacity-50 transition-colors"
             >
               {{ cancelingCredit() ? 'Cancelando...' : 'Cancelar Crédito' }}
             </button>

@@ -19,8 +19,8 @@ import { Dispute, DisputeStatus } from '../../../../core/models/wallet.model';
   template: `
     <div class="p-6 max-w-5xl mx-auto space-y-6">
       <header>
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Disputas</h1>
-        <p class="mt-1 text-sm text-neutral-500">Gerenciar disputas dos usuários</p>
+        <h1 class="text-3xl font-bold text-foreground">Disputas</h1>
+        <p class="mt-1 text-sm text-muted">Gerenciar disputas dos usuários</p>
       </header>
 
       <!-- Filtro de status -->
@@ -40,12 +40,12 @@ import { Dispute, DisputeStatus } from '../../../../core/models/wallet.model';
       @if (editingDispute()) {
         <div class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div
-            class="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-6 max-w-lg w-full space-y-4"
+            class="bg-surface rounded-2xl border border-border p-6 max-w-lg w-full space-y-4"
           >
-            <h3 class="text-lg font-bold text-neutral-900 dark:text-white">Atualizar Disputa</h3>
+            <h3 class="text-lg font-bold text-foreground">Atualizar Disputa</h3>
             <form [formGroup]="updateForm" (ngSubmit)="submitUpdate()" class="space-y-4">
               <div>
-                <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+                <label class="block text-sm font-medium text-foreground mb-1"
                   >Status</label
                 >
                 <select formControlName="status" class="form-input w-full text-sm">
@@ -56,7 +56,7 @@ import { Dispute, DisputeStatus } from '../../../../core/models/wallet.model';
                 </select>
               </div>
               <div>
-                <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+                <label class="block text-sm font-medium text-foreground mb-1"
                   >Notas de investigação</label
                 >
                 <textarea
@@ -67,7 +67,7 @@ import { Dispute, DisputeStatus } from '../../../../core/models/wallet.model';
                 ></textarea>
               </div>
               <div>
-                <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+                <label class="block text-sm font-medium text-foreground mb-1"
                   >Resolução</label
                 >
                 <textarea
@@ -78,20 +78,20 @@ import { Dispute, DisputeStatus } from '../../../../core/models/wallet.model';
                 ></textarea>
               </div>
               @if (updateError()) {
-                <p class="text-sm text-red-500">{{ updateError() }}</p>
+                <p class="text-sm text-danger">{{ updateError() }}</p>
               }
               <div class="flex justify-end gap-3">
                 <button
                   type="button"
                   (click)="editingDispute.set(null)"
-                  class="px-4 py-2 text-sm text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                  class="px-4 py-2 text-sm text-muted hover:text-foreground"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   [disabled]="updating()"
-                  class="px-4 py-2 text-sm bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg font-medium disabled:opacity-50 hover:opacity-90 transition-opacity"
+                  class="px-4 py-2 text-sm rounded-lg font-medium disabled:opacity-50 hover:opacity-90 transition-opacity bg-brand text-brand-foreground hover:bg-brand-hover"
                 >
                   {{ updating() ? 'Salvando...' : 'Salvar' }}
                 </button>
@@ -103,44 +103,44 @@ import { Dispute, DisputeStatus } from '../../../../core/models/wallet.model';
 
       <!-- Tabela -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 overflow-hidden"
+        class="bg-surface rounded-xl border border-border overflow-hidden"
       >
         @if (loading()) {
           <div class="flex justify-center py-12">
             <div
-              class="w-6 h-6 border-2 border-neutral-400 border-t-transparent rounded-full animate-spin"
+              class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
             ></div>
           </div>
         } @else if (disputes().length === 0) {
-          <p class="text-sm text-neutral-500 text-center py-12">Nenhuma disputa encontrada.</p>
+          <p class="text-sm text-muted text-center py-12">Nenhuma disputa encontrada.</p>
         } @else {
           <table class="w-full text-sm">
             <thead
-              class="bg-neutral-50 dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700"
+              class="bg-surface-subtle border-b border-border"
             >
               <tr>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Crédito
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Motivo
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Status
                 </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-neutral-500 uppercase">
+                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Data
                 </th>
                 <th class="px-4 py-3"></th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
+            <tbody class="divide-y divide-border">
               @for (dispute of disputes(); track dispute.id) {
-                <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/50">
-                  <td class="px-4 py-3 font-mono text-xs text-neutral-500">
+                <tr class="hover:bg-surface-subtle">
+                  <td class="px-4 py-3 font-mono text-xs text-muted">
                     {{ dispute.creditId | slice: 0 : 8 }}…
                   </td>
-                  <td class="px-4 py-3 text-neutral-700 dark:text-neutral-300 max-w-xs truncate">
+                  <td class="px-4 py-3 text-foreground max-w-xs truncate">
                     {{ dispute.reason }}
                   </td>
                   <td class="px-4 py-3">
@@ -151,7 +151,7 @@ import { Dispute, DisputeStatus } from '../../../../core/models/wallet.model';
                       {{ dispute.status }}
                     </span>
                   </td>
-                  <td class="px-4 py-3 text-neutral-500 text-xs">
+                  <td class="px-4 py-3 text-muted text-xs">
                     {{ dispute.createdAt | date: 'dd/MM/yyyy' }}
                   </td>
                   <td class="px-4 py-3 text-right">
@@ -251,11 +251,11 @@ export class DisputesAdminPage implements OnInit {
 
   statusBadge(status: DisputeStatus): string {
     const map: Record<DisputeStatus, string> = {
-      OPENED: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
-      INVESTIGATING: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-      RESOLVED: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
-      CHARGEBACK_FILED: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300',
+      OPENED: 'bg-danger-subtle text-danger',
+      INVESTIGATING: 'bg-warning-subtle text-warning',
+      RESOLVED: 'bg-success-subtle text-success',
+      CHARGEBACK_FILED: 'bg-brand-subtle text-brand',
     };
-    return map[status] ?? 'bg-neutral-100 text-neutral-800';
+    return map[status] ?? 'bg-surface-subtle text-foreground';
   }
 }

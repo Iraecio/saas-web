@@ -47,7 +47,7 @@ const TEXT_REQUIRED: OrderAction[] = [
       @for (a of actions(); track a) {
         <button
           type="button"
-          class="rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+          class="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface-subtle"
           [disabled]="disabled()"
           (click)="onClick(a)"
         >
@@ -57,7 +57,7 @@ const TEXT_REQUIRED: OrderAction[] = [
     </div>
 
     @if (openAction(); as a) {
-      <div class="mt-3 space-y-2 rounded-lg border border-neutral-200 p-3 dark:border-neutral-800">
+      <div class="mt-3 space-y-2 rounded-lg border border-border p-3">
         <p class="text-sm font-medium">{{ labelFor(a) }}</p>
 
         @if (a === 'resolve') {

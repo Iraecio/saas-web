@@ -34,25 +34,25 @@ const SPECIALTIES = [
   template: `
     <div class="mx-auto max-w-3xl p-6 space-y-6">
       <header>
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">
+        <h1 class="text-3xl font-bold text-foreground">
           Solicitar mudança de papel
         </h1>
-        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+        <p class="mt-1 text-sm text-muted">
           Escolha como deseja usar a 123VOZ.
         </p>
       </header>
 
       @if (!isEligible()) {
         <div
-          class="rounded-xl bg-red-50 p-6 ring-1 ring-red-200 dark:bg-red-900/20 dark:ring-red-800"
+          class="rounded-xl bg-danger-subtle p-6 ring-1 ring-danger/30"
         >
-          <h2 class="text-lg font-semibold text-red-700 dark:text-red-400">Ação não disponível</h2>
-          <p class="mt-2 text-sm text-red-600 dark:text-red-300">
+          <h2 class="text-lg font-semibold text-danger">Ação não disponível</h2>
+          <p class="mt-2 text-sm text-danger">
             Apenas usuários cadastrados diretamente no SaaS podem solicitar mudança de papel.
           </p>
           <a
             routerLink="/admin/role-requests/my"
-            class="mt-4 inline-block text-sm font-semibold text-red-700 hover:underline dark:text-red-400"
+            class="mt-4 inline-block text-sm font-semibold text-danger hover:underline"
           >
             ← Minhas solicitações
           </a>
@@ -61,11 +61,11 @@ const SPECIALTIES = [
         <form
           [formGroup]="form"
           (ngSubmit)="submit()"
-          class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 space-y-6 dark:bg-neutral-800 dark:ring-neutral-700"
+          class="rounded-xl bg-surface p-6 shadow-sm ring-1 ring-border space-y-6"
         >
           <!-- Seleção de papel -->
           <div>
-            <label class="block text-sm font-semibold text-neutral-900 dark:text-white mb-3">
+            <label class="block text-sm font-semibold text-foreground mb-3">
               Qual papel deseja assumir?
             </label>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -83,10 +83,10 @@ const SPECIALTIES = [
                     class="sr-only"
                   />
                   <svg [lucideIcon]="option.icon" class="size-6" aria-hidden="true"></svg>
-                  <span class="mt-2 font-semibold text-neutral-900 dark:text-white">{{
+                  <span class="mt-2 font-semibold text-foreground">{{
                     option.label
                   }}</span>
-                  <span class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">{{
+                  <span class="mt-1 text-xs text-muted">{{
                     option.description
                   }}</span>
                 </label>
@@ -111,47 +111,47 @@ const SPECIALTIES = [
           } @else {
             <!-- Justificativa -->
             <div>
-              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
-                Justificativa <span class="text-red-500">*</span>
+              <label class="block text-sm font-medium text-foreground mb-2">
+                Justificativa <span class="text-danger">*</span>
               </label>
               <textarea
                 formControlName="justification"
                 rows="4"
                 placeholder="Conte por que você quer atuar nesse papel (mínimo 20 caracteres)"
-                class="w-full rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-900 placeholder-neutral-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                class="w-full rounded-lg border border-border bg-surface-subtle px-4 py-3 text-sm text-foreground placeholder-muted focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand"
               ></textarea>
               @if (form.get('justification')?.invalid && form.get('justification')?.touched) {
-                <p class="mt-1 text-xs text-red-500">Mínimo 20 caracteres.</p>
+                <p class="mt-1 text-xs text-danger">Mínimo 20 caracteres.</p>
               }
             </div>
           }
           <!-- Campos para VOICE_ACTOR -->
           @if (selectedRole() === 'VOICE_ACTOR') {
             <fieldset
-              class="space-y-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700"
+              class="space-y-4 rounded-lg border border-border p-4"
             >
-              <legend class="px-2 text-sm font-semibold text-violet-700 dark:text-violet-400">
+              <legend class="px-2 text-sm font-semibold text-brand">
                 Dados de locutor
               </legend>
 
               <div>
                 <label
-                  class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2"
+                  class="block text-sm font-medium text-foreground mb-2"
                 >
                   Estilos de voz que domina
                 </label>
                 <div class="grid min-[26rem]:grid-cols-2 gap-2 sm:grid-cols-3">
                   @for (style of voiceStylesList; track style.id) {
                     <label
-                      class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-neutral-200 px-3 py-2 text-sm transition hover:border-violet-300 dark:border-neutral-700"
+                      class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm transition hover:border-brand/30"
                     >
                       <input
                         type="checkbox"
                         [checked]="voiceStyles().includes(style.id)"
                         (change)="toggleStyle(style.id)"
-                        class="h-4 w-4 rounded text-violet-600 focus:ring-violet-500"
+                        class="h-4 w-4 rounded text-brand focus:ring-brand"
                       />
-                      <span class="text-neutral-700 dark:text-neutral-300">{{ style.label }}</span>
+                      <span class="text-foreground">{{ style.label }}</span>
                     </label>
                   }
                 </div>
@@ -159,7 +159,7 @@ const SPECIALTIES = [
 
               <div>
                 <label
-                  class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2"
+                  class="block text-sm font-medium text-foreground mb-2"
                 >
                   Notas de portfólio
                 </label>
@@ -167,17 +167,17 @@ const SPECIALTIES = [
                   formControlName="portfolioNotes"
                   rows="3"
                   placeholder="Conte sobre sua experiência, clientes, formação..."
-                  class="w-full rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                  class="w-full rounded-lg border border-border bg-surface-subtle px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand dark:text-white"
                 ></textarea>
               </div>
 
               <div
-                class="rounded-lg bg-neutral-100 p-3 text-sm text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400"
+                class="rounded-lg bg-surface-subtle p-3 text-sm text-muted"
               >
                 <button
                   type="button"
                   disabled
-                  class="cursor-not-allowed opacity-60 inline-flex items-center gap-2 rounded-lg bg-neutral-300 px-4 py-2 text-xs font-semibold text-neutral-700 dark:bg-neutral-700 dark:text-neutral-300"
+                  class="cursor-not-allowed opacity-60 inline-flex items-center gap-2 rounded-lg bg-neutral-300 px-4 py-2 text-xs font-semibold text-foreground dark:bg-neutral-700"
                 >
                   📎 Enviar arquivos de áudio
                 </button>
@@ -189,26 +189,26 @@ const SPECIALTIES = [
           <!-- Campos para RESELLER -->
           @if (selectedRole() === 'RESELLER') {
             <fieldset
-              class="space-y-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700"
+              class="space-y-4 rounded-lg border border-border p-4"
             >
-              <legend class="px-2 text-sm font-semibold text-violet-700 dark:text-violet-400">
+              <legend class="px-2 text-sm font-semibold text-brand">
                 Dados de revendedor
               </legend>
 
               <div>
                 <label
-                  class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2"
+                  class="block text-sm font-medium text-foreground mb-2"
                 >
-                  Nome da empresa <span class="text-red-500">*</span>
+                  Nome da empresa <span class="text-danger">*</span>
                 </label>
                 <input
                   type="text"
                   formControlName="companyName"
                   placeholder="Razão social ou nome fantasia"
-                  class="w-full rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                  class="w-full rounded-lg border border-border bg-surface-subtle px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand dark:text-white"
                 />
                 @if (form.get('companyName')?.invalid && form.get('companyName')?.touched) {
-                  <p class="mt-1 text-xs text-red-500">Nome da empresa é obrigatório.</p>
+                  <p class="mt-1 text-xs text-danger">Nome da empresa é obrigatório.</p>
                 }
               </div>
             </fieldset>
@@ -217,21 +217,21 @@ const SPECIALTIES = [
           <!-- Campos para PRODUCER -->
           @if (selectedRole() === 'PRODUCER') {
             <fieldset
-              class="space-y-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700"
+              class="space-y-4 rounded-lg border border-border p-4"
             >
-              <legend class="px-2 text-sm font-semibold text-violet-700 dark:text-violet-400">
+              <legend class="px-2 text-sm font-semibold text-brand">
                 Dados de produtor
               </legend>
 
               <div>
                 <label
-                  class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2"
+                  class="block text-sm font-medium text-foreground mb-2"
                 >
-                  Especialidade <span class="text-red-500">*</span>
+                  Especialidade <span class="text-danger">*</span>
                 </label>
                 <select
                   formControlName="specialty"
-                  class="w-full rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+                  class="w-full rounded-lg border border-border bg-surface-subtle px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand dark:text-white"
                 >
                   <option value="">Selecione...</option>
                   @for (specialty of specialtiesList; track specialty.id) {
@@ -239,7 +239,7 @@ const SPECIALTIES = [
                   }
                 </select>
                 @if (form.get('specialty')?.invalid && form.get('specialty')?.touched) {
-                  <p class="mt-1 text-xs text-red-500">Selecione a especialidade.</p>
+                  <p class="mt-1 text-xs text-danger">Selecione a especialidade.</p>
                 }
               </div>
             </fieldset>
@@ -248,7 +248,7 @@ const SPECIALTIES = [
           <!-- Erro -->
           @if (error()) {
             <div
-              class="rounded-lg bg-red-50 p-3 text-sm text-red-700 ring-1 ring-red-200 dark:bg-red-900/20 dark:text-red-400 dark:ring-red-800"
+              class="rounded-lg bg-danger-subtle p-3 text-sm text-danger ring-1 ring-danger/30"
             >
               ⚠️ {{ error() }}
             </div>
@@ -256,11 +256,11 @@ const SPECIALTIES = [
 
           <!-- Botões -->
           <div
-            class="flex flex-col-reverse items-stretch gap-3 pt-4 text-center sm:flex-row sm:flex-wrap sm:items-center sm:justify-end border-t border-neutral-200 dark:border-neutral-700"
+            class="flex flex-col-reverse items-stretch gap-3 pt-4 text-center sm:flex-row sm:flex-wrap sm:items-center sm:justify-end border-t border-border"
           >
             <a
               routerLink="/admin/role-requests/my"
-              class="rounded-lg px-4 py-2 text-sm font-semibold text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-700"
+              class="rounded-lg px-4 py-2 text-sm font-semibold text-muted hover:bg-surface-subtle"
             >
               Cancelar
             </a>
@@ -281,7 +281,7 @@ const SPECIALTIES = [
                 blocked() ||
                 (selectedRole() === 'CLIENT' && !clientAvailable())
               "
-              class="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+              class="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground shadow transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               @if (loading()) {
                 <span

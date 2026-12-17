@@ -54,7 +54,7 @@ import { AuthService } from '../../../../core/services/auth';
           }}
         </button>
         @if (error()) {
-          <p role="alert" class="text-red-700 dark:text-red-300">{{ error() }}</p>
+          <p role="alert" class="text-danger">{{ error() }}</p>
         }
       </form>
     </section>

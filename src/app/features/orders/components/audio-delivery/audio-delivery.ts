@@ -22,19 +22,19 @@ const MAX_FILE_BYTES = 100 * 1024 * 1024;
     <div class="space-y-4">
       <!-- Entrega atual -->
       @if (current(); as d) {
-        <div class="rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+        <div class="rounded-lg border border-border p-4">
           <div class="mb-2 flex items-center justify-between">
             <span class="text-sm font-medium">Entrega v{{ d.versionNumber }}</span>
-            <span class="text-xs text-neutral-500">{{ d.deliveredAt | date: 'short' }}</span>
+            <span class="text-xs text-muted">{{ d.deliveredAt | date: 'short' }}</span>
           </div>
           <audio controls [src]="d.audioUrl" class="w-full"></audio>
           @if (d.deliveryNotes) {
-            <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{{ d.deliveryNotes }}</p>
+            <p class="mt-2 text-sm text-muted">{{ d.deliveryNotes }}</p>
           }
           <a
             [href]="d.audioUrl"
             download
-            class="mt-2 inline-block text-xs text-blue-600 hover:underline dark:text-blue-400"
+            class="mt-2 inline-block text-xs text-brand hover:underline"
             >Baixar áudio</a
           >
         </div>
@@ -42,7 +42,7 @@ const MAX_FILE_BYTES = 100 * 1024 * 1024;
 
       <!-- Formulário de entrega / re-entrega -->
       @if (showUpload()) {
-        <div class="space-y-2 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+        <div class="space-y-2 rounded-lg border border-border p-4">
           <p class="text-sm font-medium">
             {{ isRedelivery() ? 'Re-entregar áudio' : 'Entregar áudio' }}
           </p>
@@ -53,7 +53,7 @@ const MAX_FILE_BYTES = 100 * 1024 * 1024;
             (change)="onFile($any($event.target).files)"
           />
           @if (file()) {
-            <p class="text-xs text-neutral-500">{{ file()!.name }}</p>
+            <p class="text-xs text-muted">{{ file()!.name }}</p>
           }
           <textarea
             class="form-input"
@@ -73,7 +73,7 @@ const MAX_FILE_BYTES = 100 * 1024 * 1024;
           }
           @if (progress() !== null) {
             <div class="h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
-              <div class="h-full bg-blue-600 transition-all" [style.width.%]="progress()"></div>
+              <div class="h-full bg-brand transition-all" [style.width.%]="progress()"></div>
             </div>
           }
           <div class="flex gap-2">

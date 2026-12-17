@@ -20,7 +20,7 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
     <div class="page-root mx-auto max-w-[1320px] space-y-6 p-4 sm:p-6 lg:p-8">
       <a
         routerLink=".."
-        class="inline-flex min-h-11 items-center text-sm font-semibold text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white"
+        class="inline-flex min-h-11 items-center text-sm font-semibold text-muted hover:text-foreground"
         >← Voltar para profissionais</a
       >
 
@@ -37,7 +37,7 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
       } @else if (error()) {
         <section
           role="alert"
-          class="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
+          class="rounded-2xl border border-danger/30 bg-danger-subtle p-6 text-danger"
         >
           <h1 class="text-lg font-semibold">Não foi possível abrir este profissional</h1>
           <p class="mt-2 text-sm">{{ error() }}</p>
@@ -48,12 +48,12 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
           class="relative overflow-hidden rounded-3xl bg-neutral-950 px-5 pb-6 pt-7 text-white sm:px-8 sm:pb-8"
         >
           <div
-            class="absolute -right-16 -top-24 size-64 rounded-full bg-emerald-500/15 blur-3xl"
+            class="absolute -right-16 -top-24 size-64 rounded-full bg-success-subtle blur-3xl"
           ></div>
           <div class="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
             <div class="flex items-start gap-4">
               <div
-                class="grid size-16 shrink-0 place-items-center rounded-2xl bg-emerald-400 text-xl font-semibold text-neutral-950"
+                class="grid size-16 shrink-0 place-items-center rounded-2xl bg-success text-xl font-semibold text-foreground"
               >
                 {{ initials(data.professional.name) }}
               </div>
@@ -75,17 +75,17 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
                     }}</span
                   >
                 </div>
-                <p class="mt-1 text-sm text-neutral-400">
+                <p class="mt-1 text-sm text-muted">
                   {{ roleLabel(data) }} ·
                   {{ data.professional.scope === 'GLOBAL' ? 'Global' : 'Revenda' }} ·
                   {{ data.user.email }}
                 </p>
-                <p class="mt-2 font-mono text-xs text-neutral-500">{{ data.user.id }}</p>
+                <p class="mt-2 font-mono text-xs text-muted">{{ data.user.id }}</p>
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
               <button
-                class="min-h-11 rounded-lg bg-white px-4 text-sm font-semibold text-neutral-950 transition hover:bg-neutral-200 active:translate-y-px"
+                class="min-h-11 rounded-lg bg-surface px-4 text-sm font-semibold text-foreground transition hover:bg-neutral-200 active:translate-y-px"
                 (click)="openAction('inspect')"
               >
                 Inspecionar</button
@@ -152,14 +152,14 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
             <p role="status" class="text-sm text-muted">Carregando permissão…</p>
           }
           @if (negotiationError()) {
-            <p role="alert" class="text-sm text-red-700 dark:text-red-300">
+            <p role="alert" class="text-sm text-danger">
               {{ negotiationError() }}
             </p>
           }
         </section>
 
         <nav
-          class="flex gap-1 overflow-x-auto border-b border-neutral-200 pb-px dark:border-neutral-800"
+          class="flex gap-1 overflow-x-auto border-b border-border pb-px"
           aria-label="Seções do profissional"
         >
           @for (item of sections; track item.id) {
@@ -179,9 +179,9 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
         @if (section() === 'overview') {
           <section class="grid gap-4 lg:grid-cols-3">
             <article
-              class="rounded-2xl bg-white p-5 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800"
+              class="rounded-2xl bg-surface p-5 ring-1 ring-border"
             >
-              <p class="text-xs font-medium text-neutral-500">Último acesso</p>
+              <p class="text-xs font-medium text-muted">Último acesso</p>
               <p class="mt-3 font-semibold">
                 {{
                   data.user.lastLoginAt
@@ -189,27 +189,27 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
                     : 'Nunca acessou'
                 }}
               </p>
-              <p class="mt-1 text-sm text-neutral-500">
+              <p class="mt-1 text-sm text-muted">
                 Conta criada em {{ data.user.createdAt | date: 'dd/MM/yyyy' }}
               </p>
             </article>
             <article
-              class="rounded-2xl bg-white p-5 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800"
+              class="rounded-2xl bg-surface p-5 ring-1 ring-border"
             >
-              <p class="text-xs font-medium text-neutral-500">Serviços</p>
+              <p class="text-xs font-medium text-muted">Serviços</p>
               <p class="mt-3 text-3xl font-semibold tabular-nums">{{ data.offerings.length }}</p>
-              <p class="mt-1 text-sm text-neutral-500">
+              <p class="mt-1 text-sm text-muted">
                 {{ activeServices(data) }} ativos no catálogo
               </p>
             </article>
             <article
-              class="rounded-2xl bg-white p-5 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800"
+              class="rounded-2xl bg-surface p-5 ring-1 ring-border"
             >
-              <p class="text-xs font-medium text-neutral-500">Verificação</p>
+              <p class="text-xs font-medium text-muted">Verificação</p>
               <p class="mt-3 font-semibold">
                 {{ data.professional.verificationStatus || 'Não informada' }}
               </p>
-              <p class="mt-1 text-sm text-neutral-500">
+              <p class="mt-1 text-sm text-muted">
                 Perfil
                 {{
                   data.professional.scope === 'GLOBAL'
@@ -221,31 +221,31 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
           </section>
           <section class="grid gap-4 lg:grid-cols-[1.3fr_.7fr]">
             <article
-              class="rounded-2xl bg-white p-6 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800"
+              class="rounded-2xl bg-surface p-6 ring-1 ring-border"
             >
               <h2 class="text-lg font-semibold">Dados essenciais</h2>
               <dl class="mt-5 grid gap-5 sm:grid-cols-2">
                 <div>
-                  <dt class="text-xs text-neutral-500">Nome</dt>
+                  <dt class="text-xs text-muted">Nome</dt>
                   <dd class="mt-1 font-medium">{{ data.user.name || 'Não informado' }}</dd>
                 </div>
                 <div>
-                  <dt class="text-xs text-neutral-500">E-mail</dt>
+                  <dt class="text-xs text-muted">E-mail</dt>
                   <dd class="mt-1 break-all font-medium">{{ data.user.email }}</dd>
                 </div>
                 <div>
-                  <dt class="text-xs text-neutral-500">Papel</dt>
+                  <dt class="text-xs text-muted">Papel</dt>
                   <dd class="mt-1 font-medium">{{ roleLabel(data) }}</dd>
                 </div>
                 <div>
-                  <dt class="text-xs text-neutral-500">Revenda</dt>
+                  <dt class="text-xs text-muted">Revenda</dt>
                   <dd class="mt-1 font-medium">{{ data.user.resellerId || 'Sem vínculo' }}</dd>
                 </div>
               </dl>
             </article>
-            <article class="rounded-2xl bg-neutral-100 p-6 dark:bg-neutral-900">
+            <article class="rounded-2xl bg-surface-subtle p-6">
               <h2 class="text-lg font-semibold">Próximas ações</h2>
-              <p class="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+              <p class="mt-2 text-sm leading-6 text-muted">
                 Revise os serviços e pedidos antes de bloquear uma conta. A inspeção é registrada e
                 funciona somente em leitura.
               </p>
@@ -253,34 +253,34 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
           </section>
         } @else if (section() === 'profile') {
           <section
-            class="rounded-2xl bg-white p-6 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800"
+            class="rounded-2xl bg-surface p-6 ring-1 ring-border"
           >
             <h2 class="text-xl font-semibold">Perfil e conta</h2>
             <dl class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               <div>
-                <dt class="text-xs text-neutral-500">Nome</dt>
+                <dt class="text-xs text-muted">Nome</dt>
                 <dd class="mt-1 font-medium">{{ data.user.name || '—' }}</dd>
               </div>
               <div>
-                <dt class="text-xs text-neutral-500">E-mail</dt>
+                <dt class="text-xs text-muted">E-mail</dt>
                 <dd class="mt-1 font-medium">{{ data.user.email }}</dd>
               </div>
               <div>
-                <dt class="text-xs text-neutral-500">Status</dt>
+                <dt class="text-xs text-muted">Status</dt>
                 <dd class="mt-1 font-medium">
                   {{ data.user.isActive === false ? 'Bloqueada' : 'Ativa' }}
                 </dd>
               </div>
               <div>
-                <dt class="text-xs text-neutral-500">Escopo</dt>
+                <dt class="text-xs text-muted">Escopo</dt>
                 <dd class="mt-1 font-medium">{{ data.professional.scope }}</dd>
               </div>
               <div>
-                <dt class="text-xs text-neutral-500">Sotaque</dt>
+                <dt class="text-xs text-muted">Sotaque</dt>
                 <dd class="mt-1 font-medium">{{ data.professional.accent || 'Não informado' }}</dd>
               </div>
               <div>
-                <dt class="text-xs text-neutral-500">Atualizado</dt>
+                <dt class="text-xs text-muted">Atualizado</dt>
                 <dd class="mt-1 font-medium">
                   {{ data.user.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
                 </dd>
@@ -291,17 +291,17 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
           <section class="space-y-3">
             <div>
               <h2 class="text-xl font-semibold">Serviços</h2>
-              <p class="text-sm text-neutral-500">
+              <p class="text-sm text-muted">
                 Ofertas, valores e disponibilidade deste profissional.
               </p>
             </div>
             @for (offering of data.offerings; track offering.serviceId) {
               <article
-                class="flex flex-col gap-4 rounded-2xl bg-white p-5 ring-1 ring-neutral-200/80 dark:bg-neutral-950 dark:ring-neutral-800 sm:flex-row sm:items-center sm:justify-between"
+                class="flex flex-col gap-4 rounded-2xl bg-surface p-5 ring-1 ring-border sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
                   <h3 class="font-semibold">{{ offering.serviceName }}</h3>
-                  <p class="mt-1 text-sm text-neutral-500">
+                  <p class="mt-1 text-sm text-muted">
                     {{ offering.scope }} · {{ offering.active ? 'Ativo' : 'Inativo' }}
                   </p>
                 </div>
@@ -311,7 +311,7 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
               </article>
             } @empty {
               <div
-                class="rounded-2xl border border-dashed p-10 text-center text-sm text-neutral-500"
+                class="rounded-2xl border border-dashed p-10 text-center text-sm text-muted"
               >
                 Nenhum serviço configurado.
               </div>
@@ -319,10 +319,10 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
           </section>
         } @else {
           <section
-            class="rounded-2xl border border-dashed border-neutral-300 px-6 py-14 text-center dark:border-neutral-700"
+            class="rounded-2xl border border-dashed border-border px-6 py-14 text-center"
           >
-            <h2 class="font-semibold text-neutral-900 dark:text-white">{{ sectionTitle() }}</h2>
-            <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-neutral-500">
+            <h2 class="font-semibold text-foreground">{{ sectionTitle() }}</h2>
+            <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-muted">
               Esta seção depende do endpoint administrativo agregado definido no contrato da
               feature. Os dados existentes permanecem preservados.
             </p>
@@ -334,13 +334,13 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
     @if (action(); as currentAction) {
       <div class="fixed inset-0 z-40 bg-neutral-950/55" (click)="closeAction()"></div>
       <section
-        class="fixed inset-x-3 bottom-3 z-50 max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl dark:bg-neutral-950 sm:left-auto sm:right-6 sm:top-1/2 sm:bottom-auto sm:w-[30rem] sm:-translate-y-1/2"
+        class="fixed inset-x-3 bottom-3 z-50 max-h-[90dvh] overflow-y-auto rounded-2xl bg-surface p-6 shadow-2xl sm:left-auto sm:right-6 sm:top-1/2 sm:bottom-auto sm:w-[30rem] sm:-translate-y-1/2"
         role="dialog"
         aria-modal="true"
         [attr.aria-labelledby]="'action-title'"
       >
         <h2 id="action-title" class="text-xl font-semibold">{{ actionTitle(currentAction) }}</h2>
-        <p class="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+        <p class="mt-2 text-sm leading-6 text-muted">
           {{ actionDescription(currentAction) }}
         </p>
         @if (currentAction === 'edit') {
@@ -377,7 +377,7 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
         @if (actionError()) {
           <p
             role="alert"
-            class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"
+            class="mt-4 rounded-lg bg-danger-subtle p-3 text-sm text-danger"
           >
             {{ actionError() }}
           </p>

@@ -9,24 +9,24 @@ import { AppStateService } from '../../../../core/services/app-state';
   template: `
     <div class="flex flex-col">
       <div class="px-6 pt-6 pb-0">
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Configurações</h1>
-        <p class="mt-1 text-sm text-neutral-500">Preferências e informações da sua conta.</p>
+        <h1 class="text-3xl font-bold text-foreground">Configurações</h1>
+        <p class="mt-1 text-sm text-muted">Preferências e informações da sua conta.</p>
 
         <nav
-          class="mt-6 flex flex-wrap gap-1 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center [&>a]:whitespace-nowrap [&>a]:px-2 [&>a]:py-2 border-b border-neutral-200 dark:border-neutral-700"
+          class="mt-6 flex flex-wrap gap-1 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center [&>a]:whitespace-nowrap [&>a]:px-2 [&>a]:py-2 border-b border-border"
           aria-label="Seções das configurações"
         >
           <a
             routerLink="geral"
-            routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-neutral-900 dark:text-white font-semibold"
-            class="px-4 pb-3 text-sm text-neutral-500 transition-colors hover:text-neutral-700 dark:hover:text-neutral-300"
+            routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-foreground font-semibold"
+            class="px-4 pb-3 text-sm text-muted transition-colors hover:text-foreground"
           >
             Geral
           </a>
           <a
             routerLink="perfil"
-            routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-neutral-900 dark:text-white font-semibold"
-            class="px-4 pb-3 text-sm text-neutral-500 transition-colors hover:text-neutral-700 dark:hover:text-neutral-300"
+            routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-foreground font-semibold"
+            class="px-4 pb-3 text-sm text-muted transition-colors hover:text-foreground"
           >
             Meu Perfil
           </a>
@@ -40,8 +40,8 @@ import { AppStateService } from '../../../../core/services/app-state';
           @if (appState.userRole() === 'CLIENT') {
             <a
               routerLink="pronuncias"
-              routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-neutral-900 dark:text-white font-semibold"
-              class="shrink-0 px-4 pb-3 text-sm text-neutral-500 transition-colors hover:text-neutral-700 dark:hover:text-neutral-300"
+              routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-foreground font-semibold"
+              class="shrink-0 px-4 pb-3 text-sm text-muted transition-colors hover:text-foreground"
             >
               Pronúncias
             </a>
@@ -53,8 +53,8 @@ import { AppStateService } from '../../../../core/services/app-state';
           ) {
             <a
               routerLink="pagamento"
-              routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-neutral-900 dark:text-white font-semibold"
-              class="px-4 pb-3 text-sm text-neutral-500 transition-colors hover:text-neutral-700 dark:hover:text-neutral-300"
+              routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-foreground font-semibold"
+              class="px-4 pb-3 text-sm text-muted transition-colors hover:text-foreground"
             >
               Pagamentos
             </a>
@@ -73,15 +73,15 @@ import { AppStateService } from '../../../../core/services/app-state';
               class="shrink-0 px-4 pb-3 text-sm text-muted hover:text-brand">Revenda padrão</a>
             <a
               routerLink="valor-creditos"
-              routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-neutral-900 dark:text-white font-semibold"
-              class="shrink-0 px-4 pb-3 text-sm text-neutral-500 transition-colors hover:text-neutral-700 dark:hover:text-neutral-300"
+              routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-foreground font-semibold"
+              class="shrink-0 px-4 pb-3 text-sm text-muted transition-colors hover:text-foreground"
             >
               Valor dos créditos
             </a>
             <a
               routerLink="renegociacao"
-              routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-neutral-900 dark:text-white font-semibold"
-              class="shrink-0 px-4 pb-3 text-sm text-neutral-500 transition-colors hover:text-neutral-700 dark:hover:text-neutral-300"
+              routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-foreground font-semibold"
+              class="shrink-0 px-4 pb-3 text-sm text-muted transition-colors hover:text-foreground"
             >
               Renegociação
             </a>

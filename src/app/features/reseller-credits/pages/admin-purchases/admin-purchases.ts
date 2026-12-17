@@ -19,9 +19,9 @@ import { ResellerCreditService } from '../../services/reseller-credit';
     <div class="space-y-6 p-6">
       <header class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p class="text-xs font-semibold uppercase text-violet-600">Gestão financeira</p>
-          <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Compras de Créditos</h1>
-          <p class="text-sm text-neutral-500">
+          <p class="text-xs font-semibold uppercase text-brand">Gestão financeira</p>
+          <h1 class="text-3xl font-bold text-foreground">Compras de Créditos</h1>
+          <p class="text-sm text-muted">
             Controle completo das compras realizadas pelas revendas.
           </p>
         </div>
@@ -30,37 +30,37 @@ import { ResellerCreditService } from '../../services/reseller-credit';
         </button>
       </header>
       @if (error()) {
-        <div class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ error() }}</div>
+        <div class="rounded-lg bg-danger-subtle p-3 text-sm text-danger">{{ error() }}</div>
       }
 
       <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <article class="card p-4">
-          <span class="text-xs text-neutral-500">Total de pedidos</span
+          <span class="text-xs text-muted">Total de pedidos</span
           ><strong class="mt-1 block text-2xl">{{ purchases().length }}</strong>
         </article>
         <article class="card p-4">
-          <span class="text-xs text-neutral-500">Valor movimentado</span
+          <span class="text-xs text-muted">Valor movimentado</span
           ><strong class="mt-1 block text-2xl">{{ totalValue() / 100 | currency: 'BRL' }}</strong>
         </article>
         <article class="card p-4">
-          <span class="text-xs text-neutral-500">Créditos comprados</span
+          <span class="text-xs text-muted">Créditos comprados</span
           ><strong class="mt-1 block text-2xl">{{ totalCredits() }}</strong>
         </article>
         <article class="card p-4">
-          <span class="text-xs text-neutral-500">Aguardando conclusão</span
-          ><strong class="mt-1 block text-2xl text-amber-600">{{ pendingCount() }}</strong>
+          <span class="text-xs text-muted">Aguardando conclusão</span
+          ><strong class="mt-1 block text-2xl text-warning">{{ pendingCount() }}</strong>
         </article>
       </section>
 
       <section class="card grid gap-3 p-4 md:grid-cols-4">
-        <label class="text-xs text-neutral-500"
+        <label class="text-xs text-muted"
           >Buscar<input
             class="form-input mt-1 w-full"
             [ngModel]="search()"
             (ngModelChange)="search.set($event)"
             placeholder="Revenda, responsável ou ID"
         /></label>
-        <label class="text-xs text-neutral-500"
+        <label class="text-xs text-muted"
           >Status<select
             class="form-input mt-1 w-full"
             [ngModel]="status()"
@@ -72,14 +72,14 @@ import { ResellerCreditService } from '../../services/reseller-credit';
             <option value="CANCELLED">Cancelada</option>
           </select></label
         >
-        <label class="text-xs text-neutral-500"
+        <label class="text-xs text-muted"
           >Data inicial<input
             class="form-input mt-1 w-full"
             type="date"
             [ngModel]="startDate()"
             (ngModelChange)="startDate.set($event)"
         /></label>
-        <label class="text-xs text-neutral-500"
+        <label class="text-xs text-muted"
           >Data final<input
             class="form-input mt-1 w-full"
             type="date"
@@ -89,10 +89,10 @@ import { ResellerCreditService } from '../../services/reseller-credit';
       </section>
 
       <section
-        class="overflow-auto rounded-xl border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900"
+        class="overflow-auto rounded-xl border border-border bg-surface"
       >
         <table class="w-full min-w-[70rem] text-sm">
-          <thead class="bg-neutral-50 text-left text-neutral-500 dark:bg-neutral-800">
+          <thead class="bg-surface-subtle text-left text-muted">
             <tr>
               <th class="p-3">Pedido / data</th>
               <th class="p-3">Revenda</th>
@@ -106,10 +106,10 @@ import { ResellerCreditService } from '../../services/reseller-credit';
           </thead>
           <tbody>
             @for (purchase of filtered(); track purchase.id) {
-              <tr class="border-t border-neutral-100 dark:border-neutral-800">
+              <tr class="border-t border-border">
                 <td class="p-3">
                   <code class="text-xs">{{ purchase.id.slice(0, 8) }}</code
-                  ><span class="block text-xs text-neutral-500">{{
+                  ><span class="block text-xs text-muted">{{
                     purchase.createdAt | date: 'dd/MM/yyyy HH:mm'
                   }}</span>
                 </td>
@@ -118,7 +118,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                 </td>
                 <td class="p-3">
                   {{ transactionFor(purchase)?.payer?.name || purchase.reseller?.owner?.name || '—'
-                  }}<span class="block text-xs text-neutral-500">{{
+                  }}<span class="block text-xs text-muted">{{
                     transactionFor(purchase)?.payer?.email || purchase.reseller?.owner?.email
                   }}</span>
                 </td>
@@ -126,7 +126,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                 <td class="p-3">{{ purchase.totalCents / 100 | currency: 'BRL' }}</td>
                 <td class="p-3">{{ paymentMethod(transactionFor(purchase)) }}</td>
                 <td class="p-3">
-                  <span class="rounded-full bg-neutral-100 px-2 py-1 text-xs dark:bg-neutral-800">{{
+                  <span class="rounded-full bg-surface-subtle px-2 py-1 text-xs">{{
                     statusLabel(purchase.status)
                   }}</span>
                 </td>
@@ -139,7 +139,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
               </tr>
             } @empty {
               <tr>
-                <td colspan="8" class="p-8 text-center text-neutral-500">
+                <td colspan="8" class="p-8 text-center text-muted">
                   Nenhuma compra encontrada.
                 </td>
               </tr>
@@ -151,52 +151,52 @@ import { ResellerCreditService } from '../../services/reseller-credit';
       @if (selected(); as purchase) {
         <div class="fixed inset-0 z-40 flex justify-end bg-black/60" (click)="close()">
           <aside
-            class="h-full w-full max-w-2xl overflow-y-auto bg-white p-6 dark:bg-neutral-950"
+            class="h-full w-full max-w-2xl overflow-y-auto bg-surface p-6"
             (click)="$event.stopPropagation()"
           >
             <div class="flex items-start justify-between">
               <div>
-                <p class="text-xs uppercase text-violet-600">Detalhes do pedido</p>
+                <p class="text-xs uppercase text-brand">Detalhes do pedido</p>
                 <h2 class="text-xl font-bold">{{ purchase.id }}</h2>
               </div>
               <button class="btn-secondary" (click)="close()">Fechar</button>
             </div>
             <dl class="mt-6 grid gap-4 sm:grid-cols-2">
               <div>
-                <dt class="text-xs text-neutral-500">Revenda</dt>
+                <dt class="text-xs text-muted">Revenda</dt>
                 <dd class="font-medium">{{ purchase.reseller?.companyName }}</dd>
               </div>
               <div>
-                <dt class="text-xs text-neutral-500">Solicitante</dt>
+                <dt class="text-xs text-muted">Solicitante</dt>
                 <dd>
                   {{ selectedTransaction()?.payer?.name
-                  }}<span class="block text-xs text-neutral-500">{{
+                  }}<span class="block text-xs text-muted">{{
                     selectedTransaction()?.payer?.email
                   }}</span>
                 </dd>
               </div>
               <div>
-                <dt class="text-xs text-neutral-500">Créditos</dt>
+                <dt class="text-xs text-muted">Créditos</dt>
                 <dd>{{ purchase.creditAmount }}</dd>
               </div>
               <div>
-                <dt class="text-xs text-neutral-500">Valor total</dt>
+                <dt class="text-xs text-muted">Valor total</dt>
                 <dd>{{ purchase.totalCents / 100 | currency: 'BRL' }}</dd>
               </div>
               <div>
-                <dt class="text-xs text-neutral-500">Preço unitário</dt>
+                <dt class="text-xs text-muted">Preço unitário</dt>
                 <dd>{{ purchase.unitPriceCents / 100 | currency: 'BRL' }}</dd>
               </div>
               <div>
-                <dt class="text-xs text-neutral-500">Meio de pagamento</dt>
+                <dt class="text-xs text-muted">Meio de pagamento</dt>
                 <dd>{{ paymentMethod(selectedTransaction()) }}</dd>
               </div>
               <div>
-                <dt class="text-xs text-neutral-500">Criado em</dt>
+                <dt class="text-xs text-muted">Criado em</dt>
                 <dd>{{ purchase.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
               </div>
               <div>
-                <dt class="text-xs text-neutral-500">Status do pagamento</dt>
+                <dt class="text-xs text-muted">Status do pagamento</dt>
                 <dd>{{ selectedTransaction()?.status || '—' }}</dd>
               </div>
             </dl>
@@ -210,7 +210,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                       (click)="openProof(payment, proof)"
                     >
                       <span
-                        class="flex h-32 items-center justify-center bg-neutral-100 dark:bg-neutral-800"
+                        class="flex h-32 items-center justify-center bg-surface-subtle"
                       >
                         @if (proofPreviewUrls()[proof.id] && proof.mimeType.startsWith('image/')) {
                           <img
@@ -219,14 +219,14 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                             [alt]="proof.originalName"
                           />
                         } @else if (proof.mimeType === 'application/pdf') {
-                          <span class="text-lg font-bold text-red-500">PDF</span>
+                          <span class="text-lg font-bold text-danger">PDF</span>
                         } @else {
-                          <span class="text-xs text-neutral-500">Carregando preview...</span>
+                          <span class="text-xs text-muted">Carregando preview...</span>
                         }
                       </span>
                       <span class="block p-3"
                         ><span class="flex items-center justify-between gap-2"
-                          ><span class="text-xs text-violet-500">{{
+                          ><span class="text-xs text-brand">{{
                             proof.mimeType === 'application/pdf' ? 'PDF' : 'Imagem'
                           }}</span
                           ><span
@@ -235,11 +235,11 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                             >{{ proofStatusLabel(proof) }}</span
                           ></span
                         ><strong class="block truncate">{{ proof.originalName }}</strong
-                        ><span class="text-xs text-neutral-500">{{
+                        ><span class="text-xs text-muted">{{
                           proof.createdAt | date: 'dd/MM/yyyy HH:mm'
                         }}</span>
                         @if (proof.reviewReason) {
-                          <span class="mt-1 block text-xs text-neutral-500">{{
+                          <span class="mt-1 block text-xs text-muted">{{
                             proof.reviewReason
                           }}</span>
                         }
@@ -253,22 +253,22 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                 @for (event of payment.events; track event.id ?? $index) {
                   <li>
                     <strong class="text-sm">{{ event.type }}</strong
-                    ><span class="block text-xs text-neutral-500">{{
+                    ><span class="block text-xs text-muted">{{
                       event.createdAt || event.occurredAt | date: 'dd/MM/yyyy HH:mm'
                     }}</span>
                     @if (event.reason) {
-                      <p class="text-sm text-neutral-600">{{ event.reason }}</p>
+                      <p class="text-sm text-muted">{{ event.reason }}</p>
                     }
                   </li>
                 }
               </ol>
               <h3 class="mt-6 font-semibold">Conversa com o comprador</h3>
               <div
-                class="mt-2 max-h-72 space-y-3 overflow-y-auto rounded-lg bg-neutral-50 p-3 dark:bg-neutral-900"
+                class="mt-2 max-h-72 space-y-3 overflow-y-auto rounded-lg bg-surface-subtle p-3"
               >
                 @for (message of payment.messages ?? []; track message.id) {
                   <article
-                    class="rounded-lg bg-white p-3 text-sm dark:bg-neutral-800"
+                    class="rounded-lg bg-surface p-3 text-sm"
                     [class.ml-8]="message.author.role !== 'SUPER_ADMIN'"
                   >
                     <div class="flex justify-between gap-3">
@@ -277,14 +277,14 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                           ? 'Administrador'
                           : message.author.name || message.author.email
                       }}</strong
-                      ><time class="text-xs text-neutral-500">{{
+                      ><time class="text-xs text-muted">{{
                         message.createdAt | date: 'dd/MM/yyyy HH:mm'
                       }}</time>
                     </div>
                     <p class="mt-1 whitespace-pre-wrap">{{ message.message }}</p>
                   </article>
                 } @empty {
-                  <p class="text-sm text-neutral-500">Nenhuma mensagem enviada.</p>
+                  <p class="text-sm text-muted">Nenhuma mensagem enviada.</p>
                 }
               </div>
               <textarea
@@ -319,7 +319,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
           (click)="closeProof()"
         >
           <div
-            class="flex h-[90vh] w-full max-w-5xl flex-col rounded-xl bg-white p-4 dark:bg-neutral-950"
+            class="flex h-[90vh] w-full max-w-5xl flex-col rounded-xl bg-surface p-4"
             (click)="$event.stopPropagation()"
           >
             <div class="mb-3 flex justify-between">
@@ -335,7 +335,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                 title="Comprovante"
               ></iframe>
             }
-            <a class="mt-3 text-center text-violet-600" [href]="url" target="_blank"
+            <a class="mt-3 text-center text-brand" [href]="url" target="_blank"
               >Abrir original</a
             >
           </div>
@@ -427,14 +427,14 @@ export class AdminCreditPurchasesPage {
   }
   proofStatusClass(proof: PaymentProof): string {
     if (proof.reviewReason?.startsWith('Substituído pelo pagador')) {
-      return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300';
+      return 'bg-warning-subtle text-warning';
     }
     return (
       {
-        SUBMITTED: 'bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-300',
-        APPROVED: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
-        REJECTED: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
-      }[proof.status] ?? 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
+        SUBMITTED: 'bg-brand-subtle text-brand',
+        APPROVED: 'bg-success-subtle text-success',
+        REJECTED: 'bg-danger-subtle text-danger',
+      }[proof.status] ?? 'bg-surface-subtle text-foreground'
     );
   }
   open(p: CreditPurchase): void {

@@ -65,14 +65,14 @@ import { WalletService } from '../../services/wallet';
 
       @if (walletError()) {
         <section
-          class="flex flex-col gap-4 rounded-2xl border border-red-200 bg-red-50 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-red-900/50 dark:bg-red-950/20"
+          class="flex flex-col gap-4 rounded-2xl border border-danger/30 bg-danger-subtle p-5 sm:flex-row sm:items-center sm:justify-between"
           role="alert"
         >
           <div>
-            <p class="font-semibold text-red-800 dark:text-red-300">
+            <p class="font-semibold text-danger">
               Não foi possível carregar seu saldo
             </p>
-            <p class="mt-1 text-sm text-red-700/80 dark:text-red-400">
+            <p class="mt-1 text-sm text-danger">
               Verifique sua conexão e tente novamente.
             </p>
           </div>
@@ -137,7 +137,7 @@ import { WalletService } from '../../services/wallet';
         <section class="grid gap-4 sm:grid-cols-3">
           <article class="summary-card">
             <span
-              class="summary-icon bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"
+              class="summary-icon bg-success-subtle text-success"
             >
               <svg [lucideIcon]="LucideArrowDownLeft" class="size-5"></svg>
             </span>
@@ -152,7 +152,7 @@ import { WalletService } from '../../services/wallet';
 
           <article class="summary-card">
             <span
-              class="summary-icon bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400"
+              class="summary-icon bg-brand-subtle text-brand"
             >
               <svg [lucideIcon]="LucideArrowUpRight" class="size-5"></svg>
             </span>
@@ -167,7 +167,7 @@ import { WalletService } from '../../services/wallet';
 
           <article class="summary-card">
             <span
-              class="summary-icon bg-violet-50 text-violet-600 dark:bg-violet-950/40 dark:text-violet-400"
+              class="summary-icon bg-brand-subtle text-brand"
             >
               <svg [lucideIcon]="LucideRotateCcw" class="size-5"></svg>
             </span>
@@ -211,7 +211,7 @@ import { WalletService } from '../../services/wallet';
           } @else if (notificationsError()) {
             <div class="flex flex-col items-center px-6 py-10 text-center">
               <span
-                class="flex size-12 items-center justify-center rounded-2xl bg-red-50 text-red-500 dark:bg-red-950/30"
+                class="flex size-12 items-center justify-center rounded-2xl bg-danger-subtle text-danger"
               >
                 <svg [lucideIcon]="LucideBell" class="size-5"></svg>
               </span>
@@ -223,7 +223,7 @@ import { WalletService } from '../../services/wallet';
           } @else if (!notifications().length) {
             <div class="flex flex-col items-center px-6 py-12 text-center">
               <span
-                class="flex size-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400"
+                class="flex size-14 items-center justify-center rounded-2xl bg-success-subtle text-success"
               >
                 <svg [lucideIcon]="LucideSparkles" class="size-6"></svg>
               </span>
@@ -272,7 +272,7 @@ import { WalletService } from '../../services/wallet';
           <h2 class="text-sm font-semibold uppercase tracking-wider text-muted">Acesso rápido</h2>
           <a routerLink="../credits" class="action-card group">
             <span
-              class="action-icon bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400"
+              class="action-icon bg-brand-subtle text-brand"
             >
               <svg [lucideIcon]="LucideHistory" class="size-5"></svg>
             </span>
@@ -288,7 +288,7 @@ import { WalletService } from '../../services/wallet';
 
           <a routerLink="../refunds" class="action-card group">
             <span
-              class="action-icon bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400"
+              class="action-icon bg-warning-subtle text-warning"
             >
               <svg [lucideIcon]="LucideRotateCcw" class="size-5"></svg>
             </span>
@@ -305,18 +305,18 @@ import { WalletService } from '../../services/wallet';
           @if (wallet(); as currentWallet) {
             @if (currentWallet.expiredCredits > 0) {
               <div
-                class="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20"
+                class="rounded-2xl border border-warning/30 bg-warning-subtle p-4"
               >
                 <div class="flex gap-3">
                   <svg
                     [lucideIcon]="LucideClock3"
-                    class="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400"
+                    class="mt-0.5 size-5 shrink-0 text-warning"
                   ></svg>
                   <div>
-                    <p class="text-sm font-semibold text-amber-900 dark:text-amber-200">
+                    <p class="text-sm font-semibold text-warning">
                       Créditos expirados
                     </p>
-                    <p class="mt-1 text-xs leading-5 text-amber-800/80 dark:text-amber-300/80">
+                    <p class="mt-1 text-xs leading-5 text-warning">
                       {{ currentWallet.expiredCredits | number: '1.0-0' }} créditos expiraram e não
                       estão disponíveis para uso.
                     </p>
@@ -508,20 +508,20 @@ export class WalletBalancePage implements OnInit {
 
   notificationIconClass(type: WalletNotification['type']): string {
     const classes: Record<WalletNotification['type'], string> = {
-      EXPIRING_SOON: 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400',
-      FROZEN: 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400',
-      DISPUTE_UPDATE: 'bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400',
-      REFUND_UPDATE: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400',
+      EXPIRING_SOON: 'bg-warning-subtle text-warning',
+      FROZEN: 'bg-brand-subtle text-brand',
+      DISPUTE_UPDATE: 'bg-danger-subtle text-danger',
+      REFUND_UPDATE: 'bg-success-subtle text-success',
     };
     return classes[type];
   }
 
   notificationBadgeClass(type: WalletNotification['type']): string {
     const classes: Record<WalletNotification['type'], string> = {
-      EXPIRING_SOON: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
-      FROZEN: 'bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300',
-      DISPUTE_UPDATE: 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300',
-      REFUND_UPDATE: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300',
+      EXPIRING_SOON: 'bg-warning-subtle text-warning',
+      FROZEN: 'bg-brand-subtle text-brand',
+      DISPUTE_UPDATE: 'bg-danger-subtle text-danger',
+      REFUND_UPDATE: 'bg-success-subtle text-success',
     };
     return classes[type];
   }

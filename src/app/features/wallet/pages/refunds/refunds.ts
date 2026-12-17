@@ -20,12 +20,12 @@ import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.mode
     <div class="p-6 max-w-4xl mx-auto space-y-6">
       <header class="flex items-center justify-between">
         <div>
-          <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Reembolsos</h1>
-          <p class="mt-1 text-sm text-neutral-500">Suas solicitações de reembolso</p>
+          <h1 class="text-3xl font-bold text-foreground">Reembolsos</h1>
+          <p class="mt-1 text-sm text-muted">Suas solicitações de reembolso</p>
         </div>
         <a
           routerLink="../"
-          class="text-sm text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300 transition-colors"
+          class="text-sm text-muted hover:text-foreground transition-colors"
           >← Voltar</a
         >
       </header>
@@ -49,47 +49,47 @@ import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.mode
 
       <!-- Tabela -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 overflow-hidden"
+        class="bg-surface rounded-xl border border-border overflow-hidden"
       >
         @if (loading()) {
           <div class="flex justify-center py-12">
             <div
-              class="w-6 h-6 border-2 border-neutral-400 border-t-transparent rounded-full animate-spin"
+              class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
             ></div>
           </div>
         } @else if (refunds().length === 0) {
-          <p class="text-neutral-500 text-sm text-center py-12">Nenhum reembolso encontrado.</p>
+          <p class="text-muted text-sm text-center py-12">Nenhum reembolso encontrado.</p>
         } @else {
           <table class="w-full text-sm">
             <thead
-              class="bg-neutral-50 dark:bg-neutral-800 border-b border-neutral-200 dark:border-neutral-700"
+              class="bg-surface-subtle border-b border-border"
             >
               <tr>
                 <th
-                  class="text-left px-6 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wider"
+                  class="text-left px-6 py-3 text-xs font-medium text-muted uppercase tracking-wider"
                 >
                   Crédito
                 </th>
                 <th
-                  class="text-left px-6 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wider"
+                  class="text-left px-6 py-3 text-xs font-medium text-muted uppercase tracking-wider"
                 >
                   Motivo
                 </th>
                 <th
-                  class="text-left px-6 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wider"
+                  class="text-left px-6 py-3 text-xs font-medium text-muted uppercase tracking-wider"
                 >
                   Status
                 </th>
                 <th
-                  class="text-left px-6 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wider"
+                  class="text-left px-6 py-3 text-xs font-medium text-muted uppercase tracking-wider"
                 >
                   Data
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
+            <tbody class="divide-y divide-border">
               @for (refund of refunds(); track refund.id) {
-                <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition-colors">
+                <tr class="hover:bg-surface-subtle transition-colors">
                   <td class="px-6 py-4">
                     <a
                       [routerLink]="['/admin/wallet/credits', refund.creditId]"
@@ -98,7 +98,7 @@ import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.mode
                       {{ refund.creditId | slice: 0 : 8 }}…
                     </a>
                   </td>
-                  <td class="px-6 py-4 text-neutral-700 dark:text-neutral-300 max-w-xs truncate">
+                  <td class="px-6 py-4 text-foreground max-w-xs truncate">
                     {{ refund.reason }}
                   </td>
                   <td class="px-6 py-4">
@@ -109,7 +109,7 @@ import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.mode
                       {{ statusLabel(refund.status) }}
                     </span>
                   </td>
-                  <td class="px-6 py-4 text-neutral-500 text-xs">
+                  <td class="px-6 py-4 text-muted text-xs">
                     {{ refund.createdAt | date: 'dd/MM/yyyy' }}
                   </td>
                 </tr>
@@ -154,14 +154,14 @@ export class RefundsListPage implements OnInit {
 
   statusBadge(status: RefundStatus): string {
     const map: Record<RefundStatus, string> = {
-      REQUESTED: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
-      APPROVED: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300',
-      PROCESSING: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
-      COMPLETED: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
-      REJECTED: 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300',
-      CANCELLED: 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400',
+      REQUESTED: 'bg-brand-subtle text-brand',
+      APPROVED: 'bg-success-subtle text-success',
+      PROCESSING: 'bg-warning-subtle text-warning',
+      COMPLETED: 'bg-success-subtle text-success',
+      REJECTED: 'bg-danger-subtle text-danger',
+      CANCELLED: 'bg-surface-subtle text-muted',
     };
-    return map[status] ?? 'bg-neutral-100 text-neutral-800';
+    return map[status] ?? 'bg-surface-subtle text-foreground';
   }
 
   statusLabel(status: RefundStatus): string {

@@ -21,8 +21,8 @@ import { CustomDomain } from '../../../../core/models/custom-domain.model';
   template: `
     <div class="p-6 max-w-3xl mx-auto space-y-6">
       <header>
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">Domínios customizados</h1>
-        <p class="mt-1 text-sm text-neutral-500">Gerencie os domínios da sua revenda</p>
+        <h1 class="text-3xl font-bold text-foreground">Domínios customizados</h1>
+        <p class="mt-1 text-sm text-muted">Gerencie os domínios da sua revenda</p>
       </header>
 
       <!-- Modal de instruções DNS -->
@@ -32,17 +32,17 @@ import { CustomDomain } from '../../../../core/models/custom-domain.model';
             class="bg-neutral-900 rounded-2xl border border-white/20 p-6 max-w-lg w-full space-y-4"
           >
             <h3 class="text-lg font-bold text-white">✓ Domínio registrado!</h3>
-            <p class="text-sm text-neutral-400">
+            <p class="text-sm text-muted">
               Configure o DNS do seu domínio conforme as instruções:
             </p>
             <div
-              class="bg-neutral-800 rounded-lg p-4 font-mono text-sm text-green-400 whitespace-pre-wrap break-all"
+              class="bg-neutral-800 rounded-lg p-4 font-mono text-sm text-success whitespace-pre-wrap break-all"
             >
               {{ dnsInstructions() }}
             </div>
             <button
               (click)="dnsInstructions.set(undefined)"
-              class="w-full px-4 py-2 bg-white text-neutral-900 rounded-lg font-medium hover:bg-neutral-100 transition-colors"
+              class="w-full px-4 py-2 bg-surface text-foreground rounded-lg font-medium hover:bg-surface-subtle transition-colors"
             >
               Entendido
             </button>
@@ -52,39 +52,39 @@ import { CustomDomain } from '../../../../core/models/custom-domain.model';
 
       <!-- Lista de domínios -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6"
+        class="bg-surface rounded-xl border border-border p-6"
       >
-        <h2 class="text-lg font-semibold mb-4 text-neutral-900 dark:text-white">
+        <h2 class="text-lg font-semibold mb-4 text-foreground">
           Domínios registrados
         </h2>
 
         @if (loading()) {
           <div class="flex justify-center py-8">
             <div
-              class="w-5 h-5 border-2 border-neutral-400 border-t-transparent rounded-full animate-spin"
+              class="w-5 h-5 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
             ></div>
           </div>
         } @else if (domains().length === 0) {
-          <p class="text-neutral-500 text-sm py-4 text-center">Nenhum domínio registrado ainda.</p>
+          <p class="text-muted text-sm py-4 text-center">Nenhum domínio registrado ainda.</p>
         } @else {
-          <div class="divide-y divide-neutral-200 dark:divide-neutral-800">
+          <div class="divide-y divide-border">
             @for (domain of domains(); track domain.id) {
               <div class="py-3 flex items-center justify-between">
                 <div>
-                  <span class="font-mono text-sm text-neutral-900 dark:text-white">{{
+                  <span class="font-mono text-sm text-foreground">{{
                     domain.domain
                   }}</span>
                   <div class="flex items-center gap-2 mt-0.5">
                     <span
                       [class]="
                         domain.isActive
-                          ? 'text-xs text-green-600 dark:text-green-400'
-                          : 'text-xs text-neutral-500'
+                          ? 'text-xs text-success'
+                          : 'text-xs text-muted'
                       "
                     >
                       {{ domain.isActive ? '● Ativo' : '○ Inativo' }}
                     </span>
-                    <span class="text-xs text-neutral-400"
+                    <span class="text-xs text-muted"
                       >desde {{ domain.createdAt | date: 'dd/MM/yyyy' }}</span
                     >
                   </div>
@@ -92,7 +92,7 @@ import { CustomDomain } from '../../../../core/models/custom-domain.model';
                 @if (domain.isActive) {
                   <button
                     (click)="deactivate(domain)"
-                    class="text-xs text-red-500 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    class="text-xs text-danger hover:text-danger px-2 py-1 rounded hover:bg-danger-subtle transition-colors"
                   >
                     Desativar
                   </button>
@@ -105,15 +105,15 @@ import { CustomDomain } from '../../../../core/models/custom-domain.model';
 
       <!-- Formulário de registro -->
       <section
-        class="bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6"
+        class="bg-surface rounded-xl border border-border p-6"
       >
-        <h2 class="text-lg font-semibold mb-4 text-neutral-900 dark:text-white">
+        <h2 class="text-lg font-semibold mb-4 text-foreground">
           Registrar novo domínio
         </h2>
 
         <form [formGroup]="form" (ngSubmit)="register()" class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-1"
+            <label class="block text-sm font-medium text-foreground mb-1"
               >Domínio</label
             >
             <input
@@ -123,19 +123,19 @@ import { CustomDomain } from '../../../../core/models/custom-domain.model';
               class="form-input w-full font-mono"
             />
             @if (form.get('domain')?.invalid && form.get('domain')?.touched) {
-              <p class="text-xs text-red-400 mt-1">Domínio é obrigatório</p>
+              <p class="text-xs text-danger mt-1">Domínio é obrigatório</p>
             }
           </div>
 
           @if (registerError()) {
-            <p class="text-sm text-red-500">{{ registerError() }}</p>
+            <p class="text-sm text-danger">{{ registerError() }}</p>
           }
 
           <div class="flex justify-end">
             <button
               type="submit"
               [disabled]="form.invalid || registering()"
-              class="px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity"
+              class="px-4 py-2 rounded-lg text-sm font-medium hover:opacity-90 disabled:opacity-50 transition-opacity bg-brand text-brand-foreground hover:bg-brand-hover"
             >
               {{ registering() ? 'Registrando...' : 'Registrar domínio' }}
             </button>

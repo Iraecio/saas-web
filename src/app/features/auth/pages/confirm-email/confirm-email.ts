@@ -13,50 +13,65 @@ import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../../core/services/auth';
 import { BrandMarkComponent } from '../../../../shared/components/brand-mark/brand-mark';
+import { UiSuccessMarkComponent } from '../../../../shared/ui/success-mark/ui-success-mark';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ReactiveFormsModule, BrandMarkComponent],
+  imports: [RouterLink, ReactiveFormsModule, BrandMarkComponent, UiSuccessMarkComponent],
   template: `
     <div class="auth-page">
       <section class="auth-card max-w-md">
         <div class="auth-brand"><app-brand-mark [prominent]="true" /></div>
         <div class="space-y-5 p-6 sm:p-8">
-          <h1 class="text-2xl">Confirme seu e-mail</h1>
-          @if (linkError()) {
-            <p role="alert">O link é inválido ou expirou. Solicite outro abaixo.</p>
-          } @else if (confirmed()) {
-            <p role="status">E-mail confirmado. Você já pode entrar.</p>
-          } @else if (deliveryFailed()) {
-            <p role="alert">
-              Sua conta foi criada, mas não foi possível enviar o link. Tente reenviar abaixo.
-            </p>
+          @if (confirmed()) {
+            <div class="space-y-4 text-center" role="status">
+              <ui-success-mark class="mx-auto" />
+              <h1 class="text-2xl">E-mail confirmado</h1>
+              <p class="text-sm text-muted">Você já pode entrar no painel.</p>
+            </div>
           } @else {
-            <p>
-              Abra o link que enviamos para confirmar seu e-mail. Confira também a pasta de spam.
-            </p>
-          }
-          @if (!confirmed()) {
+            <div class="space-y-2">
+              <h1 class="text-2xl">Confirme seu e-mail</h1>
+              @if (!linkError() && !deliveryFailed()) {
+                <p class="text-sm text-muted">
+                  Abra o link que enviamos para confirmar seu e-mail. Confira também a pasta de
+                  spam.
+                </p>
+              }
+            </div>
+            @if (linkError()) {
+              <div class="alert alert-danger" role="alert">
+                O link é inválido ou expirou. Solicite outro abaixo.
+              </div>
+            } @else if (deliveryFailed()) {
+              <div class="alert alert-warning" role="alert">
+                Sua conta foi criada, mas não foi possível enviar o link. Tente reenviar abaixo.
+              </div>
+            }
             <form class="space-y-3" (ngSubmit)="resend()">
               <div>
                 <label for="confirmation-email" class="form-label">E-mail do cadastro</label>
                 <input
                   id="confirmation-email"
-                  class="form-input"
+                  class="form-input h-12 px-4"
                   type="email"
+                  inputmode="email"
                   autocomplete="email"
                   [formControl]="email"
                 />
               </div>
-              <button class="btn-secondary" type="submit" [disabled]="email.invalid || loading()">
+              <button
+                class="btn-secondary h-11 w-full"
+                type="submit"
+                [disabled]="email.invalid || loading()"
+                [attr.aria-busy]="loading() || null"
+              >
                 {{ loading() ? 'Enviando…' : 'Reenviar link' }}
               </button>
-              @if (feedback()) {
-                <p role="status">{{ feedback() }}</p>
-              }
+              <p role="status" class="text-sm text-muted empty:hidden">{{ feedback() }}</p>
             </form>
           }
-          <a routerLink="/auth/login" class="btn-primary">Ir para o login</a>
+          <a routerLink="/auth/login" class="btn-primary h-12 w-full">Ir para o login</a>
         </div>
       </section>
     </div>

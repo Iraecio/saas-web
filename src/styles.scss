@@ -92,7 +92,8 @@
   --ui-shadow-popover:
     0 0 0 1px rgb(11 27 58 / 6%), 0 2px 6px rgb(11 27 58 / 6%), 0 12px 28px -6px rgb(11 27 58 / 18%);
   --ui-shadow-dialog:
-    0 0 0 1px rgb(11 27 58 / 6%), 0 4px 12px rgb(11 27 58 / 8%), 0 24px 56px -12px rgb(11 27 58 / 28%);
+    0 0 0 1px rgb(11 27 58 / 6%), 0 4px 12px rgb(11 27 58 / 8%),
+    0 24px 56px -12px rgb(11 27 58 / 28%);
 
   /* Motion · curvas fortes (Emil Kowalski) e durações por tipo de elemento */
   --ui-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -138,7 +139,8 @@
   --ui-shadow-popover:
     0 0 0 1px rgb(167 186 211 / 12%), 0 2px 6px rgb(0 0 0 / 24%), 0 12px 28px -6px rgb(0 0 0 / 45%);
   --ui-shadow-dialog:
-    0 0 0 1px rgb(167 186 211 / 12%), 0 4px 12px rgb(0 0 0 / 28%), 0 24px 56px -12px rgb(0 0 0 / 55%);
+    0 0 0 1px rgb(167 186 211 / 12%), 0 4px 12px rgb(0 0 0 / 28%),
+    0 24px 56px -12px rgb(0 0 0 / 55%);
   --ui-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a7bad3' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
 }
 
@@ -780,6 +782,73 @@
 }
 
 /* Migração estrutural para páginas que ainda usam markup utilitário local. */
+/* Opção de escolha (radio/checkbox) em bloco clicável. */
+.choice-option {
+  display: flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  border-radius: var(--ui-radius-md);
+  box-shadow: inset 0 0 0 1px var(--ui-border);
+  font-size: 0.875rem;
+  transition:
+    box-shadow var(--ui-dur-hover) ease,
+    background-color var(--ui-dur-hover) ease;
+}
+
+.choice-option:has(:checked) {
+  background: var(--ui-brand-subtle);
+  box-shadow: inset 0 0 0 1.5px var(--ui-primary);
+}
+
+/* Link em texto corrido: cor de ação, sublinhado só no hover de mouse. */
+.text-link {
+  color: var(--ui-primary);
+  font-weight: 500;
+  text-underline-offset: 4px;
+  transition: color var(--ui-dur-hover) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover {
+    color: var(--ui-primary-hover);
+    text-decoration: underline;
+  }
+}
+
+/* Entrada das telas de acesso · só os campos sobem, em sequência curta.
+   Logo e título aparecem de imediato (são candidatos a LCP). Roda uma vez por tela. */
+@media (prefers-reduced-motion: no-preference) {
+  .auth-stagger > * {
+    animation: auth-rise 420ms var(--ui-ease-out) both;
+  }
+
+  .auth-stagger > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+
+  .auth-stagger > :nth-child(3) {
+    animation-delay: 100ms;
+  }
+
+  .auth-stagger > :nth-child(4) {
+    animation-delay: 150ms;
+  }
+
+  .auth-stagger > :nth-child(n + 5) {
+    animation-delay: 200ms;
+  }
+}
+
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
 /* Navegação móvel · <dialog> nativo que desliza da borda esquerda.
    Entrada na curva de drawer (400ms), saída mais curta; display/overlay discretos
    mantêm o elemento visível até a saída terminar. */

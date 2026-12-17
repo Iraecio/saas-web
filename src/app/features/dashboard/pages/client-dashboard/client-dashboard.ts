@@ -9,180 +9,229 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { AppStateService } from '../../../../core/services/app-state';
+import {
+  LucideArrowRight,
+  LucideBuilding2,
+  LucideClapperboard,
+  LucideDynamicIcon,
+  LucideMic,
+  LucidePlus,
+} from '@lucide/angular';
+import { forkJoin, map } from 'rxjs';
+import { UserRole } from '../../../../core/models/user.model';
+import { roleLabel } from '../../../../core/models/user-role-presentation';
 import { RoleRequest } from '../../../../core/models/role-request.model';
+import { AppStateService } from '../../../../core/services/app-state';
+import {
+  UiMetric,
+  UiMetricStripComponent,
+} from '../../../../shared/ui/metric-strip/ui-metric-strip';
+import { UiPageHeaderComponent } from '../../../../shared/ui/page-header/ui-page-header';
+import { UiStatusComponent, UiTone } from '../../../../shared/ui/status/ui-status';
+import { OrderService } from '../../../orders/services/order';
 import { RoleRequestService } from '../../../role-requests/services/role-request';
 
-const ROLE_LABEL: Record<string, string> = {
-  RESELLER: 'Revendedor',
-  VOICE_ACTOR: 'Locutor',
-  PRODUCER: 'Produtor',
-  CLIENT: 'Cliente',
+const REQUEST_STATUS: Record<string, { label: string; tone: UiTone }> = {
+  PENDING: { label: 'Em análise', tone: 'warning' },
+  APPROVED: { label: 'Aprovado', tone: 'success' },
+  REJECTED: { label: 'Rejeitado', tone: 'danger' },
 };
 
 @Component({
   selector: 'app-client-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [
+    LucideDynamicIcon,
+    RouterLink,
+    UiMetricStripComponent,
+    UiPageHeaderComponent,
+    UiStatusComponent,
+  ],
   template: `
-    <div class="p-6 space-y-6">
-      <header>
-        <h1 class="text-3xl font-bold text-neutral-900 dark:text-white">
-          Olá, {{ appState.userName() }} 👋
-        </h1>
-        <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-          {{
-            isDirectClient()
-              ? 'Bem-vindo à plataforma. Vamos configurar seu perfil.'
-              : 'O que você precisa hoje?'
-          }}
-        </p>
-      </header>
+    <div class="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
+      <ui-page-header
+        [title]="'Olá, ' + appState.userName()"
+        [description]="
+          isDirectClient()
+            ? 'Bem-vindo à plataforma. Vamos configurar seu perfil.'
+            : 'O que você precisa hoje?'
+        "
+      />
 
       @if (isDirectClient()) {
-        <!-- Card de boas-vindas / onboarding -->
-        <section
-          class="rounded-xl bg-gradient-to-r from-violet-600 to-blue-500 p-6 text-white shadow-lg"
-        >
-          <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 class="text-xl font-bold">Quer atuar como Revendedor, Locutor ou Produtor?</h2>
-              <p class="mt-1 text-sm text-white/80">
-                Solicite a mudança de papel e nossa equipe vai analisar seu perfil.
-              </p>
-            </div>
-            @if (!hasPendingRequest()) {
-              <a
-                routerLink="/admin/role-requests/new"
-                class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-violet-700 shadow transition hover:scale-105"
-              >
-                🎯 Solicitar Upgrade
-              </a>
-            }
+        <section class="callout" aria-labelledby="upgrade-title">
+          <div class="min-w-0">
+            <h2 id="upgrade-title" class="text-lg">
+              Quer atuar como revendedor, locutor ou produtor?
+            </h2>
+            <p class="mt-1 text-sm text-muted">
+              Solicite a mudança de papel e nossa equipe vai analisar seu perfil.
+            </p>
           </div>
+          @if (!hasPendingRequest()) {
+            <a routerLink="/admin/role-requests/new" class="btn-primary shrink-0">
+              Solicitar mudança de papel
+              <svg [lucideIcon]="icons.arrow" class="size-4" aria-hidden="true"></svg>
+            </a>
+          }
         </section>
 
-        <!-- Status da última solicitação -->
         @if (latestRequest(); as req) {
-          <section
-            class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-800 dark:ring-neutral-700"
-          >
-            <div class="flex items-start justify-between gap-4">
-              <div class="flex items-start gap-4">
-                <div
-                  class="flex h-12 w-12 items-center justify-center rounded-xl text-2xl"
-                  [class]="statusBgClass(req.status)"
-                >
-                  {{ statusIcon(req.status) }}
-                </div>
-                <div>
-                  <h3 class="text-lg font-semibold text-neutral-900 dark:text-white">
-                    Solicitação para {{ roleLabel(req.requestedRole) }}
-                  </h3>
-                  <p class="text-sm text-neutral-500 dark:text-neutral-400">
-                    Enviada em {{ formatDate(req.createdAt) }}
-                  </p>
-                  @if (req.status === 'REJECTED' && req.rejectionReason) {
-                    <p class="mt-2 text-sm text-red-600 dark:text-red-400">
-                      <strong>Motivo:</strong> {{ req.rejectionReason }}
-                    </p>
-                  }
-                </div>
+          <section class="card" aria-labelledby="request-title">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h2 id="request-title" class="text-base">
+                  Solicitação para {{ roleName(req.requestedRole) }}
+                </h2>
+                <p class="mt-1 text-sm text-muted">Enviada em {{ formatDate(req.createdAt) }}</p>
               </div>
-              <span
-                class="rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap"
-                [class]="statusBadgeClass(req.status)"
-              >
-                {{ statusLabel(req.status) }}
-              </span>
+              <ui-status [tone]="statusOf(req.status).tone">{{
+                statusOf(req.status).label
+              }}</ui-status>
             </div>
-            <div class="mt-4 flex gap-2">
-              <a
-                routerLink="/admin/role-requests/my"
-                class="text-sm text-blue-600 hover:underline dark:text-blue-400"
-              >
-                Ver histórico completo →
-              </a>
-            </div>
+            @if (req.status === 'REJECTED' && req.rejectionReason) {
+              <p class="alert alert-danger mt-4">
+                <span
+                  ><strong class="font-semibold">Motivo:</strong> {{ req.rejectionReason }}</span
+                >
+              </p>
+            }
+            <a
+              routerLink="/admin/role-requests/my"
+              class="text-link mt-4 inline-flex items-center gap-1.5 text-sm"
+            >
+              Ver histórico completo
+              <svg [lucideIcon]="icons.arrow" class="size-4" aria-hidden="true"></svg>
+            </a>
           </section>
         }
 
-        <!-- Cards informativos -->
-        <section class="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div
-            class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-800 dark:ring-neutral-700"
-          >
-            <div class="text-3xl">🎙️</div>
-            <h3 class="mt-3 font-semibold text-neutral-900 dark:text-white">Locutor</h3>
-            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-              Trabalhe com locuções comerciais, narrações e vinhetas.
-            </p>
-          </div>
-          <div
-            class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-800 dark:ring-neutral-700"
-          >
-            <div class="text-3xl">🏢</div>
-            <h3 class="mt-3 font-semibold text-neutral-900 dark:text-white">Revendedor</h3>
-            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-              Gerencie seus clientes e revenda nossos serviços.
-            </p>
-          </div>
-          <div
-            class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-800 dark:ring-neutral-700"
-          >
-            <div class="text-3xl">🎬</div>
-            <h3 class="mt-3 font-semibold text-neutral-900 dark:text-white">Produtor</h3>
-            <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-              Produza conteúdo de áudio e vídeo para seus clientes.
-            </p>
-          </div>
+        <section aria-labelledby="roles-title">
+          <h2 id="roles-title" class="sr-only">Papéis disponíveis</h2>
+          <ul class="role-grid">
+            @for (role of roles; track role.title) {
+              <li class="role-grid__item">
+                <span class="role-grid__icon" aria-hidden="true">
+                  <svg [lucideIcon]="role.icon" class="size-5"></svg>
+                </span>
+                <h3 class="mt-3 text-base">{{ role.title }}</h3>
+                <p class="mt-1 text-sm text-muted">{{ role.description }}</p>
+              </li>
+            }
+          </ul>
         </section>
       } @else {
-        <!-- Dashboard normal para clientes vinculados a um reseller -->
-        <section
-          class="rounded-xl bg-gradient-to-r from-violet-600 to-blue-500 p-6 text-white shadow-lg"
-        >
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-xl font-bold">Precisa de uma locução?</h2>
-              <p class="mt-1 text-sm text-white/80">Faça seu pedido e receba em minutos.</p>
-            </div>
-            <a
-              routerLink="/admin/orders/new"
-              class="flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-violet-700 shadow transition hover:scale-105"
-            >
-              🎙️ Novo Pedido
-            </a>
+        <section class="callout" aria-labelledby="order-cta-title">
+          <div class="min-w-0">
+            <h2 id="order-cta-title" class="text-lg">Precisa de uma locução?</h2>
+            <p class="mt-1 text-sm text-muted">Faça seu pedido e acompanhe cada etapa por aqui.</p>
           </div>
+          <a routerLink="/admin/orders/new" class="btn-primary shrink-0">
+            <svg [lucideIcon]="icons.plus" class="size-4" aria-hidden="true"></svg>
+            Novo pedido
+          </a>
         </section>
 
-        <section class="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          @for (stat of stats; track stat.label) {
-            <div
-              class="rounded-xl bg-white p-4 shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-800 dark:ring-neutral-700"
-            >
-              <p
-                class="text-xs font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400"
-              >
-                {{ stat.label }}
-              </p>
-              <p class="mt-2 text-2xl font-bold text-neutral-900 dark:text-white">
-                {{ stat.value }}
-              </p>
-              <p class="mt-1 text-xs text-neutral-400">{{ stat.sub }}</p>
-            </div>
-          }
-        </section>
+        @if (metrics(); as list) {
+          <section aria-label="Resumo dos seus pedidos" [attr.aria-busy]="loadingStats() || null">
+            <ui-metric-strip [metrics]="list" />
+          </section>
+        }
       }
     </div>
+  `,
+  styles: `
+    .callout {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1.25rem;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-surface);
+      box-shadow:
+        inset 3px 0 0 var(--ui-primary),
+        inset 0 0 0 1px var(--ui-border);
+    }
+
+    @media (width >= 48rem) {
+      .callout {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.5rem;
+      }
+    }
+
+    .role-grid {
+      display: grid;
+      overflow: hidden;
+      border-radius: var(--ui-radius-lg);
+      background: var(--ui-surface);
+      box-shadow: inset 0 0 0 1px var(--ui-border);
+    }
+
+    @media (width >= 48rem) {
+      .role-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .role-grid__item {
+      padding: 1.25rem;
+    }
+
+    .role-grid__item + .role-grid__item {
+      box-shadow: inset 0 1px 0 var(--ui-border);
+    }
+
+    @media (width >= 48rem) {
+      .role-grid__item + .role-grid__item {
+        box-shadow: inset 1px 0 0 var(--ui-border);
+      }
+    }
+
+    .role-grid__icon {
+      display: grid;
+      width: 2.5rem;
+      height: 2.5rem;
+      place-items: center;
+      border-radius: var(--ui-radius-md);
+      background: var(--ui-brand-subtle);
+      color: var(--ui-primary);
+    }
   `,
 })
 export class ClientDashboardComponent implements OnInit {
   protected readonly appState = inject(AppStateService);
   private readonly roleRequestService = inject(RoleRequestService);
+  private readonly orders = inject(OrderService);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly requests = signal<RoleRequest[]>([]);
+  /** null enquanto carrega; undefined quando a consulta falhou (os números ficam ocultos). */
+  private readonly stats = signal<
+    { total: number; completed: number; cancelled: number; review: number } | null | undefined
+  >(null);
+  protected readonly loadingStats = computed(() => this.stats() === null);
+
+  protected readonly icons = { arrow: LucideArrowRight, plus: LucidePlus };
+  protected readonly roles = [
+    {
+      icon: LucideMic,
+      title: 'Locutor',
+      description: 'Trabalhe com locuções comerciais, narrações e vinhetas.',
+    },
+    {
+      icon: LucideBuilding2,
+      title: 'Revendedor',
+      description: 'Gerencie seus clientes e revenda nossos serviços.',
+    },
+    {
+      icon: LucideClapperboard,
+      title: 'Produtor',
+      description: 'Produza conteúdo de áudio e vídeo para seus clientes.',
+    },
+  ];
 
   protected readonly isDirectClient = computed(() => {
     const user = this.appState.user();
@@ -194,57 +243,58 @@ export class ClientDashboardComponent implements OnInit {
     this.requests().some((r) => r.status === 'PENDING'),
   );
 
-  protected readonly stats = [
-    { label: 'Em andamento', value: '0', sub: 'pedidos ativos' },
-    { label: 'Total de Pedidos', value: '0', sub: 'todos os tempos' },
-    { label: 'Entregues', value: '0', sub: 'finalizados' },
-    { label: 'Revisões', value: '0', sub: 'aguardando' },
-  ];
+  protected readonly metrics = computed((): UiMetric[] | null => {
+    const stats = this.stats();
+    if (stats === undefined) return null;
+    const value = (n: number) => (stats ? n : null);
+    const active = stats ? stats.total - stats.completed - stats.cancelled : 0;
+    return [
+      { label: 'Em andamento', value: value(active), hint: 'pedidos ativos' },
+      { label: 'Total de pedidos', value: value(stats?.total ?? 0), hint: 'todos os tempos' },
+      {
+        label: 'Entregues',
+        value: value(stats?.completed ?? 0),
+        hint: 'finalizados',
+        tone: 'success',
+      },
+      { label: 'Em revisão', value: value(stats?.review ?? 0), hint: 'aguardando você' },
+    ];
+  });
 
   ngOnInit(): void {
-    if (!this.isDirectClient()) return;
-    this.roleRequestService
-      .listMine()
+    if (this.isDirectClient()) {
+      this.roleRequestService
+        .listMine()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (requests) => this.requests.set(requests),
+          error: () => this.requests.set([]),
+        });
+      return;
+    }
+
+    // Só os totais interessam: limit=1 traz a contagem sem carregar a lista.
+    const count = (status?: 'COMPLETED' | 'CANCELLED' | 'REVIEW') =>
+      this.orders.page({ status, limit: 1 }).pipe(map((page) => page.total));
+    forkJoin({
+      total: count(),
+      completed: count('COMPLETED'),
+      cancelled: count('CANCELLED'),
+      review: count('REVIEW'),
+    })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (requests) => this.requests.set(requests),
-        error: () => this.requests.set([]),
+        next: (stats) => this.stats.set(stats),
+        error: () => this.stats.set(undefined),
       });
   }
 
-  protected roleLabel(role: string): string {
-    return ROLE_LABEL[role] ?? role;
+  protected roleName(role: string): string {
+    return roleLabel(role as UserRole);
   }
 
-  protected statusLabel(status: string): string {
-    if (status === 'PENDING') return 'Em análise';
-    if (status === 'APPROVED') return 'Aprovado';
-    if (status === 'REJECTED') return 'Rejeitado';
-    return status;
-  }
-
-  protected statusIcon(status: string): string {
-    if (status === 'PENDING') return '⏳';
-    if (status === 'APPROVED') return '✅';
-    if (status === 'REJECTED') return '❌';
-    return '📋';
-  }
-
-  protected statusBadgeClass(status: string): string {
-    if (status === 'PENDING')
-      return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400';
-    if (status === 'APPROVED')
-      return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400';
-    if (status === 'REJECTED')
-      return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
-    return 'bg-neutral-100 text-neutral-700';
-  }
-
-  protected statusBgClass(status: string): string {
-    if (status === 'PENDING') return 'bg-yellow-100 dark:bg-yellow-900/30';
-    if (status === 'APPROVED') return 'bg-emerald-100 dark:bg-emerald-900/30';
-    if (status === 'REJECTED') return 'bg-red-100 dark:bg-red-900/30';
-    return 'bg-neutral-100 dark:bg-neutral-700';
+  protected statusOf(status: string): { label: string; tone: UiTone } {
+    return REQUEST_STATUS[status] ?? { label: status, tone: 'neutral' };
   }
 
   protected formatDate(date: string): string {

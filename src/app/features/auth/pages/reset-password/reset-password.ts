@@ -13,11 +13,19 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../../../core/services/auth';
 import { BrandMarkComponent } from '../../../../shared/components/brand-mark/brand-mark';
+import { UiSuccessMarkComponent } from '../../../../shared/ui/success-mark/ui-success-mark';
+import { LucideDynamicIcon, LucideTriangleAlert } from '@lucide/angular';
 
 @Component({
   selector: 'app-reset-password',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, BrandMarkComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    BrandMarkComponent,
+    LucideDynamicIcon,
+    UiSuccessMarkComponent,
+  ],
   template: `
     <div class="auth-page">
       <div class="auth-card max-w-md">
@@ -26,91 +34,98 @@ import { BrandMarkComponent } from '../../../../shared/components/brand-mark/bra
         </div>
         <section class="p-6 sm:p-8">
           @if (!token()) {
-            <!-- Sem token na URL -->
-            <div class="text-center space-y-4">
-              <div class="text-4xl">⚠️</div>
-              <h1 class="text-xl">Link inválido</h1>
-              <p class="text-muted text-sm">O link de redefinição é inválido ou expirou.</p>
-              <a
-                routerLink="/auth/forgot-password"
-                class="inline-block mt-2 text-sm text-foreground underline hover:text-brand transition-colors"
+            <div class="space-y-4 text-center">
+              <span
+                class="mx-auto grid size-14 place-items-center rounded-full bg-warning-subtle text-warning"
+                aria-hidden="true"
               >
+                <svg [lucideIcon]="icons.alert" class="size-6"></svg>
+              </span>
+              <h1 class="text-xl">Link inválido</h1>
+              <p class="text-sm text-muted">O link de redefinição é inválido ou expirou.</p>
+              <a routerLink="/auth/forgot-password" class="btn-secondary h-11 w-full">
                 Solicitar novo link
               </a>
             </div>
           } @else if (done()) {
-            <!-- Sucesso -->
-            <div class="text-center space-y-4">
-              <div class="text-4xl">✅</div>
-              <h1 class="text-xl">Senha redefinida!</h1>
-              <p class="text-muted text-sm">Sua nova senha foi salva. Faça login para continuar.</p>
-              <a routerLink="/auth/login" class="btn-primary mt-4 w-full py-3"> Ir para o login </a>
+            <div class="space-y-4 text-center" role="status">
+              <ui-success-mark class="mx-auto" />
+              <h1 class="text-xl">Senha redefinida</h1>
+              <p class="text-sm text-muted">Sua nova senha foi salva. Entre para continuar.</p>
+              <a routerLink="/auth/login" class="btn-primary mt-2 h-12 w-full">Ir para o login</a>
             </div>
           } @else {
-            <!-- Formulário -->
             <div class="mb-8">
-              <h1 class="text-3xl">Nova senha</h1>
-              <p class="text-muted mt-2">Escolha uma senha forte para sua conta.</p>
+              <h1 class="text-[28px] tracking-tight">Nova senha</h1>
+              <p class="mt-2 text-sm text-muted">Escolha uma senha forte para sua conta.</p>
             </div>
 
-            <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-5">
+            <form
+              [formGroup]="form"
+              (ngSubmit)="submit()"
+              class="auth-stagger space-y-5"
+              novalidate
+            >
               <div>
-                <label class="block text-sm font-medium text-foreground mb-2">Nova senha</label>
+                <label for="reset-password" class="form-label">Nova senha</label>
                 <input
+                  id="reset-password"
                   [type]="showPwd() ? 'text' : 'password'"
                   formControlName="newPassword"
-                  placeholder="Mínimo 8 caracteres"
-                  class="form-input py-3 pr-12"
+                  autocomplete="new-password"
+                  class="form-input h-12 px-4"
+                  aria-describedby="reset-password-hint"
                 />
-                @if (form.get('newPassword')?.invalid && form.get('newPassword')?.touched) {
-                  <p class="mt-1 text-xs text-red-700 dark:text-red-300">Mínimo 8 caracteres</p>
+                @if (form.controls.newPassword.invalid && form.controls.newPassword.touched) {
+                  <p id="reset-password-hint" class="form-error">Use pelo menos 8 caracteres.</p>
+                } @else {
+                  <p id="reset-password-hint" class="form-hint">Pelo menos 8 caracteres.</p>
                 }
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-foreground mb-2"
-                  >Confirmar senha</label
-                >
+                <label for="reset-confirm" class="form-label">Confirmar senha</label>
                 <input
+                  id="reset-confirm"
                   [type]="showPwd() ? 'text' : 'password'"
                   formControlName="confirmNewPassword"
-                  placeholder="Repita a nova senha"
-                  class="form-input py-3 pr-12"
+                  autocomplete="new-password"
+                  class="form-input h-12 px-4"
+                  [attr.aria-invalid]="mismatch() || null"
+                  [attr.aria-describedby]="mismatch() ? 'reset-confirm-error' : null"
                 />
-                @if (form.errors?.['mismatch'] && form.get('confirmNewPassword')?.touched) {
-                  <p class="mt-1 text-xs text-red-700 dark:text-red-300">As senhas não coincidem</p>
+                @if (mismatch()) {
+                  <p id="reset-confirm-error" class="form-error">As senhas não coincidem.</p>
                 }
               </div>
 
-              <label class="flex items-center gap-2 cursor-pointer">
+              <label class="flex items-center gap-2 text-sm text-muted">
                 <input
                   type="checkbox"
+                  class="size-4"
                   (change)="showPwd.set($any($event.target).checked)"
-                  class="w-4 h-4 rounded border-neutral-700 accent-white"
                 />
-                <span class="text-sm text-muted">Mostrar senhas</span>
+                Mostrar senhas
               </label>
 
               @if (error()) {
-                <div
-                  class="px-4 py-3 bg-red-900/20 border border-red-800/50 rounded-lg text-sm text-red-700 dark:text-red-300"
-                >
-                  {{ error() }}
-                </div>
+                <div class="alert alert-danger" role="alert">{{ error() }}</div>
               }
 
               <button
                 type="submit"
-                [disabled]="form.invalid || loading()"
-                class="btn-primary w-full py-3"
+                [disabled]="loading()"
+                [attr.aria-busy]="loading() || null"
+                class="btn-primary h-12 w-full"
               >
                 @if (loading()) {
-                  <div
-                    class="w-4 h-4 border-2 border-neutral-400 border-t-neutral-900 rounded-full animate-spin"
-                  ></div>
-                  <span>Salvando...</span>
+                  <span
+                    class="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                    aria-hidden="true"
+                  ></span>
+                  Salvando…
                 } @else {
-                  <span>Redefinir senha</span>
+                  Redefinir senha
                 }
               </button>
             </form>
@@ -133,6 +148,7 @@ export class ResetPasswordComponent implements OnInit {
   readonly done = signal(false);
   readonly error = signal<string | null>(null);
   readonly showPwd = signal(false);
+  protected readonly icons = { alert: LucideTriangleAlert };
 
   readonly form = this.fb.nonNullable.group(
     {
@@ -166,8 +182,16 @@ export class ResetPasswordComponent implements OnInit {
     this.token.set(token);
   }
 
+  protected mismatch(): boolean {
+    return !!this.form.errors?.['mismatch'] && this.form.controls.confirmNewPassword.touched;
+  }
+
   submit(): void {
-    if (this.form.invalid) return;
+    if (this.loading()) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     const { newPassword, confirmNewPassword } = this.form.getRawValue();
     this.loading.set(true);
     this.error.set(null);

@@ -4,11 +4,19 @@ import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../../../core/services/auth';
 import { BrandMarkComponent } from '../../../../shared/components/brand-mark/brand-mark';
+import { UiSuccessMarkComponent } from '../../../../shared/ui/success-mark/ui-success-mark';
+import { LucideArrowLeft, LucideDynamicIcon } from '@lucide/angular';
 
 @Component({
   selector: 'app-forgot-password',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, BrandMarkComponent],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    BrandMarkComponent,
+    LucideDynamicIcon,
+    UiSuccessMarkComponent,
+  ],
   template: `
     <div class="auth-page">
       <div class="auth-card max-w-md">
@@ -17,80 +25,83 @@ import { BrandMarkComponent } from '../../../../shared/components/brand-mark/bra
         </div>
         <section class="p-6 sm:p-8">
           <div class="mb-8">
-            <h1 class="text-3xl">Esqueci minha senha</h1>
-            <p class="text-muted mt-2">
-              Informe seu email e enviaremos um link para redefinir sua senha.
+            <h1 class="text-[28px] tracking-tight">Esqueci minha senha</h1>
+            <p class="mt-2 text-sm text-muted">
+              Informe seu e-mail e enviaremos um link para criar uma nova senha.
             </p>
           </div>
 
           @if (sent()) {
-            <div
-              class="rounded-xl border border-green-500/30 bg-green-500/10 p-6 text-center space-y-3"
+            <div class="space-y-4 text-center" role="status">
+              <ui-success-mark class="mx-auto" />
+              <div class="space-y-2">
+                <p class="text-lg font-semibold text-foreground">Confira seu e-mail</p>
+                <p class="text-sm text-muted">
+                  Se
+                  <strong class="font-medium text-foreground">{{ submittedEmail() }}</strong>
+                  estiver cadastrado, o link chega em alguns minutos. Olhe também a caixa de spam.
+                </p>
+              </div>
+            </div>
+            <a
+              routerLink="/auth/login"
+              class="text-link mt-8 inline-flex items-center gap-1.5 text-sm"
             >
-              <div class="text-4xl">📬</div>
-              <p class="text-green-700 dark:text-green-300 font-semibold">Email enviado!</p>
-              <p class="text-sm text-muted">
-                Se o endereço
-                <strong class="text-foreground">{{ submittedEmail() }}</strong> estiver cadastrado,
-                você receberá um link em alguns minutos.
-              </p>
-              <p class="text-xs text-muted">Verifique também a caixa de spam.</p>
-            </div>
-            <div class="mt-6 text-center">
-              <a
-                routerLink="/auth/login"
-                class="text-sm text-muted hover:text-brand transition-colors"
-              >
-                ← Voltar para o login
-              </a>
-            </div>
+              <svg [lucideIcon]="backIcon" class="size-4" aria-hidden="true"></svg>
+              Voltar para o login
+            </a>
           } @else {
-            <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-6">
+            <form
+              [formGroup]="form"
+              (ngSubmit)="submit()"
+              class="auth-stagger space-y-6"
+              novalidate
+            >
               <div>
-                <label class="block text-sm font-medium text-foreground mb-2">Email</label>
+                <label for="forgot-email" class="form-label">E-mail</label>
                 <input
+                  id="forgot-email"
                   type="email"
                   formControlName="email"
                   autocomplete="email"
+                  inputmode="email"
                   placeholder="seu@email.com"
-                  class="form-input py-3"
+                  class="form-input h-12 px-4"
+                  [attr.aria-describedby]="emailInvalid() ? 'forgot-email-error' : null"
                 />
-                @if (form.get('email')?.invalid && form.get('email')?.touched) {
-                  <p class="mt-1 text-xs text-red-700 dark:text-red-300">Email inválido</p>
+                @if (emailInvalid()) {
+                  <p id="forgot-email-error" class="form-error">Confira o formato do e-mail.</p>
                 }
               </div>
 
               @if (error()) {
-                <div
-                  class="px-4 py-3 bg-red-900/20 border border-red-800/50 rounded-lg text-sm text-red-700 dark:text-red-300"
-                >
-                  {{ error() }}
-                </div>
+                <div class="alert alert-danger" role="alert">{{ error() }}</div>
               }
 
               <button
                 type="submit"
-                [disabled]="form.invalid || loading()"
-                class="btn-primary w-full py-3"
+                [disabled]="loading()"
+                [attr.aria-busy]="loading() || null"
+                class="btn-primary h-12 w-full"
               >
                 @if (loading()) {
-                  <div
-                    class="w-4 h-4 border-2 border-neutral-400 border-t-neutral-900 rounded-full animate-spin"
-                  ></div>
-                  <span>Enviando...</span>
+                  <span
+                    class="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                    aria-hidden="true"
+                  ></span>
+                  Enviando…
                 } @else {
-                  <span>Enviar link de redefinição</span>
+                  Enviar link de redefinição
                 }
               </button>
 
-              <div class="text-center">
-                <a
-                  routerLink="/auth/login"
-                  class="text-sm text-muted hover:text-brand transition-colors"
-                >
-                  ← Voltar para o login
-                </a>
-              </div>
+              <a
+                routerLink="/auth/login"
+                class="text-link inline-flex items-center gap-1.5 text-sm"
+              >
+                <svg [lucideIcon]="backIcon" class="size-4" aria-hidden="true"></svg>
+                Voltar para o login
+              </a>
             </form>
           }
         </section>
@@ -107,13 +118,24 @@ export class ForgotPasswordComponent {
   readonly error = signal<string | null>(null);
   readonly sent = signal(false);
   readonly submittedEmail = signal('');
+  protected readonly backIcon = LucideArrowLeft;
 
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
   });
 
+  protected emailInvalid(): boolean {
+    const control = this.form.controls.email;
+    return control.invalid && control.touched;
+  }
+
   submit(): void {
-    if (this.form.invalid) return;
+    if (this.loading()) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      document.getElementById('forgot-email')?.focus();
+      return;
+    }
     const { email } = this.form.getRawValue();
     this.loading.set(true);
     this.error.set(null);

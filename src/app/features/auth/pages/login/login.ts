@@ -18,11 +18,19 @@ import { AuthService, DevLoginUser } from '../../../../core/services/auth';
 import { AppStateService } from '../../../../core/services/app-state';
 import { UserRole } from '../../../../core/models/user.model';
 import { RuntimeConfigService } from '../../../../core/services/runtime-config';
+import { roleLabel } from '../../../../core/models/user-role-presentation';
+import {
+  LucideArrowRight,
+  LucideCircleAlert,
+  LucideDynamicIcon,
+  LucideEye,
+  LucideEyeOff,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, BrandMarkComponent],
+  imports: [ReactiveFormsModule, RouterLink, BrandMarkComponent, LucideDynamicIcon],
   template: `
     <div class="auth-page">
       <div class="auth-card max-w-[540px]">
@@ -36,158 +44,124 @@ import { RuntimeConfigService } from '../../../../core/services/runtime-config';
               <p class="mt-2 text-sm text-muted">Informe suas credenciais para acessar o painel.</p>
             </div>
 
-            <!-- Formulário -->
-            <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-5">
-              <!-- Email Input -->
-              <div class="group">
-                <label for="login-email" class="mb-2 block text-sm font-medium text-foreground"
-                  >Email</label
-                >
-                <div class="relative">
-                  <input
-                    id="login-email"
-                    type="email"
-                    formControlName="email"
-                    autocomplete="email"
-                    placeholder="seu@email.com"
-                    class="form-input h-12 px-4"
-                    required
-                  />
-                  @if (form.get('email')?.valid && form.get('email')?.touched) {
-                    <span class="absolute right-3 top-3 text-green-700 dark:text-green-300">✓</span>
-                  }
-                </div>
-                @if (form.get('email')?.invalid && form.get('email')?.touched) {
-                  <p class="text-xs text-red-700 dark:text-red-300 mt-1">
+            <form
+              [formGroup]="form"
+              (ngSubmit)="submit()"
+              class="auth-stagger space-y-5"
+              novalidate
+            >
+              <div>
+                <label for="login-email" class="form-label">E-mail</label>
+                <input
+                  id="login-email"
+                  type="email"
+                  formControlName="email"
+                  autocomplete="email"
+                  inputmode="email"
+                  placeholder="seu@email.com"
+                  class="form-input h-12 px-4"
+                  [attr.aria-describedby]="showError('email') ? 'login-email-error' : null"
+                  required
+                />
+                @if (showError('email')) {
+                  <p id="login-email-error" class="form-error">
                     {{
-                      form.get('email')?.errors?.['required']
-                        ? 'Email é obrigatório'
-                        : 'Email inválido'
+                      form.controls.email.errors?.['required']
+                        ? 'Informe seu e-mail.'
+                        : 'Confira o formato do e-mail.'
                     }}
                   </p>
                 }
               </div>
 
-              <!-- Senha Input -->
-              <div class="group">
-                <label for="login-password" class="mb-2 block text-sm font-medium text-foreground">
-                  Senha
-                </label>
+              <div>
+                <div class="flex items-baseline justify-between gap-3">
+                  <label for="login-password" class="form-label">Senha</label>
+                  <a routerLink="/auth/forgot-password" class="text-link text-sm">Esqueceu?</a>
+                </div>
                 <div class="relative">
                   <input
                     id="login-password"
                     [type]="showPassword() ? 'text' : 'password'"
                     formControlName="password"
                     autocomplete="current-password"
-                    placeholder="••••••••"
                     class="form-input h-12 px-4 pr-12"
+                    [attr.aria-describedby]="showError('password') ? 'login-password-error' : null"
                     required
                   />
                   <button
                     type="button"
                     (click)="togglePassword()"
                     [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'"
-                    class="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted transition-colors hover:bg-surface-subtle hover:text-brand"
+                    [attr.aria-pressed]="showPassword()"
+                    class="btn-icon absolute right-1 top-1/2 size-10 -translate-y-1/2"
                   >
-                    @if (showPassword()) {
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke-width="1.5"
-                        stroke="currentColor"
-                        class="w-5 h-5"
-                      >
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.244 7.244 3.228 3.228m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88"
-                        />
-                      </svg>
-                    } @else {
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke-width="1.5"
-                        stroke="currentColor"
-                        class="w-5 h-5"
-                      >
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"
-                        />
-                        <path
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"
-                        />
-                      </svg>
-                    }
+                    <svg
+                      [lucideIcon]="showPassword() ? icons.eyeOff : icons.eye"
+                      class="size-5"
+                      aria-hidden="true"
+                    ></svg>
                   </button>
                 </div>
-                @if (form.get('password')?.invalid && form.get('password')?.touched) {
-                  <p class="text-xs text-red-700 dark:text-red-300 mt-1">Mínimo 8 caracteres</p>
+                @if (showError('password')) {
+                  <p id="login-password-error" class="form-error">
+                    A senha tem pelo menos 8 caracteres.
+                  </p>
                 }
-                <div class="mt-2 text-right">
-                  <a
-                    routerLink="/auth/forgot-password"
-                    class="text-sm font-medium text-brand transition-colors hover:text-brand-hover hover:underline"
-                  >
-                    Esqueceu?
-                  </a>
-                </div>
               </div>
 
               @if (mfaRequired()) {
                 <div>
                   <label class="form-label" for="login-mfa-code">Código do autenticador</label>
-                  <input id="login-mfa-code" class="form-input" inputmode="numeric"
-                    autocomplete="one-time-code" maxlength="6" [value]="mfaCode()"
-                    (input)="mfaCode.set($any($event.target).value)" />
+                  <input
+                    id="login-mfa-code"
+                    class="form-input h-12 px-4 tracking-[0.3em] tabular-nums"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="6"
+                    [value]="mfaCode()"
+                    (input)="mfaCode.set($any($event.target).value)"
+                  />
+                  <p class="form-hint">Seis dígitos do aplicativo autenticador.</p>
                 </div>
               }
-              @if (confirmationRequired()) {
-                <a routerLink="/auth/confirm-email" class="text-brand underline">Reenviar confirmação</a>
-              }
 
-              <!-- Mensagem de Erro -->
               @if (error()) {
-                <div
-                  class="px-4 py-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 rounded-lg text-sm text-red-700 dark:text-red-400 flex items-start gap-3"
-                >
-                  <span class="text-lg flex-shrink-0">⚠️</span>
-                  <span>{{ error() }}</span>
+                <div class="alert alert-danger" role="alert">
+                  <svg
+                    [lucideIcon]="icons.alert"
+                    class="mt-0.5 size-4 shrink-0"
+                    aria-hidden="true"
+                  ></svg>
+                  <div>
+                    <p>{{ error() }}</p>
+                    @if (confirmationRequired()) {
+                      <a
+                        routerLink="/auth/confirm-email"
+                        class="mt-1 inline-block font-semibold underline underline-offset-4"
+                      >
+                        Reenviar confirmação
+                      </a>
+                    }
+                  </div>
                 </div>
               }
 
-              <!-- Checkbox Lembrar -->
-              <div class="flex items-center">
-                <input
-                  type="checkbox"
-                  id="remember"
-                  class="w-4 h-4 rounded border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-white focus:ring-2 focus:ring-neutral-900 dark:focus:ring-white"
-                />
-                <label for="remember" class="ml-2 text-sm text-neutral-600 dark:text-neutral-400">
-                  Manter-me conectado
-                </label>
-              </div>
-
-              <!-- Botão Entrar -->
               <button
                 type="submit"
-                [disabled]="form.invalid || loading()"
+                [disabled]="loading()"
+                [attr.aria-busy]="loading() || null"
                 class="btn-primary h-12 w-full text-[15px]"
               >
                 @if (loading()) {
-                  <div
-                    class="w-4 h-4 border-2 border-white dark:border-neutral-900 border-t-transparent rounded-full animate-spin"
-                  ></div>
-                  <span>Entrando...</span>
+                  <span
+                    class="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+                    aria-hidden="true"
+                  ></span>
+                  Entrando…
                 } @else {
-                  <span>Entrar</span>
-                  <span>→</span>
+                  Entrar
+                  <svg [lucideIcon]="icons.arrow" class="size-4" aria-hidden="true"></svg>
                 }
               </button>
             </form>
@@ -196,7 +170,7 @@ import { RuntimeConfigService } from '../../../../core/services/runtime-config';
               <!-- Divisor -->
               <div class="relative my-8">
                 <div class="absolute inset-0 flex items-center">
-                  <div class="w-full border-t border-neutral-200 dark:border-neutral-800"></div>
+                  <div class="w-full border-t border-border"></div>
                 </div>
                 <div class="relative flex justify-center text-sm">
                   <span class="bg-surface px-2 text-muted">Ou</span>
@@ -207,23 +181,16 @@ import { RuntimeConfigService } from '../../../../core/services/runtime-config';
               <div
                 class="rounded-lg border border-dashed border-border-strong bg-surface-subtle/70 p-4"
               >
-                <p
-                  class="mb-3 text-center text-xs font-semibold uppercase tracking-widest text-neutral-500"
-                >
-                  Acesso rápido · dev
-                </p>
+                <p class="eyebrow mb-3 text-center">Acesso rápido · dev</p>
                 @if (devUsersLoading()) {
-                  <p class="py-3 text-center text-xs text-neutral-500">Carregando usuários...</p>
+                  <p class="py-3 text-center text-xs text-muted">Carregando usuários...</p>
                 } @else if (devUsersError()) {
-                  <p class="py-3 text-center text-xs text-neutral-500">{{ devUsersError() }}</p>
+                  <p class="py-3 text-center text-xs text-muted">{{ devUsersError() }}</p>
                 } @else {
                   <div class="space-y-4">
                     @for (group of devUserGroups(); track group.role) {
                       <section>
-                        <p
-                          class="mb-2 text-[10px] font-semibold uppercase tracking-widest"
-                          [class]="roleColor(group.role)"
-                        >
+                        <p class="mb-2 text-xs font-semibold text-muted">
                           {{ roleLabel(group.role) }} · {{ group.users.length }}
                         </p>
                         <div class="grid grid-cols-2 gap-2">
@@ -232,13 +199,11 @@ import { RuntimeConfigService } from '../../../../core/services/runtime-config';
                               type="button"
                               (click)="quickLogin(u.email)"
                               [disabled]="loading()"
-                              class="flex min-w-0 flex-col items-start rounded-md border border-border bg-surface px-3 py-2 text-left transition-colors hover:border-brand/40 hover:bg-brand/5 disabled:opacity-40"
+                              class="flex min-w-0 flex-col items-start rounded-md border border-border bg-surface px-3 py-2 text-left transition-colors hover:border-brand/40 hover:bg-brand-subtle disabled:opacity-45"
                             >
-                              <span
-                                class="text-[10px] font-semibold uppercase tracking-wide"
-                                [class]="roleColor(u.role)"
-                                >{{ roleLabel(u.role) }}</span
-                              >
+                              <span class="text-[11px] font-semibold text-brand">{{
+                                roleLabel(u.role)
+                              }}</span>
                               <span class="mt-0.5 w-full truncate text-xs text-foreground">{{
                                 u.name || u.email
                               }}</span>
@@ -250,37 +215,17 @@ import { RuntimeConfigService } from '../../../../core/services/runtime-config';
                         </div>
                       </section>
                     } @empty {
-                      <p class="py-3 text-center text-xs text-neutral-500">
-                        Nenhum usuário disponível.
-                      </p>
+                      <p class="py-3 text-center text-xs text-muted">Nenhum usuário disponível.</p>
                     }
                   </div>
                 }
               </div>
             }
 
-            <!-- Link Registrar -->
-            <div class="mt-6 text-center">
-              <p class="text-neutral-600 dark:text-neutral-400">
-                Não tem uma conta?
-                <a
-                  routerLink="/auth/register"
-                  class="font-semibold text-brand transition-colors hover:text-brand-hover hover:underline"
-                >
-                  Criar agora
-                </a>
-              </p>
-            </div>
-
-            <!-- Footer -->
-            <div class="mt-8 space-y-2 border-t border-border pt-6 text-center text-xs text-muted">
-              <p>Ao entrar, você concorda com nossos Termos de Serviço</p>
-              <div class="flex items-center justify-center gap-4">
-                <a href="#" class="transition-colors hover:text-brand">Privacidade</a>
-                <span>•</span>
-                <a href="#" class="transition-colors hover:text-brand">Termos</a>
-              </div>
-            </div>
+            <p class="mt-6 text-center text-sm text-muted">
+              Não tem uma conta?
+              <a routerLink="/auth/register" class="text-link font-semibold">Criar agora</a>
+            </p>
           </div>
         </section>
       </div>
@@ -359,28 +304,19 @@ export class LoginComponent implements OnInit {
     }
   }
 
-  roleLabel(role: UserRole): string {
-    return {
-      SUPER_ADMIN: 'Super Admin',
-      ADMIN: 'Admin',
-      RESELLER: 'Revendedor',
-      RESELLER_MANAGER: 'Gestor',
-      VOICE_ACTOR: 'Locutor',
-      PRODUCER: 'Produtor',
-      CLIENT: 'Cliente',
-    }[role];
-  }
+  readonly roleLabel = roleLabel;
 
-  roleColor(role: UserRole): string {
-    return {
-      SUPER_ADMIN: 'text-red-400',
-      ADMIN: 'text-orange-400',
-      RESELLER: 'text-blue-400',
-      RESELLER_MANAGER: 'text-cyan-400',
-      VOICE_ACTOR: 'text-purple-400',
-      PRODUCER: 'text-pink-400',
-      CLIENT: 'text-green-400',
-    }[role];
+  protected readonly icons = {
+    eye: LucideEye,
+    eyeOff: LucideEyeOff,
+    alert: LucideCircleAlert,
+    arrow: LucideArrowRight,
+  };
+
+  /** Erro aparece depois que o campo foi visitado ou após tentar enviar. */
+  protected showError(name: 'email' | 'password'): boolean {
+    const control = this.form.controls[name];
+    return control.invalid && control.touched;
   }
 
   private loadDevUsers(): void {
@@ -412,7 +348,13 @@ export class LoginComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.form.invalid || this.loading()) return;
+    if (this.loading()) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      const first = this.form.controls.email.invalid ? 'login-email' : 'login-password';
+      if (isPlatformBrowser(this.platformId)) document.getElementById(first)?.focus();
+      return;
+    }
     if (this.mfaRequired() && !/^\d{6}$/.test(this.mfaCode())) {
       this.error.set('Digite os seis dígitos do seu aplicativo autenticador.');
       return;

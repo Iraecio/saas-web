@@ -16,6 +16,7 @@ import {
   ProfessionalAdminPage,
 } from '../../../../core/models/professional-admin.model';
 import { ProfessionalAdminService } from '../../services/professional-admin';
+import { UiModalComponent } from '../../../../shared/ui/dialog/dialog';
 
 const DEFAULT_FILTERS: ProfessionalAdminFilters = {
   query: '',
@@ -31,14 +32,12 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
 @Component({
   selector: 'app-professional-admin-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, CurrencyPipe, NgTemplateOutlet],
+  imports: [RouterLink, CurrencyPipe, NgTemplateOutlet, UiModalComponent],
   template: `
     <div class="page-root mx-auto max-w-[1440px] space-y-7 p-4 sm:p-6 lg:p-8">
       <header class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div class="max-w-2xl">
-          <p
-            class="mb-2 text-xs font-semibold tracking-[.18em] text-success"
-          >
+          <p class="mb-2 text-xs font-semibold tracking-[.18em] text-success">
             OPERAÇÃO · PROFISSIONAIS
           </p>
           <h1
@@ -67,13 +66,9 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
       @if (page(); as result) {
         <section aria-label="Resumo" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           @for (metric of metrics(result); track metric.label) {
-            <article
-              class="rounded-2xl bg-surface p-4 ring-1 ring-border"
-            >
+            <article class="rounded-2xl bg-surface p-4 ring-1 ring-border">
               <p class="text-xs font-medium text-muted">{{ metric.label }}</p>
-              <p
-                class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-foreground"
-              >
+              <p class="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-foreground">
                 {{ metric.value }}
               </p>
             </article>
@@ -141,9 +136,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
               }
             </div>
           } @else if (page()?.items?.length === 0) {
-            <div
-              class="rounded-2xl border border-dashed border-border px-6 py-14 text-center"
-            >
+            <div class="rounded-2xl border border-dashed border-border px-6 py-14 text-center">
               <p class="font-semibold text-foreground">
                 Nenhum profissional corresponde aos filtros
               </p>
@@ -153,13 +146,9 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
               <button class="btn-secondary mt-5" (click)="clearFilters()">Limpar filtros</button>
             </div>
           } @else {
-            <div
-              class="hidden overflow-hidden rounded-2xl ring-1 ring-border md:block"
-            >
+            <div class="hidden overflow-hidden rounded-2xl ring-1 ring-border md:block">
               <table class="w-full text-left text-sm">
-                <thead
-                  class="bg-surface-subtle text-xs text-muted"
-                >
+                <thead class="bg-surface-subtle text-xs text-muted">
                   <tr>
                     <th class="px-5 py-3 font-medium">Profissional</th>
                     <th class="px-4 py-3 font-medium">Atuação</th>
@@ -168,9 +157,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
                     <th class="px-5 py-3 text-right font-medium">Ações</th>
                   </tr>
                 </thead>
-                <tbody
-                  class="divide-y divide-border bg-surface"
-                >
+                <tbody class="divide-y divide-border bg-surface">
                   @for (item of page()!.items; track item.userId) {
                     <tr class="transition-colors hover:bg-surface-subtle">
                       <td class="px-5 py-4">
@@ -232,9 +219,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
 
             <div class="grid gap-3 md:hidden">
               @for (item of page()!.items; track item.userId) {
-                <article
-                  class="rounded-2xl bg-surface p-5 ring-1 ring-border"
-                >
+                <article class="rounded-2xl bg-surface p-5 ring-1 ring-border">
                   <div class="flex items-start gap-3">
                     <div
                       class="grid size-11 shrink-0 place-items-center rounded-xl bg-success-subtle font-semibold text-success"
@@ -256,9 +241,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
                       >{{ item.accountStatus === 'ACTIVE' ? 'Ativa' : 'Bloqueada' }}</span
                     >
                   </div>
-                  <dl
-                    class="my-4 grid grid-cols-2 gap-3 border-y border-border py-4 text-sm"
-                  >
+                  <dl class="my-4 grid grid-cols-2 gap-3 border-y border-border py-4 text-sm">
                     <div>
                       <dt class="text-xs text-muted">Pedidos ativos</dt>
                       <dd class="mt-1 font-semibold tabular-nums">{{ item.activeOrders || 0 }}</dd>
@@ -302,24 +285,14 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
       </section>
     </div>
 
-    @if (filtersOpen()) {
-      <div
-        class="fixed inset-0 z-40 bg-neutral-950/45 lg:hidden"
-        (click)="filtersOpen.set(false)"
-      ></div>
-      <aside
-        class="fixed inset-y-0 right-0 z-50 w-[min(90vw,22rem)] overflow-y-auto bg-surface p-6 shadow-2xl lg:hidden"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Filtros"
-      >
-        <div class="mb-6 flex items-center justify-between">
-          <h2 class="text-lg font-semibold">Filtros</h2>
-          <button class="btn-secondary min-h-11" (click)="filtersOpen.set(false)">Fechar</button>
-        </div>
-        <ng-container [ngTemplateOutlet]="filterFields" />
-      </aside>
-    }
+    <ui-modal [open]="filtersOpen()" title="Filtros" size="sheet" (closed)="filtersOpen.set(false)">
+      <ng-container [ngTemplateOutlet]="filterFields" />
+      <footer uiModalFooter class="ui-dialog__footer">
+        <button type="button" class="btn-primary" (click)="filtersOpen.set(false)">
+          Ver resultados
+        </button>
+      </footer>
+    </ui-modal>
 
     <ng-template #filterFields
       ><div class="space-y-5">

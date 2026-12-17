@@ -8,6 +8,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NotificationService } from '../../../../core/services/notification';
+import { UiModalComponent } from '../../../../shared/ui/dialog/dialog';
+import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
 import { ProfessionalService } from '../../services/professional';
 import { Professional } from '../../../../core/models/professional.model';
 import { ServiceScope } from '../../../../core/models/service.model';
@@ -18,7 +20,7 @@ type Tab = 'voice-actors' | 'producers';
 @Component({
   selector: 'app-professionals-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, UiLoaderComponent, UiModalComponent],
   template: `
     <div class="page-root mx-auto max-w-[90rem] space-y-6 p-4 sm:p-6 lg:p-8">
       <header
@@ -26,14 +28,10 @@ type Tab = 'voice-actors' | 'producers';
       >
         <div>
           <p class="text-sm font-medium text-muted">Rede da revenda</p>
-          <h1
-            class="mt-1 text-3xl font-black tracking-[-0.04em] text-foreground sm:text-4xl"
-          >
+          <h1 class="mt-1 text-3xl font-black tracking-[-0.04em] text-foreground sm:text-4xl">
             Profissionais
           </h1>
-          <p
-            class="mt-2 max-w-2xl text-sm leading-6 text-muted sm:text-base"
-          >
+          <p class="mt-2 max-w-2xl text-sm leading-6 text-muted sm:text-base">
             Cadastre profissionais particulares e escolha exatamente o que seus clientes podem
             contratar.
           </p>
@@ -54,9 +52,7 @@ type Tab = 'voice-actors' | 'producers';
       </header>
 
       @if (settingsOpen()) {
-        <section
-          class="rounded-2xl bg-surface p-5 ring-1 ring-border sm:p-6"
-        >
+        <section class="rounded-2xl bg-surface p-5 ring-1 ring-border sm:p-6">
           <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 class="text-lg font-semibold">Quem aparece para seus clientes</h2>
@@ -135,9 +131,7 @@ type Tab = 'voice-actors' | 'producers';
       }
 
       <section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumo da rede">
-        <article
-          class="rounded-2xl bg-surface p-4 ring-1 ring-border"
-        >
+        <article class="rounded-2xl bg-surface p-4 ring-1 ring-border">
           <p class="flex items-center gap-2 text-xs font-medium text-muted">
             <svg
               aria-hidden="true"
@@ -153,9 +147,7 @@ type Tab = 'voice-actors' | 'producers';
           </p>
           <p class="mt-2 text-2xl font-semibold tabular-nums">{{ visibleCount() }}</p>
         </article>
-        <article
-          class="rounded-2xl bg-surface p-4 ring-1 ring-border"
-        >
+        <article class="rounded-2xl bg-surface p-4 ring-1 ring-border">
           <p class="flex items-center gap-2 text-xs font-medium text-muted">
             <svg
               aria-hidden="true"
@@ -174,15 +166,11 @@ type Tab = 'voice-actors' | 'producers';
           </p>
           <p class="mt-2 text-2xl font-semibold tabular-nums">{{ hiddenCount() }}</p>
         </article>
-        <article
-          class="rounded-2xl bg-surface p-4 ring-1 ring-border"
-        >
+        <article class="rounded-2xl bg-surface p-4 ring-1 ring-border">
           <p class="text-xs font-medium text-muted">Da sua revenda</p>
           <p class="mt-2 text-2xl font-semibold tabular-nums">{{ particularCount() }}</p>
         </article>
-        <article
-          class="rounded-2xl p-4 bg-brand text-brand-foreground hover:bg-brand-hover"
-        >
+        <article class="rounded-2xl p-4 bg-brand text-brand-foreground hover:bg-brand-hover">
           <p class="text-xs font-medium opacity-70">Da plataforma</p>
           <p class="mt-2 text-2xl font-semibold tabular-nums">{{ globalCount() }}</p>
         </article>
@@ -254,9 +242,7 @@ type Tab = 'voice-actors' | 'producers';
           }
         </div>
       } @else if (professionals().length === 0) {
-        <div
-          class="rounded-2xl border border-dashed border-border px-6 py-14 text-center"
-        >
+        <div class="rounded-2xl border border-dashed border-border px-6 py-14 text-center">
           <h2 class="font-semibold">Nenhum profissional encontrado</h2>
           <p class="mt-1 text-sm text-muted">
             Altere o tipo ou o escopo selecionado para ampliar a busca.
@@ -266,13 +252,9 @@ type Tab = 'voice-actors' | 'producers';
           </button>
         </div>
       } @else {
-        <div
-          class="hidden overflow-hidden rounded-2xl ring-1 ring-border md:block"
-        >
+        <div class="hidden overflow-hidden rounded-2xl ring-1 ring-border md:block">
           <table class="w-full text-left text-sm">
-            <thead
-              class="bg-surface-subtle text-xs text-muted"
-            >
+            <thead class="bg-surface-subtle text-xs text-muted">
               <tr>
                 <th class="px-5 py-3 font-medium">Profissional</th>
                 <th class="px-4 py-3 font-medium">Escopo</th>
@@ -280,9 +262,7 @@ type Tab = 'voice-actors' | 'producers';
                 <th class="px-5 py-3 text-right font-medium">Visível ao cliente</th>
               </tr>
             </thead>
-            <tbody
-              class="divide-y divide-border bg-surface"
-            >
+            <tbody class="divide-y divide-border bg-surface">
               @for (p of professionals(); track p.id) {
                 <tr class="transition-colors hover:bg-surface-subtle">
                   <td class="px-5 py-4">
@@ -377,9 +357,7 @@ type Tab = 'voice-actors' | 'producers';
 
         <div class="grid gap-3 md:hidden">
           @for (p of professionals(); track p.id) {
-            <article
-              class="rounded-2xl bg-surface p-5 ring-1 ring-border"
-            >
+            <article class="rounded-2xl bg-surface p-5 ring-1 ring-border">
               <div class="flex items-start gap-3">
                 <div
                   class="grid size-11 place-items-center rounded-xl bg-surface-subtle font-semibold"
@@ -485,86 +463,88 @@ type Tab = 'voice-actors' | 'producers';
       }
     </div>
 
-    @if (createOpen()) {
-      <div
-        class="fixed inset-0 z-50 grid place-items-center bg-neutral-950/55 p-4 backdrop-blur-sm"
-        role="presentation"
-        (click)="closeCreate()"
+    <ui-modal
+      [open]="createOpen()"
+      title="Cadastrar profissional particular"
+      description="O profissional atende só a sua revenda."
+      (closed)="closeCreate()"
+    >
+      <form
+        id="create-professional-form"
+        class="space-y-4"
+        [formGroup]="createForm"
+        (ngSubmit)="createProfessional()"
       >
-        <section
-          class="w-full max-w-lg rounded-2xl bg-surface p-6 shadow-2xl"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="create-professional-title"
-          (click)="$event.stopPropagation()"
-        >
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <p class="text-sm font-medium text-muted">Profissional particular</p>
-              <h2 id="create-professional-title" class="mt-1 text-2xl font-bold tracking-tight">
-                Cadastrar na sua revenda
-              </h2>
-            </div>
-            <button type="button" class="btn-secondary min-h-11" (click)="closeCreate()">
-              Fechar
-            </button>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="cp-role" class="form-label">Tipo</label>
+            <select id="cp-role" class="form-input" formControlName="role">
+              <option value="VOICE_ACTOR">Locutor(a)</option>
+              <option value="PRODUCER">Produtor(a)</option>
+            </select>
           </div>
-          <form class="mt-6 space-y-4" [formGroup]="createForm" (ngSubmit)="createProfessional()">
-            <div class="grid gap-4 sm:grid-cols-2">
-              <label
-                ><span class="form-label">Tipo</span
-                ><select class="form-input min-h-11" formControlName="role">
-                  <option value="VOICE_ACTOR">Locutor(a)</option>
-                  <option value="PRODUCER">Produtor(a)</option>
-                </select></label
-              ><label
-                ><span class="form-label">Nome</span
-                ><input class="form-input min-h-11" formControlName="name" autocomplete="name"
-              /></label>
-            </div>
-            <label
-              ><span class="form-label">E-mail de acesso</span
-              ><input
-                class="form-input min-h-11"
-                type="email"
-                formControlName="email"
-                autocomplete="email"
-            /></label>
-            <label
-              ><span class="form-label">Senha inicial</span
-              ><input
-                class="form-input min-h-11"
-                type="password"
-                formControlName="password"
-                autocomplete="new-password"
-                aria-describedby="password-help"
-              /><small id="password-help" class="mt-1 block text-muted"
-                >Use pelo menos 8 caracteres e compartilhe a senha por um canal seguro.</small
-              ></label
-            >
-            <label
-              ><span class="form-label"
-                >Resumo <span class="font-normal text-muted">(opcional)</span></span
-              ><textarea
-                class="form-input min-h-24 resize-y"
-                formControlName="summary"
-                placeholder="Especialidade, experiência ou estrutura disponível"
-              ></textarea>
-            </label>
-            @if (createError()) {
-              <p role="alert" class="text-sm text-danger">{{ createError() }}</p>
-            }
-            <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-              <button type="button" class="btn-secondary min-h-11" (click)="closeCreate()">
-                Cancelar</button
-              ><button class="btn-primary min-h-11" [disabled]="createForm.invalid || creating()">
-                {{ creating() ? 'Cadastrando…' : 'Cadastrar profissional' }}
-              </button>
-            </div>
-          </form>
-        </section>
-      </div>
-    }
+          <div>
+            <label for="cp-name" class="form-label">Nome</label>
+            <input id="cp-name" class="form-input" formControlName="name" autocomplete="name" />
+          </div>
+        </div>
+        <div>
+          <label for="cp-email" class="form-label">E-mail de acesso</label>
+          <input
+            id="cp-email"
+            class="form-input"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+          />
+        </div>
+        <div>
+          <label for="cp-password" class="form-label">Senha inicial</label>
+          <input
+            id="cp-password"
+            class="form-input"
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+            aria-describedby="cp-password-help"
+          />
+          <p id="cp-password-help" class="form-hint">
+            Use pelo menos 8 caracteres e compartilhe a senha por um canal seguro.
+          </p>
+        </div>
+        <div>
+          <label for="cp-summary" class="form-label">
+            Resumo <span class="font-normal text-muted">(opcional)</span>
+          </label>
+          <textarea
+            id="cp-summary"
+            class="form-input min-h-24 resize-y"
+            formControlName="summary"
+            placeholder="Especialidade, experiência ou estrutura disponível"
+          ></textarea>
+        </div>
+        @if (createError()) {
+          <p role="alert" class="alert alert-danger">{{ createError() }}</p>
+        }
+      </form>
+      <footer uiModalFooter class="ui-dialog__footer">
+        <button type="button" class="btn-ghost" (click)="closeCreate()">Cancelar</button>
+        <button
+          type="submit"
+          form="create-professional-form"
+          class="btn-primary"
+          [disabled]="createForm.invalid || creating()"
+          [attr.aria-busy]="creating() || null"
+        >
+          @if (creating()) {
+            <ui-loader size="sm" />
+            Cadastrando…
+          } @else {
+            Cadastrar profissional
+          }
+        </button>
+      </footer>
+    </ui-modal>
   `,
 })
 export class ProfessionalsListPage {

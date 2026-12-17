@@ -36,12 +36,21 @@ import {
 } from '../../../../core/models/professional.model';
 import { AppStateService } from '../../../../core/services/app-state';
 import { NotificationService } from '../../../../core/services/notification';
+import { UiModalComponent } from '../../../../shared/ui/dialog/dialog';
+import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
 import { ProfessionalService } from '../../services/professional';
 
 @Component({
   selector: 'app-my-services',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CurrencyPipe, DatePipe, FormsModule, LucideDynamicIcon],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    FormsModule,
+    LucideDynamicIcon,
+    UiLoaderComponent,
+    UiModalComponent,
+  ],
   template: `
     <div class="page-root mx-auto max-w-6xl space-y-6 p-4 sm:p-6 lg:p-8">
       <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -70,9 +79,7 @@ import { ProfessionalService } from '../../services/professional';
 
       <section class="grid gap-4 sm:grid-cols-3">
         <article class="summary-card">
-          <span
-            class="summary-icon bg-brand-subtle text-brand"
-          >
+          <span class="summary-icon bg-brand-subtle text-brand">
             <svg [lucideIcon]="LucideSlidersHorizontal" class="size-5"></svg>
           </span>
           <div>
@@ -81,9 +88,7 @@ import { ProfessionalService } from '../../services/professional';
           </div>
         </article>
         <article class="summary-card">
-          <span
-            class="summary-icon bg-success-subtle text-success"
-          >
+          <span class="summary-icon bg-success-subtle text-success">
             <svg [lucideIcon]="LucidePower" class="size-5"></svg>
           </span>
           <div>
@@ -92,9 +97,7 @@ import { ProfessionalService } from '../../services/professional';
           </div>
         </article>
         <article class="summary-card">
-          <span
-            class="summary-icon bg-warning-subtle text-warning"
-          >
+          <span class="summary-icon bg-warning-subtle text-warning">
             <svg [lucideIcon]="LucideClock3" class="size-5"></svg>
           </span>
           <div>
@@ -105,18 +108,11 @@ import { ProfessionalService } from '../../services/professional';
       </section>
 
       @if (negotiationEnabled()) {
-        <section
-          class="rounded-2xl border border-brand/30 bg-brand-subtle p-4"
-        >
+        <section class="rounded-2xl border border-brand/30 bg-brand-subtle p-4">
           <div class="flex gap-3">
-            <svg
-              [lucideIcon]="LucideCircleAlert"
-              class="mt-0.5 size-5 shrink-0 text-brand"
-            ></svg>
+            <svg [lucideIcon]="LucideCircleAlert" class="mt-0.5 size-5 shrink-0 text-brand"></svg>
             <div class="text-sm">
-              <p class="font-semibold text-brand">
-                Como funciona a negociação?
-              </p>
+              <p class="font-semibold text-brand">Como funciona a negociação?</p>
               <p class="mt-1 leading-6 text-brand">
                 O valor atual continua válido enquanto sua proposta é analisada. A plataforma pode
                 aceitar, recusar ou enviar uma contraproposta para sua decisão.
@@ -208,9 +204,7 @@ import { ProfessionalService } from '../../services/professional';
                   Serviço de locução · {{ scopeLabel(offering.scope) }}
                 </p>
                 @if (!offering.active) {
-                  <p
-                    class="mt-3 rounded-lg bg-brand-subtle px-3 py-2 text-xs leading-5 text-brand"
-                  >
+                  <p class="mt-3 rounded-lg bg-brand-subtle px-3 py-2 text-xs leading-5 text-brand">
                     Ative este serviço para começar a oferecê-lo e, se necessário, negociar outro
                     valor.
                   </p>
@@ -373,112 +367,94 @@ import { ProfessionalService } from '../../services/professional';
       }
     </div>
 
-    @if (negotiationEnabled() && proposalService(); as service) {
-      <div
-        class="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/60 p-4 backdrop-blur-sm"
-        (click)="closeProposal()"
-      >
-        <section
-          class="w-full max-w-lg rounded-2xl border border-border bg-surface shadow-2xl"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="proposal-title"
-          (click)="$event.stopPropagation()"
+    <ui-modal
+      [open]="proposalOpen()"
+      title="Renegociar valor"
+      [description]="proposalService()?.serviceName ?? ''"
+      (closed)="closeProposal()"
+    >
+      @if (proposalService(); as service) {
+        <form id="proposal-form" class="space-y-5" (ngSubmit)="submitProposal()">
+          <div class="rounded-md bg-surface-subtle p-4">
+            <p class="text-xs text-muted">Valor vigente</p>
+            <p class="mt-1 text-xl font-semibold tabular-nums text-foreground">
+              {{ service.priceCents / 100 | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
+            </p>
+          </div>
+
+          <div>
+            <label for="proposed-price" class="form-label">Novo valor desejado</label>
+            <div class="relative">
+              <span
+                class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-medium text-muted"
+                aria-hidden="true"
+                >R$</span
+              >
+              <input
+                id="proposed-price"
+                name="proposedPrice"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                class="form-input pl-10 text-lg font-semibold tabular-nums"
+                placeholder="0,00"
+                [attr.aria-invalid]="proposalError() ? true : null"
+                [(ngModel)]="proposedPrice"
+                (ngModelChange)="proposalError.set('')"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="proposal-notes" class="form-label">
+              Justificativa <span class="font-normal text-muted">(opcional)</span>
+            </label>
+            <textarea
+              id="proposal-notes"
+              name="proposalNotes"
+              rows="4"
+              maxlength="500"
+              class="form-input resize-none"
+              placeholder="Explique o motivo do novo valor"
+              aria-describedby="proposal-notes-count"
+              [(ngModel)]="proposalNotes"
+            ></textarea>
+            <p id="proposal-notes-count" class="mt-1 text-right text-xs text-muted tabular-nums">
+              {{ proposalNotes.length }}/500
+            </p>
+          </div>
+
+          @if (proposalError()) {
+            <p class="alert alert-danger" role="alert">{{ proposalError() }}</p>
+          }
+        </form>
+      }
+      <footer uiModalFooter class="ui-dialog__footer">
+        <button
+          type="button"
+          class="btn-ghost"
+          [disabled]="submittingProposal()"
+          (click)="closeProposal()"
         >
-          <div class="flex items-start justify-between border-b border-border p-5 sm:p-6">
-            <div>
-              <div class="mb-2 flex items-center gap-2 text-sm font-semibold text-brand">
-                <svg [lucideIcon]="LucideMessageSquareText" class="size-4"></svg> Nova proposta
-              </div>
-              <h2 id="proposal-title" class="text-xl font-bold text-foreground">
-                Renegociar valor
-              </h2>
-              <p class="mt-1 text-sm text-muted">{{ service.serviceName }}</p>
-            </div>
-            <button type="button" class="btn-icon" aria-label="Fechar" (click)="closeProposal()">
-              <svg [lucideIcon]="LucideX" class="size-5"></svg>
-            </button>
-          </div>
-
-          <div class="space-y-5 p-5 sm:p-6">
-            <div class="rounded-xl bg-surface-subtle p-4">
-              <p class="text-xs text-muted">Valor vigente</p>
-              <p class="mt-1 text-xl font-bold text-foreground">
-                {{ service.priceCents / 100 | currency: 'BRL' : 'symbol' : '1.2-2' : 'pt-BR' }}
-              </p>
-            </div>
-
-            <div>
-              <label for="proposed-price" class="form-label">Novo valor desejado</label>
-              <div class="relative">
-                <span
-                  class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm font-medium text-muted"
-                  >R$</span
-                >
-                <input
-                  id="proposed-price"
-                  type="text"
-                  inputmode="decimal"
-                  autocomplete="off"
-                  class="form-input pl-10 text-lg font-semibold"
-                  placeholder="0,00"
-                  [(ngModel)]="proposedPrice"
-                  (ngModelChange)="proposalError.set('')"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label for="proposal-notes" class="form-label"
-                >Justificativa <span class="font-normal text-muted">(opcional)</span></label
-              >
-              <textarea
-                id="proposal-notes"
-                rows="4"
-                maxlength="500"
-                class="form-input resize-none"
-                placeholder="Explique o motivo do novo valor..."
-                [(ngModel)]="proposalNotes"
-              ></textarea>
-              <p class="mt-1 text-right text-xs text-muted">{{ proposalNotes.length }}/500</p>
-            </div>
-
-            @if (proposalError()) {
-              <p
-                class="rounded-lg bg-danger-subtle px-3 py-2 text-sm text-danger"
-                role="alert"
-              >
-                {{ proposalError() }}
-              </p>
-            }
-
-            <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                class="btn-secondary"
-                [disabled]="submittingProposal()"
-                (click)="closeProposal()"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                class="btn-primary"
-                [disabled]="submittingProposal()"
-                (click)="submitProposal()"
-              >
-                @if (submittingProposal()) {
-                  <svg [lucideIcon]="LucideLoaderCircle" class="size-4 animate-spin"></svg>
-                  Enviando...
-                } @else {
-                  <svg [lucideIcon]="LucideSend" class="size-4"></svg> Enviar proposta
-                }
-              </button>
-            </div>
-          </div>
-        </section>
-      </div>
-    }
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          form="proposal-form"
+          class="btn-primary"
+          [disabled]="submittingProposal()"
+          [attr.aria-busy]="submittingProposal() || null"
+        >
+          @if (submittingProposal()) {
+            <ui-loader size="sm" />
+            Enviando…
+          } @else {
+            <svg [lucideIcon]="LucideSend" class="size-4" aria-hidden="true"></svg>
+            Enviar proposta
+          }
+        </button>
+      </footer>
+    </ui-modal>
   `,
   styles: `
     .summary-card {
@@ -573,6 +549,7 @@ export class MyServicesPage implements OnInit {
 
   readonly negotiationEnabled = signal(false);
   readonly proposalService = signal<ProfessionalOffering | null>(null);
+  readonly proposalOpen = signal(false);
   readonly proposalError = signal('');
   readonly submittingProposal = signal(false);
   proposedPrice = '';
@@ -677,14 +654,16 @@ export class MyServicesPage implements OnInit {
   openProposal(offering: ProfessionalOffering): void {
     if (!this.negotiationEnabled() || !offering.active || offering.pendingNegotiationId) return;
     this.proposalService.set(offering);
+    this.proposalOpen.set(true);
     this.proposedPrice = (offering.priceCents / 100).toFixed(2).replace('.', ',');
     this.proposalNotes = '';
     this.proposalError.set('');
   }
 
+  /** O serviço continua definido durante a animação de saída; openProposal o troca. */
   closeProposal(): void {
     if (this.submittingProposal()) return;
-    this.proposalService.set(null);
+    this.proposalOpen.set(false);
   }
 
   submitProposal(): void {
@@ -723,7 +702,7 @@ export class MyServicesPage implements OnInit {
             [offering.serviceId]: [negotiation, ...(histories[offering.serviceId] ?? [])],
           }));
           this.submittingProposal.set(false);
-          this.proposalService.set(null);
+          this.proposalOpen.set(false);
           this.notificationsService.success('Proposta enviada para análise.');
         },
         error: (error: Error) => {

@@ -731,6 +731,45 @@
     }
   }
 
+  /* Painel lateral (sheet): ancorado à direita, entra deslizando com a curva de gaveta */
+  .ui-dialog-pane--sheet {
+    --ui-dialog-width: 42rem;
+    width: min(100%, var(--ui-dialog-width));
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
+  .ui-dialog-pane--sheet .ui-dialog {
+    height: 100%;
+    max-height: 100dvh;
+    border-radius: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .ui-dialog-pane--sheet .ui-dialog__body--scroll {
+    flex: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-dialog-pane--sheet .ui-dialog {
+      transition:
+        opacity var(--ui-dur-drawer) var(--ui-ease-drawer),
+        transform var(--ui-dur-drawer) var(--ui-ease-drawer);
+
+      @starting-style {
+        opacity: 1;
+        transform: translateX(100%);
+      }
+    }
+
+    .ui-dialog-pane--sheet.is-leaving .ui-dialog {
+      opacity: 1;
+      transform: translateX(100%);
+      transition-duration: var(--ui-dur-modal-exit);
+      transition-timing-function: ease-in;
+    }
+  }
+
   /* Menus e popovers ancorados: crescem a partir do gatilho */
   .ui-menu,
   .ui-popover {

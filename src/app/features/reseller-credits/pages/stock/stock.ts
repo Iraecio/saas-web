@@ -414,7 +414,7 @@ import { LucideArrowDownLeft, LucideArrowUpRight } from '@lucide/angular';
       [open]="detailOpen()"
       [title]="selected()?.title || 'Movimentação'"
       description="Detalhes da movimentação"
-      size="lg"
+      size="sheet"
       (closed)="detailOpen.set(false)"
     >
       @if (selected(); as movement) {

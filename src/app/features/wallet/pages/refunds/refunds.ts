@@ -10,115 +10,104 @@ import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, SlicePipe } from '@angular/common';
 import { WalletService } from '../../services/wallet';
-import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.model';
+import { RefundRequest } from '../../../../core/models/wallet.model';
+import { LucideArrowLeft } from '@lucide/angular';
 import {
-  LucideArrowLeft,
-} from '@lucide/angular';
+  REFUND_STATUS_LABELS,
+  refundStatusLabel,
+  refundStatusTone,
+} from '../../../../core/models/credit-presentation';
+import { UiPageHeaderComponent } from '../../../../shared/ui/page-header/ui-page-header';
+import { UiStateComponent } from '../../../../shared/ui/state/ui-state';
+import { UiStatusComponent } from '../../../../shared/ui/status/ui-status';
 
 @Component({
   selector: 'app-refunds-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, SlicePipe, LucideArrowLeft],
+  imports: [
+    RouterLink,
+    DatePipe,
+    SlicePipe,
+    LucideArrowLeft,
+    UiPageHeaderComponent,
+    UiStateComponent,
+    UiStatusComponent,
+  ],
   template: `
-    <div class="p-6 max-w-4xl mx-auto space-y-6">
-      <header class="flex items-center justify-between">
-        <div>
-          <h1 class="text-3xl font-bold text-foreground">Reembolsos</h1>
-          <p class="mt-1 text-sm text-muted">Suas solicitações de reembolso</p>
-        </div>
-        <a
-          routerLink="../"
-          class="back-link"
-          ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Voltar</a
-        >
-      </header>
+    <div class="page-root mx-auto max-w-4xl space-y-6 p-6">
+      <a routerLink="../" class="back-link">
+        <svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Carteira
+      </a>
+      <ui-page-header title="Reembolsos" description="Suas solicitações de reembolso" />
 
-      <!-- Filtros -->
-      <div>
+      <div class="max-w-xs">
+        <label for="refunds-status" class="form-label">Status</label>
         <select
+          id="refunds-status"
           [value]="statusFilter()"
           (change)="onStatusChange($event)"
-          class="form-input text-sm py-1.5 px-3 w-auto"
+          class="form-input"
         >
-          <option value="">Todos os status</option>
-          <option value="REQUESTED">Solicitado</option>
-          <option value="APPROVED">Aprovado</option>
-          <option value="PROCESSING">Processando</option>
-          <option value="COMPLETED">Concluído</option>
-          <option value="REJECTED">Rejeitado</option>
-          <option value="CANCELLED">Cancelado</option>
+          <option value="">Todos</option>
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
         </select>
       </div>
 
-      <!-- Tabela -->
-      <section
-        class="bg-surface rounded-xl border border-border overflow-hidden"
-      >
+      <section class="overflow-hidden rounded-xl border border-border bg-surface">
         @if (loading()) {
-          <div class="flex justify-center py-12">
-            <div
-              class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
-            ></div>
-          </div>
+          <ui-state kind="loading" title="Carregando reembolsos" />
+        } @else if (failed()) {
+          <ui-state kind="error" title="Não foi possível carregar os reembolsos">
+            <button type="button" class="btn-secondary" (click)="loadRefunds()">
+              Tentar de novo
+            </button>
+          </ui-state>
         } @else if (refunds().length === 0) {
-          <p class="text-muted text-sm text-center py-12">Nenhum reembolso encontrado.</p>
+          <ui-state
+            title="Nenhum reembolso encontrado"
+            description="Para pedir um reembolso, abra o crédito na lista de créditos."
+          />
         } @else {
-          <table class="w-full text-sm">
-            <thead
-              class="bg-surface-subtle border-b border-border"
-            >
-              <tr>
-                <th
-                  class="text-left px-6 py-3 text-xs font-medium text-muted uppercase tracking-wider"
-                >
-                  Crédito
-                </th>
-                <th
-                  class="text-left px-6 py-3 text-xs font-medium text-muted uppercase tracking-wider"
-                >
-                  Motivo
-                </th>
-                <th
-                  class="text-left px-6 py-3 text-xs font-medium text-muted uppercase tracking-wider"
-                >
-                  Status
-                </th>
-                <th
-                  class="text-left px-6 py-3 text-xs font-medium text-muted uppercase tracking-wider"
-                >
-                  Data
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-border">
-              @for (refund of refunds(); track refund.id) {
-                <tr class="hover:bg-surface-subtle transition-colors">
-                  <td class="px-6 py-4">
-                    <a
-                      [routerLink]="['/admin/wallet/credits', refund.creditId]"
-                      class="font-mono text-xs text-primary-600 hover:underline"
-                    >
-                      {{ refund.creditId | slice: 0 : 8 }}…
-                    </a>
-                  </td>
-                  <td class="px-6 py-4 text-foreground max-w-xs truncate">
-                    {{ refund.reason }}
-                  </td>
-                  <td class="px-6 py-4">
-                    <span
-                      class="text-xs px-2 py-0.5 rounded-full font-medium"
-                      [class]="statusBadge(refund.status)"
-                    >
-                      {{ statusLabel(refund.status) }}
-                    </span>
-                  </td>
-                  <td class="px-6 py-4 text-muted text-xs">
-                    {{ refund.createdAt | date: 'dd/MM/yyyy' }}
-                  </td>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-surface-subtle">
+                <tr>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Crédito</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Motivo</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Status</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Data</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody class="divide-y divide-border">
+                @for (refund of refunds(); track refund.id) {
+                  <tr class="hover:bg-surface-subtle">
+                    <td class="table-cell">
+                      <a
+                        [routerLink]="['/admin/wallet/credits', refund.creditId]"
+                        class="text-link font-mono text-xs"
+                        [attr.aria-label]="'Abrir crédito ' + refund.creditId"
+                      >
+                        {{ refund.creditId | slice: 0 : 8 }}…
+                      </a>
+                    </td>
+                    <td class="table-cell max-w-xs truncate" [title]="refund.reason">
+                      {{ refund.reason }}
+                    </td>
+                    <td class="table-cell">
+                      <ui-status [tone]="statusTone(refund.status)">{{
+                        statusLabel(refund.status)
+                      }}</ui-status>
+                    </td>
+                    <td class="table-cell text-xs text-muted">
+                      {{ refund.createdAt | date: 'dd/MM/yyyy' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         }
       </section>
     </div>
@@ -130,7 +119,14 @@ export class RefundsListPage implements OnInit {
 
   readonly refunds = signal<RefundRequest[]>([]);
   readonly loading = signal(true);
+  readonly failed = signal(false);
   readonly statusFilter = signal('');
+  protected readonly statusOptions = Object.entries(REFUND_STATUS_LABELS).map(([value, label]) => ({
+    value,
+    label,
+  }));
+  protected readonly statusLabel = refundStatusLabel;
+  protected readonly statusTone = refundStatusTone;
 
   ngOnInit(): void {
     this.loadRefunds();
@@ -141,8 +137,9 @@ export class RefundsListPage implements OnInit {
     this.loadRefunds();
   }
 
-  private loadRefunds(): void {
+  protected loadRefunds(): void {
     this.loading.set(true);
+    this.failed.set(false);
     this.walletService
       .listRefunds({ status: this.statusFilter() || undefined })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -151,31 +148,10 @@ export class RefundsListPage implements OnInit {
           this.refunds.set(r);
           this.loading.set(false);
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.failed.set(true);
+          this.loading.set(false);
+        },
       });
-  }
-
-  statusBadge(status: RefundStatus): string {
-    const map: Record<RefundStatus, string> = {
-      REQUESTED: 'bg-brand-subtle text-brand',
-      APPROVED: 'bg-success-subtle text-success',
-      PROCESSING: 'bg-warning-subtle text-warning',
-      COMPLETED: 'bg-success-subtle text-success',
-      REJECTED: 'bg-danger-subtle text-danger',
-      CANCELLED: 'bg-surface-subtle text-muted',
-    };
-    return map[status] ?? 'bg-surface-subtle text-foreground';
-  }
-
-  statusLabel(status: RefundStatus): string {
-    const map: Record<RefundStatus, string> = {
-      REQUESTED: 'Solicitado',
-      APPROVED: 'Aprovado',
-      PROCESSING: 'Processando',
-      COMPLETED: 'Concluído',
-      REJECTED: 'Rejeitado',
-      CANCELLED: 'Cancelado',
-    };
-    return map[status] ?? status;
   }
 }

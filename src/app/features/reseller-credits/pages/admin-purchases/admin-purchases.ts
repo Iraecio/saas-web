@@ -9,138 +9,178 @@ import {
   PaymentProof,
   PaymentTransaction,
 } from '../../../../core/models/reseller-credit.model';
+import { LucideDownload, LucideExternalLink, LucideFileText, LucideSend } from '@lucide/angular';
+import { NotificationService } from '../../../../core/services/notification';
+import { UiDialogService, UiModalComponent } from '../../../../shared/ui/dialog/dialog';
+import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
+import {
+  UiMetric,
+  UiMetricStripComponent,
+} from '../../../../shared/ui/metric-strip/ui-metric-strip';
+import { UiPageHeaderComponent } from '../../../../shared/ui/page-header/ui-page-header';
+import { UiStateComponent } from '../../../../shared/ui/state/ui-state';
+import { UiStatusComponent, UiTone } from '../../../../shared/ui/status/ui-status';
+import {
+  paymentEventLabel,
+  paymentStatusLabel,
+  paymentStatusTone,
+} from '../../payment-presentation';
 import { ResellerCreditService } from '../../services/reseller-credit';
 
 @Component({
   selector: 'app-admin-credit-purchases',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, CurrencyPipe, DatePipe],
+  imports: [
+    FormsModule,
+    CurrencyPipe,
+    DatePipe,
+    LucideDownload,
+    LucideExternalLink,
+    LucideFileText,
+    LucideSend,
+    UiLoaderComponent,
+    UiMetricStripComponent,
+    UiModalComponent,
+    UiPageHeaderComponent,
+    UiStateComponent,
+    UiStatusComponent,
+  ],
   template: `
-    <div class="space-y-6 p-6">
-      <header class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p class="text-xs font-semibold uppercase text-brand">Gestão financeira</p>
-          <h1 class="text-3xl font-bold text-foreground">Compras de Créditos</h1>
-          <p class="text-sm text-muted">
-            Controle completo das compras realizadas pelas revendas.
-          </p>
-        </div>
-        <button class="btn-secondary" type="button" (click)="exportCsv()">
-          Exportar relatório CSV
+    <div class="page-root space-y-6 p-6">
+      <ui-page-header
+        eyebrow="Gestão financeira"
+        title="Compras de créditos"
+        description="Controle completo das compras realizadas pelas revendas."
+      >
+        <button uiPageActions class="btn-secondary" type="button" (click)="exportCsv()">
+          <svg lucideDownload class="size-4" aria-hidden="true"></svg>
+          Exportar CSV
         </button>
-      </header>
+      </ui-page-header>
+
       @if (error()) {
-        <div class="rounded-lg bg-danger-subtle p-3 text-sm text-danger">{{ error() }}</div>
+        <p class="alert alert-danger" role="alert">{{ error() }}</p>
       }
 
-      <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <article class="card p-4">
-          <span class="text-xs text-muted">Total de pedidos</span
-          ><strong class="mt-1 block text-2xl">{{ purchases().length }}</strong>
-        </article>
-        <article class="card p-4">
-          <span class="text-xs text-muted">Valor movimentado</span
-          ><strong class="mt-1 block text-2xl">{{ totalValue() / 100 | currency: 'BRL' }}</strong>
-        </article>
-        <article class="card p-4">
-          <span class="text-xs text-muted">Créditos comprados</span
-          ><strong class="mt-1 block text-2xl">{{ totalCredits() }}</strong>
-        </article>
-        <article class="card p-4">
-          <span class="text-xs text-muted">Aguardando conclusão</span
-          ><strong class="mt-1 block text-2xl text-warning">{{ pendingCount() }}</strong>
-        </article>
-      </section>
+      <ui-metric-strip [metrics]="metrics()" />
 
-      <section class="card grid gap-3 p-4 md:grid-cols-4">
-        <label class="text-xs text-muted"
-          >Buscar<input
-            class="form-input mt-1 w-full"
+      <section class="card grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Filtros">
+        <div>
+          <label for="ap-search" class="form-label">Buscar</label>
+          <input
+            id="ap-search"
+            type="search"
+            class="form-input"
             [ngModel]="search()"
             (ngModelChange)="search.set($event)"
             placeholder="Revenda, responsável ou ID"
-        /></label>
-        <label class="text-xs text-muted"
-          >Status<select
-            class="form-input mt-1 w-full"
+          />
+        </div>
+        <div>
+          <label for="ap-status" class="form-label">Status</label>
+          <select
+            id="ap-status"
+            class="form-input"
             [ngModel]="status()"
             (ngModelChange)="status.set($event)"
           >
             <option value="">Todos</option>
-            <option value="PENDING_PAYMENT">Pendente</option>
+            <option value="PENDING_PAYMENT">Aguardando pagamento</option>
             <option value="CONFIRMED">Confirmada</option>
             <option value="CANCELLED">Cancelada</option>
-          </select></label
-        >
-        <label class="text-xs text-muted"
-          >Data inicial<input
-            class="form-input mt-1 w-full"
+          </select>
+        </div>
+        <div>
+          <label for="ap-start" class="form-label">Data inicial</label>
+          <input
+            id="ap-start"
+            class="form-input"
             type="date"
             [ngModel]="startDate()"
             (ngModelChange)="startDate.set($event)"
-        /></label>
-        <label class="text-xs text-muted"
-          >Data final<input
-            class="form-input mt-1 w-full"
+          />
+        </div>
+        <div>
+          <label for="ap-end" class="form-label">Data final</label>
+          <input
+            id="ap-end"
+            class="form-input"
             type="date"
             [ngModel]="endDate()"
             (ngModelChange)="endDate.set($event)"
-        /></label>
+          />
+        </div>
       </section>
 
-      <section
-        class="overflow-auto rounded-xl border border-border bg-surface"
-      >
-        <table class="w-full min-w-[70rem] text-sm">
-          <thead class="bg-surface-subtle text-left text-muted">
+      <section class="overflow-x-auto rounded-xl border border-border bg-surface">
+        <table class="w-full min-w-[64rem] text-sm">
+          <thead class="bg-surface-subtle">
             <tr>
-              <th class="p-3">Pedido / data</th>
-              <th class="p-3">Revenda</th>
-              <th class="p-3">Solicitante</th>
-              <th class="p-3">Créditos</th>
-              <th class="p-3">Valor</th>
-              <th class="p-3">Meio de pagamento</th>
-              <th class="p-3">Status</th>
-              <th class="p-3 text-right">Ações</th>
+              <th scope="col" class="eyebrow px-4 py-3 text-left">Pedido</th>
+              <th scope="col" class="eyebrow px-4 py-3 text-left">Revenda</th>
+              <th scope="col" class="eyebrow px-4 py-3 text-left">Solicitante</th>
+              <th scope="col" class="eyebrow px-4 py-3 text-right">Créditos</th>
+              <th scope="col" class="eyebrow px-4 py-3 text-right">Valor</th>
+              <th scope="col" class="eyebrow px-4 py-3 text-left">Pagamento</th>
+              <th scope="col" class="eyebrow px-4 py-3 text-left">Status</th>
+              <th scope="col" class="px-4 py-3"><span class="sr-only">Ações</span></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody class="divide-y divide-border">
             @for (purchase of filtered(); track purchase.id) {
-              <tr class="border-t border-border">
-                <td class="p-3">
-                  <code class="text-xs">{{ purchase.id.slice(0, 8) }}</code
-                  ><span class="block text-xs text-muted">{{
+              <tr class="hover:bg-surface-subtle">
+                <td class="table-cell">
+                  <code class="text-xs" [title]="purchase.id">{{ purchase.id.slice(0, 8) }}</code>
+                  <span class="block text-xs text-muted">{{
                     purchase.createdAt | date: 'dd/MM/yyyy HH:mm'
                   }}</span>
                 </td>
-                <td class="p-3 font-medium">
+                <td class="table-cell font-medium">
                   {{ purchase.reseller?.companyName || purchase.resellerId }}
                 </td>
-                <td class="p-3">
-                  {{ transactionFor(purchase)?.payer?.name || purchase.reseller?.owner?.name || '—'
-                  }}<span class="block text-xs text-muted">{{
+                <td class="table-cell">
+                  {{
+                    transactionFor(purchase)?.payer?.name || purchase.reseller?.owner?.name || '—'
+                  }}
+                  <span class="block text-xs text-muted">{{
                     transactionFor(purchase)?.payer?.email || purchase.reseller?.owner?.email
                   }}</span>
                 </td>
-                <td class="p-3">{{ purchase.creditAmount }}</td>
-                <td class="p-3">{{ purchase.totalCents / 100 | currency: 'BRL' }}</td>
-                <td class="p-3">{{ paymentMethod(transactionFor(purchase)) }}</td>
-                <td class="p-3">
-                  <span class="rounded-full bg-surface-subtle px-2 py-1 text-xs">{{
-                    statusLabel(purchase.status)
-                  }}</span>
+                <td class="table-cell text-right">{{ purchase.creditAmount }}</td>
+                <td class="table-cell text-right">
+                  {{ purchase.totalCents / 100 | currency: 'BRL' }}
                 </td>
-                <td class="space-x-2 p-3 text-right">
-                  <button class="btn-secondary" (click)="open(purchase)">Ver pedido</button>
-                  @if (canApprove(purchase)) {
-                    <button class="btn-primary" (click)="confirm(purchase)">Confirmar</button>
-                  }
+                <td class="table-cell">{{ paymentMethod(transactionFor(purchase)) }}</td>
+                <td class="table-cell">
+                  <ui-status [tone]="statusTone(purchase.status)">{{
+                    statusLabel(purchase.status)
+                  }}</ui-status>
+                </td>
+                <td class="table-cell">
+                  <div class="flex justify-end gap-2">
+                    @if (canApprove(purchase)) {
+                      <button
+                        type="button"
+                        class="btn-primary min-h-9"
+                        [disabled]="acting()"
+                        (click)="confirm(purchase)"
+                      >
+                        Confirmar
+                      </button>
+                    }
+                    <button type="button" class="btn-secondary min-h-9" (click)="open(purchase)">
+                      Ver pedido
+                    </button>
+                  </div>
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="8" class="p-8 text-center text-muted">
-                  Nenhuma compra encontrada.
+                <td colspan="8">
+                  <ui-state
+                    title="Nenhuma compra encontrada"
+                    description="Ajuste os filtros para ver outras compras."
+                  />
                 </td>
               </tr>
             }
@@ -148,205 +188,283 @@ import { ResellerCreditService } from '../../services/reseller-credit';
         </table>
       </section>
 
-      @if (selected(); as purchase) {
-        <div class="fixed inset-0 z-40 flex justify-end bg-black/60" (click)="close()">
-          <aside
-            class="h-full w-full max-w-2xl overflow-y-auto bg-surface p-6"
-            (click)="$event.stopPropagation()"
-          >
-            <div class="flex items-start justify-between">
-              <div>
-                <p class="text-xs uppercase text-brand">Detalhes do pedido</p>
-                <h2 class="text-xl font-bold">{{ purchase.id }}</h2>
-              </div>
-              <button class="btn-secondary" (click)="close()">Fechar</button>
+      <ui-modal
+        [open]="detailOpen()"
+        [title]="selected() ? 'Pedido ' + selected()!.id.slice(0, 8) : 'Pedido'"
+        [description]="selected()?.reseller?.companyName || 'Detalhes do pedido'"
+        size="sheet"
+        (closed)="close()"
+      >
+        @if (selected(); as purchase) {
+          <dl class="grid gap-4 text-sm sm:grid-cols-2">
+            <div>
+              <dt class="eyebrow">Solicitante</dt>
+              <dd class="mt-1">
+                {{ selectedTransaction()?.payer?.name || '—' }}
+                <span class="block text-xs text-muted">{{
+                  selectedTransaction()?.payer?.email
+                }}</span>
+              </dd>
             </div>
-            <dl class="mt-6 grid gap-4 sm:grid-cols-2">
-              <div>
-                <dt class="text-xs text-muted">Revenda</dt>
-                <dd class="font-medium">{{ purchase.reseller?.companyName }}</dd>
-              </div>
-              <div>
-                <dt class="text-xs text-muted">Solicitante</dt>
-                <dd>
-                  {{ selectedTransaction()?.payer?.name
-                  }}<span class="block text-xs text-muted">{{
-                    selectedTransaction()?.payer?.email
-                  }}</span>
-                </dd>
-              </div>
-              <div>
-                <dt class="text-xs text-muted">Créditos</dt>
-                <dd>{{ purchase.creditAmount }}</dd>
-              </div>
-              <div>
-                <dt class="text-xs text-muted">Valor total</dt>
-                <dd>{{ purchase.totalCents / 100 | currency: 'BRL' }}</dd>
-              </div>
-              <div>
-                <dt class="text-xs text-muted">Preço unitário</dt>
-                <dd>{{ purchase.unitPriceCents / 100 | currency: 'BRL' }}</dd>
-              </div>
-              <div>
-                <dt class="text-xs text-muted">Meio de pagamento</dt>
-                <dd>{{ paymentMethod(selectedTransaction()) }}</dd>
-              </div>
-              <div>
-                <dt class="text-xs text-muted">Criado em</dt>
-                <dd>{{ purchase.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
-              </div>
-              <div>
-                <dt class="text-xs text-muted">Status do pagamento</dt>
-                <dd>{{ selectedTransaction()?.status || '—' }}</dd>
-              </div>
-            </dl>
-            @if (selectedTransaction(); as payment) {
-              @if (payment.proofs?.length) {
-                <h3 class="mt-6 font-semibold">Comprovantes</h3>
-                <div class="mt-2 grid gap-2 sm:grid-cols-2">
-                  @for (proof of payment.proofs; track proof.id) {
-                    <button
-                      class="overflow-hidden rounded-lg border text-left dark:border-neutral-700"
-                      (click)="openProof(payment, proof)"
-                    >
-                      <span
-                        class="flex h-32 items-center justify-center bg-surface-subtle"
-                      >
-                        @if (proofPreviewUrls()[proof.id] && proof.mimeType.startsWith('image/')) {
-                          <img
-                            class="h-full w-full object-cover"
-                            [src]="proofPreviewUrls()[proof.id]"
-                            [alt]="proof.originalName"
-                          />
-                        } @else if (proof.mimeType === 'application/pdf') {
-                          <span class="text-lg font-bold text-danger">PDF</span>
-                        } @else {
-                          <span class="text-xs text-muted">Carregando preview...</span>
-                        }
-                      </span>
-                      <span class="block p-3"
-                        ><span class="flex items-center justify-between gap-2"
-                          ><span class="text-xs text-brand">{{
-                            proof.mimeType === 'application/pdf' ? 'PDF' : 'Imagem'
-                          }}</span
-                          ><span
-                            class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
-                            [class]="proofStatusClass(proof)"
-                            >{{ proofStatusLabel(proof) }}</span
-                          ></span
-                        ><strong class="block truncate">{{ proof.originalName }}</strong
-                        ><span class="text-xs text-muted">{{
-                          proof.createdAt | date: 'dd/MM/yyyy HH:mm'
-                        }}</span>
-                        @if (proof.reviewReason) {
-                          <span class="mt-1 block text-xs text-muted">{{
-                            proof.reviewReason
-                          }}</span>
-                        }
-                      </span>
-                    </button>
-                  }
-                </div>
-              }
-              <h3 class="mt-6 font-semibold">Histórico do pagamento</h3>
-              <ol class="mt-2 space-y-3 border-l pl-4 dark:border-neutral-700">
-                @for (event of payment.events; track event.id ?? $index) {
-                  <li>
-                    <strong class="text-sm">{{ event.type }}</strong
-                    ><span class="block text-xs text-muted">{{
-                      event.createdAt || event.occurredAt | date: 'dd/MM/yyyy HH:mm'
-                    }}</span>
-                    @if (event.reason) {
-                      <p class="text-sm text-muted">{{ event.reason }}</p>
-                    }
-                  </li>
+            <div>
+              <dt class="eyebrow">Status do pagamento</dt>
+              <dd class="mt-1">
+                @if (selectedTransaction(); as payment) {
+                  <ui-status [tone]="paymentTone(payment.status)">{{
+                    paymentLabel(payment.status)
+                  }}</ui-status>
+                } @else {
+                  —
                 }
-              </ol>
-              <h3 class="mt-6 font-semibold">Conversa com o comprador</h3>
-              <div
-                class="mt-2 max-h-72 space-y-3 overflow-y-auto rounded-lg bg-surface-subtle p-3"
-              >
-                @for (message of payment.messages ?? []; track message.id) {
-                  <article
-                    class="rounded-lg bg-surface p-3 text-sm"
-                    [class.ml-8]="message.author.role !== 'SUPER_ADMIN'"
+              </dd>
+            </div>
+            <div>
+              <dt class="eyebrow">Créditos</dt>
+              <dd class="mt-1 tabular-nums">{{ purchase.creditAmount }}</dd>
+            </div>
+            <div>
+              <dt class="eyebrow">Valor total</dt>
+              <dd class="mt-1 tabular-nums">{{ purchase.totalCents / 100 | currency: 'BRL' }}</dd>
+            </div>
+            <div>
+              <dt class="eyebrow">Preço unitário</dt>
+              <dd class="mt-1 tabular-nums">
+                {{ purchase.unitPriceCents / 100 | currency: 'BRL' }}
+              </dd>
+            </div>
+            <div>
+              <dt class="eyebrow">Meio de pagamento</dt>
+              <dd class="mt-1">{{ paymentMethod(selectedTransaction()) }}</dd>
+            </div>
+            <div>
+              <dt class="eyebrow">Criado em</dt>
+              <dd class="mt-1 tabular-nums">{{ purchase.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+            </div>
+            <div>
+              <dt class="eyebrow">ID completo</dt>
+              <dd class="mt-1 break-all font-mono text-xs">{{ purchase.id }}</dd>
+            </div>
+          </dl>
+
+          @if (selectedTransaction(); as payment) {
+            @if (payment.proofs?.length) {
+              <h3 class="mt-6 text-sm font-semibold">Comprovantes</h3>
+              <div class="mt-2 grid gap-2 sm:grid-cols-2">
+                @for (proof of payment.proofs; track proof.id) {
+                  <button
+                    type="button"
+                    class="overflow-hidden rounded-md border border-border text-left transition-colors hover:border-border-strong"
+                    (click)="openProof(payment, proof)"
                   >
-                    <div class="flex justify-between gap-3">
-                      <strong>{{
-                        message.author.role === 'SUPER_ADMIN'
-                          ? 'Administrador'
-                          : message.author.name || message.author.email
-                      }}</strong
-                      ><time class="text-xs text-muted">{{
-                        message.createdAt | date: 'dd/MM/yyyy HH:mm'
-                      }}</time>
-                    </div>
-                    <p class="mt-1 whitespace-pre-wrap">{{ message.message }}</p>
-                  </article>
-                } @empty {
-                  <p class="text-sm text-muted">Nenhuma mensagem enviada.</p>
+                    <span class="flex h-32 items-center justify-center bg-surface-subtle">
+                      @if (proofPreviewUrls()[proof.id] && proof.mimeType.startsWith('image/')) {
+                        <img
+                          class="h-full w-full object-cover"
+                          [src]="proofPreviewUrls()[proof.id]"
+                          [alt]="proof.originalName"
+                        />
+                      } @else if (proof.mimeType === 'application/pdf') {
+                        <svg lucideFileText class="size-8 text-muted" aria-hidden="true"></svg>
+                      } @else {
+                        <ui-loader size="sm" label="Carregando prévia" />
+                      }
+                    </span>
+                    <span class="block space-y-1 p-3">
+                      <span class="flex items-center justify-between gap-2">
+                        <span class="text-xs text-muted">{{
+                          proof.mimeType === 'application/pdf' ? 'PDF' : 'Imagem'
+                        }}</span>
+                        <ui-status [tone]="proofTone(proof)">{{
+                          proofStatusLabel(proof)
+                        }}</ui-status>
+                      </span>
+                      <strong class="block truncate text-sm">{{ proof.originalName }}</strong>
+                      <span class="block text-xs text-muted">{{
+                        proof.createdAt | date: 'dd/MM/yyyy HH:mm'
+                      }}</span>
+                      @if (proof.reviewReason) {
+                        <span class="block text-xs text-muted">{{ proof.reviewReason }}</span>
+                      }
+                    </span>
+                  </button>
                 }
               </div>
-              <textarea
-                class="form-input mt-3 min-h-24 w-full"
-                [ngModel]="messageDraft()"
-                (ngModelChange)="messageDraft.set($event)"
-                maxlength="2000"
-                placeholder="Ex.: Envie um novo comprovante com melhor qualidade e legibilidade."
-              ></textarea>
+            }
+
+            <h3 class="mt-6 text-sm font-semibold">Histórico do pagamento</h3>
+            <ol class="mt-2 space-y-3 border-l border-border pl-4">
+              @for (event of payment.events; track event.id ?? $index) {
+                <li>
+                  <strong class="text-sm">{{ eventLabel(event.type) }}</strong>
+                  <span class="block text-xs text-muted">{{
+                    event.createdAt || event.occurredAt | date: 'dd/MM/yyyy HH:mm'
+                  }}</span>
+                  @if (event.reason) {
+                    <p class="text-sm text-muted">{{ event.reason }}</p>
+                  }
+                </li>
+              }
+            </ol>
+
+            <h3 class="mt-6 text-sm font-semibold">Conversa com o comprador</h3>
+            <div class="mt-2 max-h-72 space-y-3 overflow-y-auto rounded-md bg-surface-subtle p-3">
+              @for (message of payment.messages ?? []; track message.id) {
+                <article
+                  class="rounded-md bg-surface p-3 text-sm"
+                  [class.ml-8]="message.author.role !== 'SUPER_ADMIN'"
+                >
+                  <div class="flex justify-between gap-3">
+                    <strong>{{
+                      message.author.role === 'SUPER_ADMIN'
+                        ? 'Administrador'
+                        : message.author.name || message.author.email
+                    }}</strong>
+                    <time class="text-xs text-muted">{{
+                      message.createdAt | date: 'dd/MM/yyyy HH:mm'
+                    }}</time>
+                  </div>
+                  <p class="mt-1 whitespace-pre-wrap">{{ message.message }}</p>
+                </article>
+              } @empty {
+                <p class="text-sm text-muted">Nenhuma mensagem enviada.</p>
+              }
+            </div>
+            <label for="ap-message" class="sr-only">Mensagem para o comprador</label>
+            <textarea
+              id="ap-message"
+              class="form-input mt-3 min-h-24"
+              [ngModel]="messageDraft()"
+              (ngModelChange)="messageDraft.set($event)"
+              maxlength="2000"
+              placeholder="Ex.: envie um novo comprovante com melhor qualidade."
+            ></textarea>
+            <div class="mt-2 flex justify-end">
               <button
-                class="btn-primary mt-2"
-                [disabled]="!messageDraft().trim()"
+                type="button"
+                class="btn-secondary"
+                [disabled]="!messageDraft().trim() || sending()"
+                [attr.aria-busy]="sending() || null"
                 (click)="sendMessage()"
               >
+                @if (sending()) {
+                  <ui-loader size="sm" />
+                } @else {
+                  <svg lucideSend class="size-4" aria-hidden="true"></svg>
+                }
                 Enviar mensagem
               </button>
-            }
-            @if (canApprove(purchase)) {
-              <div class="mt-6 flex gap-2">
-                <button class="btn-primary" (click)="confirm(purchase)">Confirmar pagamento</button
-                ><button class="btn-secondary" (click)="cancel(purchase.id)">
-                  Cancelar pedido
-                </button>
-              </div>
-            }
-          </aside>
-        </div>
-      }
-      @if (proofUrl(); as url) {
-        <div
-          class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
-          (click)="closeProof()"
-        >
-          <div
-            class="flex h-[90vh] w-full max-w-5xl flex-col rounded-xl bg-surface p-4"
-            (click)="$event.stopPropagation()"
-          >
-            <div class="mb-3 flex justify-between">
-              <strong>{{ proofName() }}</strong
-              ><button class="btn-secondary" (click)="closeProof()">Fechar</button>
             </div>
-            @if (proofMime().startsWith('image/')) {
-              <img class="min-h-0 flex-1 object-contain" [src]="url" [alt]="proofName()" />
-            } @else {
-              <iframe
-                class="min-h-0 flex-1 border-0"
-                [src]="proofSafeUrl()"
-                title="Comprovante"
-              ></iframe>
-            }
-            <a class="mt-3 text-center text-brand" [href]="url" target="_blank"
-              >Abrir original</a
+          }
+        }
+        @if (selected() && canApprove(selected()!)) {
+          <footer uiModalFooter class="ui-dialog__footer">
+            <button
+              type="button"
+              class="btn-ghost text-danger"
+              [disabled]="acting()"
+              (click)="openCancel()"
             >
-          </div>
-        </div>
-      }
+              Recusar pedido
+            </button>
+            <button
+              type="button"
+              class="btn-primary"
+              [disabled]="acting()"
+              [attr.aria-busy]="acting() || null"
+              (click)="confirm(selected()!)"
+            >
+              @if (acting()) {
+                <ui-loader size="sm" />
+              }
+              Confirmar pagamento
+            </button>
+          </footer>
+        }
+      </ui-modal>
+
+      <ui-modal
+        [open]="cancelOpen()"
+        title="Recusar pedido"
+        size="sm"
+        (closed)="cancelOpen.set(false)"
+      >
+        <label for="ap-cancel-reason" class="form-label">
+          Motivo <span class="text-danger" aria-hidden="true">*</span>
+        </label>
+        <textarea
+          id="ap-cancel-reason"
+          class="form-input"
+          rows="3"
+          required
+          [ngModel]="cancelReason()"
+          (ngModelChange)="cancelReason.set($event)"
+          placeholder="A revenda verá este motivo"
+        ></textarea>
+        <footer uiModalFooter class="ui-dialog__footer">
+          <button type="button" class="btn-ghost" (click)="cancelOpen.set(false)">Voltar</button>
+          <button
+            type="button"
+            class="btn-danger"
+            [disabled]="!cancelReason().trim() || acting()"
+            [attr.aria-busy]="acting() || null"
+            (click)="cancel()"
+          >
+            @if (acting()) {
+              <ui-loader size="sm" />
+            }
+            Recusar pedido
+          </button>
+        </footer>
+      </ui-modal>
+
+      <ui-modal
+        [open]="proofOpen()"
+        [title]="proofName() || 'Comprovante'"
+        size="xl"
+        (closed)="closeProof()"
+      >
+        @if (proofUrl(); as url) {
+          @if (proofMime().startsWith('image/')) {
+            <img class="mx-auto max-h-[70vh] object-contain" [src]="url" [alt]="proofName()" />
+          } @else {
+            <iframe
+              class="h-[70vh] w-full rounded-md border-0"
+              [src]="proofSafeUrl()"
+              title="Comprovante"
+            ></iframe>
+          }
+        }
+        <footer uiModalFooter class="ui-dialog__footer">
+          @if (proofUrl(); as url) {
+            <a class="btn-ghost" [href]="url" target="_blank" rel="noopener">
+              <svg lucideExternalLink class="size-4" aria-hidden="true"></svg>
+              Abrir original
+            </a>
+          }
+          <button type="button" class="btn-secondary" (click)="closeProof()">Fechar</button>
+        </footer>
+      </ui-modal>
     </div>
   `,
 })
 export class AdminCreditPurchasesPage {
   private readonly service = inject(ResellerCreditService);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly dialog = inject(UiDialogService);
+  private readonly notify = inject(NotificationService);
+  private readonly currency = new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  });
+  readonly detailOpen = signal(false);
+  readonly cancelOpen = signal(false);
+  readonly cancelReason = signal('');
+  readonly proofOpen = signal(false);
+  readonly acting = signal(false);
+  readonly sending = signal(false);
+  protected readonly paymentLabel = paymentStatusLabel;
+  protected readonly paymentTone = paymentStatusTone;
+  protected readonly eventLabel = paymentEventLabel;
   readonly purchases = signal<CreditPurchase[]>([]);
   readonly transactions = signal<PaymentTransaction[]>([]);
   readonly selected = signal<CreditPurchase | null>(null);
@@ -382,6 +500,16 @@ export class AdminCreditPurchasesPage {
   readonly pendingCount = computed(
     () => this.filtered().filter((p) => p.status === 'PENDING_PAYMENT').length,
   );
+  readonly metrics = computed<UiMetric[]>(() => [
+    { label: 'Pedidos', value: String(this.filtered().length) },
+    { label: 'Valor movimentado', value: this.currency.format(this.totalValue() / 100) },
+    { label: 'Créditos comprados', value: this.totalCredits().toLocaleString('pt-BR') },
+    {
+      label: 'Aguardando pagamento',
+      value: String(this.pendingCount()),
+      tone: this.pendingCount() ? 'warning' : undefined,
+    },
+  ]);
   constructor() {
     this.load();
   }
@@ -425,70 +553,108 @@ export class AdminCreditPurchasesPage {
       proof.status
     );
   }
-  proofStatusClass(proof: PaymentProof): string {
-    if (proof.reviewReason?.startsWith('Substituído pelo pagador')) {
-      return 'bg-warning-subtle text-warning';
-    }
+  proofTone(proof: PaymentProof): UiTone {
+    if (proof.reviewReason?.startsWith('Substituído pelo pagador')) return 'warning';
     return (
-      {
-        SUBMITTED: 'bg-brand-subtle text-brand',
-        APPROVED: 'bg-success-subtle text-success',
-        REJECTED: 'bg-danger-subtle text-danger',
-      }[proof.status] ?? 'bg-surface-subtle text-foreground'
+      ({ SUBMITTED: 'info', APPROVED: 'success', REJECTED: 'danger' } as Record<string, UiTone>)[
+        proof.status
+      ] ?? 'neutral'
     );
+  }
+  statusTone(status: CreditPurchase['status']): UiTone {
+    return ({ PENDING_PAYMENT: 'warning', CONFIRMED: 'success', CANCELLED: 'neutral' } as const)[
+      status
+    ];
   }
   open(p: CreditPurchase): void {
     this.selected.set(p);
+    this.selectedTransaction.set(null);
+    this.proofPreviewUrls.set({});
+    this.messageDraft.set('');
+    this.detailOpen.set(true);
     const summary = this.transactionFor(p);
     if (!summary) return;
     this.service.getPaymentTransaction(summary.id).subscribe({
       next: (t) => {
+        if (this.selected()?.id !== p.id) return;
         this.selectedTransaction.set(t);
         this.loadProofPreviews(t);
       },
       error: (e: Error) => this.error.set(e.message),
     });
   }
+  /** Os dados ficam montados durante a animação de saída; open() os reinicia. */
   close(): void {
-    this.selected.set(null);
-    this.selectedTransaction.set(null);
-    this.proofPreviewUrls.set({});
-    this.messageDraft.set('');
+    this.detailOpen.set(false);
   }
   canApprove(purchase: CreditPurchase): boolean {
     const transaction = this.transactionFor(purchase);
     return transaction?.status === 'AWAITING_REVIEW';
   }
   confirm(purchase: CreditPurchase): void {
-    const transaction = this.selectedTransaction() ?? this.transactionFor(purchase);
+    if (this.acting()) return;
+    this.dialog
+      .confirm({
+        title: 'Confirmar pagamento?',
+        description: `${purchase.creditAmount} créditos serão liberados para ${
+          purchase.reseller?.companyName || 'a revenda'
+        }.`,
+        confirmLabel: 'Confirmar pagamento',
+      })
+      .subscribe((confirmed) => {
+        if (confirmed) this.doConfirm(purchase);
+      });
+  }
+  /** A transação carregada no painel só vale para o pedido dela; senão usa o resumo da lista. */
+  private transactionOf(purchase: CreditPurchase): PaymentTransaction | null {
+    const loaded = this.selectedTransaction();
+    return loaded?.creditPurchaseId === purchase.id ? loaded : this.transactionFor(purchase);
+  }
+  private doConfirm(purchase: CreditPurchase): void {
+    const transaction = this.transactionOf(purchase);
     const request: Observable<unknown> = transaction
       ? this.service.approvePaymentTransaction(transaction.id)
       : this.service.confirmPurchase(purchase.id);
+    this.acting.set(true);
     request.subscribe({
       next: () => {
+        this.acting.set(false);
         this.close();
+        this.notify.success('Pagamento confirmado e créditos liberados.');
         this.load();
       },
-      error: (e: Error) => this.error.set(e.message),
+      error: (e: Error) => {
+        this.acting.set(false);
+        this.notify.error(e.message || 'Não foi possível confirmar o pagamento.');
+      },
     });
   }
-  cancel(id: string): void {
-    const reason = window.prompt('Motivo do cancelamento:');
-    if (!reason) return;
-    const purchase = this.purchases().find((item) => item.id === id);
-    const transaction = purchase
-      ? (this.selectedTransaction() ?? this.transactionFor(purchase))
-      : null;
+  openCancel(): void {
+    this.cancelReason.set('');
+    this.cancelOpen.set(true);
+  }
+  cancel(): void {
+    const purchase = this.selected();
+    const reason = this.cancelReason().trim();
+    if (!purchase || !reason || this.acting()) return;
+    const transaction = this.transactionOf(purchase);
     const request: Observable<unknown> =
       transaction?.status === 'AWAITING_REVIEW'
         ? this.service.rejectPaymentTransaction(transaction.id, reason)
-        : this.service.cancelPurchase(id, reason);
+        : this.service.cancelPurchase(purchase.id, reason);
+    this.acting.set(true);
     request.subscribe({
       next: () => {
+        this.acting.set(false);
+        this.cancelOpen.set(false);
         this.close();
+        this.notify.success('Pedido recusado.');
         this.load();
       },
-      error: (e: Error) => this.error.set(e.message),
+      error: (e: Error) => {
+        this.acting.set(false);
+        this.notify.error(e.message || 'Não foi possível recusar o pedido.');
+      },
     });
   }
   openProof(t: PaymentTransaction, p: PaymentProof): void {
@@ -498,24 +664,29 @@ export class AdminCreditPurchasesPage {
         this.proofSafeUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
         this.proofName.set(p.originalName);
         this.proofMime.set(p.mimeType);
+        this.proofOpen.set(true);
       },
       error: (e: Error) => this.error.set(e.message),
     });
   }
   closeProof(): void {
-    this.proofUrl.set(null);
-    this.proofSafeUrl.set(null);
+    this.proofOpen.set(false);
   }
   sendMessage(): void {
     const transaction = this.selectedTransaction();
     const message = this.messageDraft().trim();
-    if (!transaction || !message) return;
+    if (!transaction || !message || this.sending()) return;
+    this.sending.set(true);
     this.service.sendPaymentMessage(transaction.id, message).subscribe({
       next: (updated) => {
+        this.sending.set(false);
         this.selectedTransaction.set(updated);
         this.messageDraft.set('');
       },
-      error: (e: Error) => this.error.set(e.message),
+      error: (e: Error) => {
+        this.sending.set(false);
+        this.notify.error(e.message || 'Não foi possível enviar a mensagem.');
+      },
     });
   }
   private loadProofPreviews(transaction: PaymentTransaction): void {

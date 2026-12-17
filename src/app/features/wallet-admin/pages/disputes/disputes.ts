@@ -9,163 +9,181 @@ import {
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, SlicePipe } from '@angular/common';
+import { NotificationService } from '../../../../core/services/notification';
 import { WalletAdminService } from '../../services/wallet-admin';
 import { Dispute, DisputeStatus } from '../../../../core/models/wallet.model';
+import { UiModalComponent } from '../../../../shared/ui/dialog/dialog';
+import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
+import { UiPageHeaderComponent } from '../../../../shared/ui/page-header/ui-page-header';
+import { UiStateComponent } from '../../../../shared/ui/state/ui-state';
+import { UiStatusComponent, UiTone } from '../../../../shared/ui/status/ui-status';
+
+const DISPUTE_LABELS: Record<DisputeStatus, string> = {
+  OPENED: 'Aberta',
+  INVESTIGATING: 'Em investigação',
+  RESOLVED: 'Resolvida',
+  CHARGEBACK_FILED: 'Chargeback',
+};
+
+const DISPUTE_TONES: Record<DisputeStatus, UiTone> = {
+  OPENED: 'danger',
+  INVESTIGATING: 'warning',
+  RESOLVED: 'success',
+  CHARGEBACK_FILED: 'info',
+};
 
 @Component({
   selector: 'app-disputes-admin',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DatePipe, SlicePipe],
+  imports: [
+    ReactiveFormsModule,
+    DatePipe,
+    SlicePipe,
+    UiLoaderComponent,
+    UiModalComponent,
+    UiPageHeaderComponent,
+    UiStateComponent,
+    UiStatusComponent,
+  ],
   template: `
-    <div class="p-6 max-w-5xl mx-auto space-y-6">
-      <header>
-        <h1 class="text-3xl font-bold text-foreground">Disputas</h1>
-        <p class="mt-1 text-sm text-muted">Gerenciar disputas dos usuários</p>
-      </header>
+    <div class="page-root mx-auto max-w-5xl space-y-6 p-6">
+      <ui-page-header
+        title="Disputas"
+        description="Acompanhe e resolva disputas abertas pelos usuários"
+      />
 
-      <!-- Filtro de status -->
-      <select
-        [value]="statusFilter()"
-        (change)="onStatusChange($event)"
-        class="form-input text-sm w-auto"
-      >
-        <option value="">Todos os status</option>
-        <option value="OPENED">Aberta</option>
-        <option value="INVESTIGATING">Investigando</option>
-        <option value="RESOLVED">Resolvida</option>
-        <option value="CHARGEBACK_FILED">Chargeback</option>
-      </select>
-
-      <!-- Dialog de atualização -->
-      @if (editingDispute()) {
-        <div class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div
-            class="bg-surface rounded-2xl border border-border p-6 max-w-lg w-full space-y-4"
+      <div class="segmented" role="group" aria-label="Filtrar por status">
+        <button
+          type="button"
+          class="segmented-item"
+          [attr.aria-pressed]="statusFilter() === ''"
+          (click)="setStatus('')"
+        >
+          Todas
+        </button>
+        @for (option of statusOptions; track option.value) {
+          <button
+            type="button"
+            class="segmented-item"
+            [attr.aria-pressed]="statusFilter() === option.value"
+            (click)="setStatus(option.value)"
           >
-            <h3 class="text-lg font-bold text-foreground">Atualizar Disputa</h3>
-            <form [formGroup]="updateForm" (ngSubmit)="submitUpdate()" class="space-y-4">
-              <div>
-                <label class="block text-sm font-medium text-foreground mb-1"
-                  >Status</label
-                >
-                <select formControlName="status" class="form-input w-full text-sm">
-                  <option value="OPENED">Aberta</option>
-                  <option value="INVESTIGATING">Investigando</option>
-                  <option value="RESOLVED">Resolvida</option>
-                  <option value="CHARGEBACK_FILED">Chargeback</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-foreground mb-1"
-                  >Notas de investigação</label
-                >
-                <textarea
-                  formControlName="investigationNotes"
-                  rows="3"
-                  class="form-input w-full text-sm"
-                  placeholder="Adicione notas sobre a investigação..."
-                ></textarea>
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-foreground mb-1"
-                  >Resolução</label
-                >
-                <textarea
-                  formControlName="resolution"
-                  rows="2"
-                  class="form-input w-full text-sm"
-                  placeholder="Descreva a resolução (se aplicável)..."
-                ></textarea>
-              </div>
-              @if (updateError()) {
-                <p class="text-sm text-danger">{{ updateError() }}</p>
-              }
-              <div class="flex justify-end gap-3">
-                <button
-                  type="button"
-                  (click)="editingDispute.set(null)"
-                  class="px-4 py-2 text-sm text-muted hover:text-foreground"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  [disabled]="updating()"
-                  class="px-4 py-2 text-sm rounded-lg font-medium disabled:opacity-50 hover:opacity-90 transition-opacity bg-brand text-brand-foreground hover:bg-brand-hover"
-                >
-                  {{ updating() ? 'Salvando...' : 'Salvar' }}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      }
+            {{ option.label }}
+          </button>
+        }
+      </div>
 
-      <!-- Tabela -->
-      <section
-        class="bg-surface rounded-xl border border-border overflow-hidden"
-      >
-        @if (loading()) {
-          <div class="flex justify-center py-12">
-            <div
-              class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
-            ></div>
-          </div>
-        } @else if (disputes().length === 0) {
-          <p class="text-sm text-muted text-center py-12">Nenhuma disputa encontrada.</p>
-        } @else {
-          <table class="w-full text-sm">
-            <thead
-              class="bg-surface-subtle border-b border-border"
-            >
-              <tr>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Crédito
-                </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Motivo
-                </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Status
-                </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Data
-                </th>
-                <th class="px-4 py-3"></th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-border">
-              @for (dispute of disputes(); track dispute.id) {
-                <tr class="hover:bg-surface-subtle">
-                  <td class="px-4 py-3 font-mono text-xs text-muted">
-                    {{ dispute.creditId | slice: 0 : 8 }}…
-                  </td>
-                  <td class="px-4 py-3 text-foreground max-w-xs truncate">
-                    {{ dispute.reason }}
-                  </td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="text-xs px-2 py-0.5 rounded-full font-medium"
-                      [class]="statusBadge(dispute.status)"
-                    >
-                      {{ dispute.status }}
-                    </span>
-                  </td>
-                  <td class="px-4 py-3 text-muted text-xs">
-                    {{ dispute.createdAt | date: 'dd/MM/yyyy' }}
-                  </td>
-                  <td class="px-4 py-3 text-right">
-                    <button
-                      (click)="openEdit(dispute)"
-                      class="text-xs text-primary-600 hover:underline"
-                    >
-                      Atualizar
-                    </button>
-                  </td>
-                </tr>
+      <ui-modal [open]="editOpen()" title="Atualizar disputa" (closed)="closeEdit()">
+        <form
+          id="dispute-form"
+          [formGroup]="updateForm"
+          (ngSubmit)="submitUpdate()"
+          class="space-y-4"
+        >
+          <div>
+            <label for="dispute-status" class="form-label">Status</label>
+            <select id="dispute-status" formControlName="status" class="form-input">
+              @for (option of statusOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
               }
-            </tbody>
-          </table>
+            </select>
+          </div>
+          <div>
+            <label for="dispute-notes" class="form-label">Notas de investigação</label>
+            <textarea
+              id="dispute-notes"
+              formControlName="investigationNotes"
+              rows="3"
+              class="form-input"
+              placeholder="O que foi verificado até agora"
+            ></textarea>
+          </div>
+          <div>
+            <label for="dispute-resolution" class="form-label">Resolução</label>
+            <textarea
+              id="dispute-resolution"
+              formControlName="resolution"
+              rows="2"
+              class="form-input"
+              placeholder="Como a disputa foi resolvida, se já foi"
+            ></textarea>
+          </div>
+          @if (updateError()) {
+            <p class="alert alert-danger" role="alert">{{ updateError() }}</p>
+          }
+        </form>
+        <footer uiModalFooter class="ui-dialog__footer">
+          <button type="button" class="btn-ghost" (click)="closeEdit()">Cancelar</button>
+          <button
+            type="submit"
+            form="dispute-form"
+            class="btn-primary"
+            [disabled]="updating()"
+            [attr.aria-busy]="updating() || null"
+          >
+            @if (updating()) {
+              <ui-loader size="sm" />
+              Salvando…
+            } @else {
+              Salvar
+            }
+          </button>
+        </footer>
+      </ui-modal>
+
+      <section class="overflow-hidden rounded-xl border border-border bg-surface">
+        @if (loading()) {
+          <ui-state kind="loading" title="Carregando disputas" />
+        } @else if (failed()) {
+          <ui-state kind="error" title="Não foi possível carregar as disputas">
+            <button type="button" class="btn-secondary" (click)="loadDisputes()">
+              Tentar de novo
+            </button>
+          </ui-state>
+        } @else if (disputes().length === 0) {
+          <ui-state
+            title="Nenhuma disputa encontrada"
+            description="Disputas abertas pelos usuários aparecem aqui."
+          />
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-surface-subtle">
+                <tr>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Crédito</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Motivo</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Status</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Aberta em</th>
+                  <th scope="col" class="px-4 py-3"><span class="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                @for (dispute of disputes(); track dispute.id) {
+                  <tr class="hover:bg-surface-subtle">
+                    <td class="table-cell font-mono text-xs text-muted" [title]="dispute.creditId">
+                      {{ dispute.creditId | slice: 0 : 8 }}…
+                    </td>
+                    <td class="table-cell max-w-xs truncate" [title]="dispute.reason">
+                      {{ dispute.reason }}
+                    </td>
+                    <td class="table-cell">
+                      <ui-status [tone]="statusTone(dispute.status)">{{
+                        statusLabel(dispute.status)
+                      }}</ui-status>
+                    </td>
+                    <td class="table-cell text-xs text-muted">
+                      {{ dispute.createdAt | date: 'dd/MM/yyyy' }}
+                    </td>
+                    <td class="table-cell text-right">
+                      <button type="button" class="btn-ghost min-h-9" (click)="openEdit(dispute)">
+                        Atualizar
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         }
       </section>
     </div>
@@ -175,11 +193,20 @@ export class DisputesAdminPage implements OnInit {
   private readonly walletAdminService = inject(WalletAdminService);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotificationService);
 
   readonly disputes = signal<Dispute[]>([]);
   readonly loading = signal(true);
+  readonly failed = signal(false);
   readonly statusFilter = signal('');
   readonly editingDispute = signal<Dispute | null>(null);
+  readonly editOpen = signal(false);
+  protected readonly statusOptions = (Object.keys(DISPUTE_LABELS) as DisputeStatus[]).map(
+    (value) => ({
+      value,
+      label: DISPUTE_LABELS[value],
+    }),
+  );
   readonly updating = signal(false);
   readonly updateError = signal<string | undefined>(undefined);
 
@@ -193,9 +220,14 @@ export class DisputesAdminPage implements OnInit {
     this.loadDisputes();
   }
 
-  onStatusChange(event: Event): void {
-    this.statusFilter.set((event.target as HTMLSelectElement).value);
+  setStatus(status: string): void {
+    if (this.statusFilter() === status) return;
+    this.statusFilter.set(status);
     this.loadDisputes();
+  }
+
+  closeEdit(): void {
+    this.editOpen.set(false);
   }
 
   openEdit(dispute: Dispute): void {
@@ -206,11 +238,12 @@ export class DisputesAdminPage implements OnInit {
       investigationNotes: dispute.investigationNotes ?? '',
       resolution: dispute.resolution ?? '',
     });
+    this.editOpen.set(true);
   }
 
   submitUpdate(): void {
     const dispute = this.editingDispute();
-    if (!dispute) return;
+    if (!dispute || this.updating()) return;
     this.updating.set(true);
     this.updateError.set(undefined);
 
@@ -226,7 +259,8 @@ export class DisputesAdminPage implements OnInit {
         next: (updated) => {
           this.disputes.update((d) => d.map((x) => (x.id === updated.id ? updated : x)));
           this.updating.set(false);
-          this.editingDispute.set(null);
+          this.editOpen.set(false);
+          this.notify.success('Disputa atualizada.');
         },
         error: (err: Error) => {
           this.updating.set(false);
@@ -235,8 +269,9 @@ export class DisputesAdminPage implements OnInit {
       });
   }
 
-  private loadDisputes(): void {
+  protected loadDisputes(): void {
     this.loading.set(true);
+    this.failed.set(false);
     this.walletAdminService
       .listDisputes({ status: this.statusFilter() || undefined })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -245,17 +280,18 @@ export class DisputesAdminPage implements OnInit {
           this.disputes.set(d);
           this.loading.set(false);
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.failed.set(true);
+          this.loading.set(false);
+        },
       });
   }
 
-  statusBadge(status: DisputeStatus): string {
-    const map: Record<DisputeStatus, string> = {
-      OPENED: 'bg-danger-subtle text-danger',
-      INVESTIGATING: 'bg-warning-subtle text-warning',
-      RESOLVED: 'bg-success-subtle text-success',
-      CHARGEBACK_FILED: 'bg-brand-subtle text-brand',
-    };
-    return map[status] ?? 'bg-surface-subtle text-foreground';
+  statusLabel(status: DisputeStatus): string {
+    return DISPUTE_LABELS[status] ?? status;
+  }
+
+  statusTone(status: DisputeStatus): UiTone {
+    return DISPUTE_TONES[status] ?? 'neutral';
   }
 }

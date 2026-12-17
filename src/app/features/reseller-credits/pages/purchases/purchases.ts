@@ -22,6 +22,12 @@ import {
 import { UiModalComponent } from '../../../../shared/ui/dialog/dialog';
 import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
 import { UiStateComponent } from '../../../../shared/ui/state/ui-state';
+import {
+  PAYMENT_EVENT_LABEL,
+  PAYMENT_STATUS_CLASS,
+  PAYMENT_STATUS_DESCRIPTION,
+  PAYMENT_STATUS_LABEL,
+} from '../../payment-presentation';
 import { ResellerCreditService } from '../../services/reseller-credit';
 import {
   LucideCheck,
@@ -1134,61 +1140,6 @@ export function paymentInstructionItems(config: Record<string, unknown>): Paymen
     .map(([key, label, wide]) => ({ key, label, wide, value: String(config[key] ?? '') }))
     .filter((item) => item.value.trim().length > 0);
 }
-
-const PAYMENT_STATUS_LABEL: Record<PaymentTransactionStatus, string> = {
-  CREATED: 'Criado',
-  AWAITING_PAYMENT: 'Aguardando pagamento',
-  AWAITING_REVIEW: 'Em análise',
-  PROCESSING: 'Processando',
-  PAID: 'Aprovado',
-  DECLINED: 'Recusado',
-  EXPIRED: 'Expirado',
-  CANCELLED: 'Cancelado',
-  DIVERGENT: 'Em divergência',
-  REFUNDED: 'Estornado',
-  DISPUTED: 'Em contestação',
-};
-
-const PAYMENT_STATUS_CLASS: Record<PaymentTransactionStatus, string> = {
-  CREATED: 'bg-surface-subtle text-foreground',
-  AWAITING_PAYMENT: 'bg-warning-subtle text-warning',
-  AWAITING_REVIEW: 'bg-brand-subtle text-brand',
-  PROCESSING: 'bg-brand-subtle text-brand',
-  PAID: 'bg-success-subtle text-success',
-  DECLINED: 'bg-danger-subtle text-danger',
-  EXPIRED: 'bg-surface-subtle text-foreground',
-  CANCELLED: 'bg-surface-subtle text-foreground',
-  DIVERGENT: 'bg-warning-subtle text-warning',
-  REFUNDED: 'bg-brand-subtle text-brand',
-  DISPUTED: 'bg-danger-subtle text-danger',
-};
-
-const PAYMENT_STATUS_DESCRIPTION: Record<PaymentTransactionStatus, string> = {
-  CREATED: 'O pagamento foi criado e aguarda inicialização.',
-  AWAITING_PAYMENT: 'Realize o pagamento e envie o comprovante.',
-  AWAITING_REVIEW: 'O comprovante está aguardando análise da plataforma.',
-  PROCESSING: 'O provedor está processando o pagamento.',
-  PAID: 'Pagamento aprovado e créditos liberados.',
-  DECLINED: 'Pagamento recusado pela plataforma ou pelo provedor.',
-  EXPIRED: 'O prazo para realizar este pagamento expirou.',
-  CANCELLED: 'Este pagamento foi cancelado.',
-  DIVERGENT: 'O pagamento possui uma divergência em análise.',
-  REFUNDED: 'O pagamento foi estornado.',
-  DISPUTED: 'O pagamento está em contestação.',
-};
-
-const PAYMENT_EVENT_LABEL: Record<string, string> = {
-  CREATED: 'Pagamento iniciado',
-  PROOF_SUBMITTED: 'Comprovante enviado',
-  REVIEW_APPROVED: 'Comprovante aprovado',
-  REVIEW_REJECTED: 'Comprovante recusado',
-  PROVIDER_UPDATE: 'Atualização do provedor',
-  STATUS_CHANGED: 'Situação atualizada',
-  RECONCILED: 'Pagamento conciliado',
-  REFUNDED: 'Pagamento estornado',
-  DISPUTED: 'Pagamento contestado',
-  PROCESSING_FAILED: 'Falha no processamento',
-};
 
 export const PAYMENT_PROOF_MAX_SIZE = 10 * 1024 * 1024;
 export const PAYMENT_PROOF_MIME_TYPES = [

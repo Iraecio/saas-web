@@ -1,4 +1,5 @@
 import { Dialog, DialogConfig, DialogRef, DIALOG_DATA } from '@angular/cdk/dialog';
+import { Overlay } from '@angular/cdk/overlay';
 import { ComponentType } from '@angular/cdk/portal';
 import { isPlatformBrowser } from '@angular/common';
 import {
@@ -27,7 +28,8 @@ export interface ConfirmDialogData {
   destructive?: boolean;
 }
 
-export type UiDialogSize = 'sm' | 'md' | 'lg' | 'xl';
+/** sheet = painel lateral à direita, com altura total (detalhes de um registro). */
+export type UiDialogSize = 'sm' | 'md' | 'lg' | 'xl' | 'sheet';
 
 const EXIT_MS = 180;
 let nextId = 0;
@@ -57,8 +59,17 @@ function wireDismiss<R>(ref: DialogRef<R>, destroyRef: DestroyRef, onDismiss: ()
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function baseConfig<T extends DialogConfig<any, any>>(size: UiDialogSize, config: T): T {
+function baseConfig<T extends DialogConfig<any, any>>(
+  size: UiDialogSize,
+  config: T,
+  overlay?: Overlay,
+): T {
+  const sheet =
+    size === 'sheet' && overlay
+      ? { positionStrategy: overlay.position().global().top('0').right('0') }
+      : {};
   return {
+    ...sheet,
     hasBackdrop: true,
     disableClose: true,
     autoFocus: 'first-tabbable',
@@ -77,13 +88,14 @@ function toArray(value: string | string[] | undefined): string[] {
 @Injectable({ providedIn: 'root' })
 export class UiDialogService {
   private readonly dialog = inject(Dialog);
+  private readonly overlay = inject(Overlay);
 
   open<C, D = unknown, R = unknown>(
     component: ComponentType<C>,
     config: DialogConfig<D, DialogRef<R, C>> & { size?: UiDialogSize } = {},
   ): DialogRef<R, C> {
     const { size = 'md', ...rest } = config;
-    return this.dialog.open<R, D, C>(component, baseConfig(size, rest));
+    return this.dialog.open<R, D, C>(component, baseConfig(size, rest, this.overlay));
   }
 
   /** Emite true só quando o usuário confirma; cancelar, Escape e clique fora emitem false. */
@@ -210,6 +222,7 @@ export class UiModalComponent {
   readonly closed = output<void>();
 
   private readonly dialog = inject(Dialog);
+  private readonly overlay = inject(Overlay);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly destroyRef = inject(DestroyRef);
   private readonly panel = viewChild.required<TemplateRef<unknown>>('panel');
@@ -236,11 +249,15 @@ export class UiModalComponent {
     if (this.ref) return;
     const ref = this.dialog.open(
       this.panel(),
-      baseConfig(this.size(), {
-        ariaLabel: null,
-        ariaLabelledBy: this.titleId,
-        ariaDescribedBy: this.description() ? this.descriptionId : null,
-      }),
+      baseConfig(
+        this.size(),
+        {
+          ariaLabel: null,
+          ariaLabelledBy: this.titleId,
+          ariaDescribedBy: this.description() ? this.descriptionId : null,
+        },
+        this.overlay,
+      ),
     );
     this.ref = ref;
     wireDismiss(ref, this.destroyRef, () => this.requestClose());

@@ -30,6 +30,8 @@ import {
   parseMoneyToCents,
 } from '../../services/reseller-pricing.presentation';
 import { LucideRefreshCw } from '@lucide/angular';
+import { UiDialogService, UiModalComponent } from '../../../../shared/ui/dialog/dialog';
+import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
 
 interface PendingConfirmation {
   title: string;
@@ -42,25 +44,32 @@ interface PendingConfirmation {
 @Component({
   selector: 'app-reseller-pricing',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, CurrencyPipe, DecimalPipe, DatePipe, LucideRefreshCw],
+  imports: [
+    ReactiveFormsModule,
+    CurrencyPipe,
+    DecimalPipe,
+    DatePipe,
+    LucideRefreshCw,
+    UiLoaderComponent,
+    UiModalComponent,
+  ],
   styles: [
     `
+      /* Aliases locais apontando para os tokens do sistema: o tema escuro vem deles. */
       :host {
         display: block;
-        color: rgb(23 23 23);
-        --surface: rgb(255 255 255);
-        --surface-subtle: rgb(250 250 250);
-        --border: rgb(229 229 229);
-        --muted: rgb(82 82 82);
-        --accent: rgb(23 23 23);
+        color: var(--ui-foreground);
+        --surface: var(--ui-surface);
+        --surface-subtle: var(--ui-surface-subtle);
+        --border: var(--ui-border);
+        --muted: var(--ui-muted);
+        --accent: var(--ui-primary);
       }
       .panel {
         border: 1px solid var(--border);
-        border-radius: 1.25rem;
+        border-radius: var(--ui-radius-lg);
         background: var(--surface);
-        box-shadow:
-          0 1px 2px rgb(23 23 23 / 0.03),
-          0 12px 32px rgb(23 23 23 / 0.035);
+        box-shadow: var(--ui-shadow-card);
       }
       .metric-card {
         position: relative;
@@ -68,78 +77,58 @@ interface PendingConfirmation {
         overflow: visible;
         padding: 1.15rem;
       }
-      .metric-card::after {
-        position: absolute;
-        right: 0.75rem;
-        bottom: 0.75rem;
-        width: 3.5rem;
-        height: 3.5rem;
-        border-radius: 999px;
-        background: rgb(163 163 163 / 0.1);
-        content: '';
-        pointer-events: none;
-      }
       .metric-value {
         font-variant-numeric: tabular-nums;
-        letter-spacing: -0.04em;
+        letter-spacing: -0.03em;
       }
       .field {
         width: 100%;
         min-height: 2.875rem;
-        border: 1px solid var(--border);
-        border-radius: 0.75rem;
+        border: 1px solid color-mix(in srgb, var(--ui-border-strong) 55%, transparent);
+        border-radius: var(--ui-radius-md);
         padding: 0.7rem 0.85rem;
         background: var(--surface);
         transition:
-          border-color 180ms ease,
-          box-shadow 180ms ease,
-          background 180ms ease;
+          border-color var(--ui-dur-hover) ease,
+          box-shadow var(--ui-dur-hover) ease;
       }
       .field:focus {
-        border-color: var(--accent);
+        border-color: var(--ui-primary);
         outline: none;
-        box-shadow: 0 0 0 3px rgb(115 115 115 / 0.18);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-focus) 28%, transparent);
       }
       .button {
         min-height: 44px;
-        border-radius: 0.75rem;
+        border-radius: var(--ui-radius-md);
         padding: 0.65rem 1rem;
-        font-weight: 650;
+        font-weight: 600;
         transition:
-          transform 180ms ease,
-          background 180ms ease,
-          border-color 180ms ease,
-          opacity 180ms ease;
+          transform var(--ui-dur-press) var(--ui-ease-out),
+          background-color var(--ui-dur-hover) ease,
+          border-color var(--ui-dur-hover) ease;
       }
-      .button:hover:not(:disabled) {
-        transform: translateY(-1px);
-      }
-      .button:active:not(:disabled) {
-        transform: translateY(0) scale(0.98);
-      }
-      .button:focus-visible,
-      .icon-button:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 3px;
+      @media (prefers-reduced-motion: no-preference) {
+        .button:active:not(:disabled) {
+          transform: scale(0.97);
+        }
       }
       .button:disabled {
         cursor: not-allowed;
         opacity: 0.45;
       }
       .primary {
-        background: var(--accent);
-        color: white;
+        background: var(--ui-primary);
+        color: var(--ui-primary-foreground);
       }
       .primary:hover:not(:disabled) {
-        background: rgb(38 38 38);
+        background: var(--ui-primary-hover);
       }
       .secondary {
-        border: 1px solid var(--border);
+        border: 1px solid color-mix(in srgb, var(--ui-border-strong) 45%, transparent);
         background: var(--surface);
       }
       .secondary:hover:not(:disabled) {
         background: var(--surface-subtle);
-        border-color: rgb(163 163 163);
       }
       .icon-button {
         display: inline-grid;
@@ -147,11 +136,13 @@ interface PendingConfirmation {
         height: 1.35rem;
         place-items: center;
         border-radius: 999px;
-        background: rgb(229 229 229);
-        color: rgb(82 82 82);
+        background: var(--surface-subtle);
+        color: var(--muted);
         font-size: 0.75rem;
-        font-weight: 800;
+        font-weight: 700;
+        box-shadow: inset 0 0 0 1px var(--border);
       }
+      /* Tooltip só ao repousar o mouse ou focar pelo teclado; nunca em toque. */
       .tooltip {
         position: relative;
       }
@@ -164,9 +155,9 @@ interface PendingConfirmation {
         max-width: 15rem;
         padding: 0.5rem 0.65rem;
         transform: translate(-50%, 0.25rem);
-        border-radius: 0.5rem;
-        background: rgb(23 23 23);
-        color: white;
+        border-radius: var(--ui-radius-sm);
+        background: var(--ui-foreground);
+        color: var(--ui-surface);
         content: attr(data-tooltip);
         font-size: 0.75rem;
         font-weight: 500;
@@ -174,13 +165,18 @@ interface PendingConfirmation {
         opacity: 0;
         pointer-events: none;
         transition:
-          opacity 160ms ease,
-          transform 160ms ease;
+          opacity var(--ui-dur-popover) var(--ui-ease-out),
+          transform var(--ui-dur-popover) var(--ui-ease-out);
       }
-      .tooltip:hover::after,
       .tooltip:focus-visible::after {
         transform: translate(-50%, 0);
         opacity: 1;
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .tooltip:hover::after {
+          transform: translate(-50%, 0);
+          opacity: 1;
+        }
       }
       @media (width < 40rem) {
         .flex:has(> .tooltip) {
@@ -202,52 +198,8 @@ interface PendingConfirmation {
       .notice {
         border: 1px solid var(--border);
         border-left-width: 3px;
-        border-radius: 0.85rem;
+        border-radius: var(--ui-radius-md);
         background: var(--surface);
-      }
-      .dialog-backdrop {
-        animation: fade-in 160ms ease-out;
-        backdrop-filter: blur(4px);
-      }
-      .dialog-panel {
-        animation: dialog-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
-      }
-      @keyframes fade-in {
-        from {
-          opacity: 0;
-        }
-      }
-      @keyframes dialog-in {
-        from {
-          opacity: 0;
-          transform: translateY(10px) scale(0.985);
-        }
-      }
-      @media (prefers-color-scheme: dark) {
-        :host:not-context(.light) {
-        }
-      }
-      :host-context(.dark) {
-        color: rgb(245 245 245);
-        --surface: rgb(23 23 23);
-        --surface-subtle: rgb(38 38 38);
-        --border: rgb(64 64 64);
-        --muted: rgb(163 163 163);
-        --accent: rgb(250 250 250);
-      }
-      :host-context(.dark) .primary {
-        color: rgb(23 23 23);
-      }
-      :host-context(.dark) .primary:hover:not(:disabled) {
-        background: rgb(229 229 229);
-      }
-      :host-context(.dark) .icon-button {
-        background: rgb(64 64 64);
-        color: rgb(212 212 212);
-      }
-      :host-context(.dark) .tooltip::after {
-        background: rgb(245 245 245);
-        color: rgb(23 23 23);
       }
       @media (max-width: 639px) {
         .metric-card {
@@ -255,18 +207,11 @@ interface PendingConfirmation {
           padding: 1rem;
         }
       }
-      @media (prefers-reduced-motion: reduce) {
-        * {
-          scroll-behavior: auto !important;
-          transition: none !important;
-        }
-      }
     `,
   ],
   template: `
     <div
-      class="page-root"
-      class="mx-auto max-w-[90rem] space-y-6 px-4 py-5 sm:px-6 sm:py-8"
+      class="page-root mx-auto max-w-[90rem] space-y-6 px-4 py-5 sm:px-6 sm:py-8"
       [attr.aria-busy]="loading()"
     >
       <header
@@ -274,9 +219,7 @@ interface PendingConfirmation {
       >
         <div>
           <p class="text-sm font-medium text-muted">Créditos de revenda</p>
-          <h1 class="mt-1 text-3xl font-black tracking-[-0.045em] text-balance sm:text-4xl">
-            Preços e pacotes
-          </h1>
+          <h1 class="mt-1 text-3xl text-balance">Preços e pacotes</h1>
           <p class="mt-2 max-w-2xl text-sm leading-6 text-muted sm:text-base">
             Controle seu preço por crédito, margem e ofertas disponíveis para novas vendas.
           </p>
@@ -367,7 +310,7 @@ interface PendingConfirmation {
             </div>
             <strong
               class="metric-value mt-5 block text-xl sm:text-2xl"
-              [class.text-red-600]="(data.margin?.unitCents ?? 0) < 0"
+              [class.text-danger]="(data.margin?.unitCents ?? 0) < 0"
               >{{ (data.margin?.unitCents ?? 0) / 100 | currency: 'BRL' }}</strong
             ><small class="text-muted"
               >{{ data.margin?.percent ?? 0 | number: '1.0-2' }}% sobre o custo</small
@@ -378,8 +321,8 @@ interface PendingConfirmation {
             <strong class="mt-5 flex items-center gap-2 text-xl"
               ><span
                 class="status-dot"
-                [class.text-emerald-600]="data.config?.allowDirectPurchase"
-                [class.text-neutral-400]="!data.config?.allowDirectPurchase"
+                [class.text-success]="data.config?.allowDirectPurchase"
+                [class.text-muted]="!data.config?.allowDirectPurchase"
               ></span
               >{{ data.config?.allowDirectPurchase ? 'Ativo' : 'Suspenso' }}</strong
             ><small class="text-muted">{{ data.activePackageCount }} pacotes ativos</small>
@@ -468,7 +411,7 @@ interface PendingConfirmation {
             </li>
             <li class="grid grid-cols-[2rem_1fr] gap-3">
               <span
-                class="grid size-8 place-items-center rounded-lg bg-neutral-200 text-xs font-bold dark:bg-neutral-700"
+                class="grid size-8 place-items-center rounded-md bg-surface-subtle text-xs font-semibold"
                 >2</span
               ><span
                 ><b>Revise a prévia</b><br /><span class="text-muted"
@@ -478,7 +421,7 @@ interface PendingConfirmation {
             </li>
             <li class="grid grid-cols-[2rem_1fr] gap-3">
               <span
-                class="grid size-8 place-items-center rounded-lg bg-neutral-200 text-xs font-bold dark:bg-neutral-700"
+                class="grid size-8 place-items-center rounded-md bg-surface-subtle text-xs font-semibold"
                 >3</span
               ><span
                 ><b>Confirme a publicação</b><br /><span class="text-muted"
@@ -609,8 +552,8 @@ interface PendingConfirmation {
                     <span class="inline-flex items-center gap-2 text-sm font-medium"
                       ><span
                         class="status-dot"
-                        [class.text-emerald-600]="p.isActive"
-                        [class.text-neutral-400]="!p.isActive"
+                        [class.text-success]="p.isActive"
+                        [class.text-muted]="!p.isActive"
                       ></span
                       >{{ p.isActive ? 'Ativo' : 'Inativo' }}</span
                     >
@@ -636,13 +579,15 @@ interface PendingConfirmation {
                 <span class="inline-flex items-center gap-2 text-sm font-medium"
                   ><span
                     class="status-dot"
-                    [class.text-emerald-600]="p.isActive"
-                    [class.text-neutral-400]="!p.isActive"
+                    [class.text-success]="p.isActive"
+                    [class.text-muted]="!p.isActive"
                   ></span
                   >{{ p.isActive ? 'Ativo' : 'Inativo' }}</span
                 >
               </div>
-              <p class="mt-4 text-xl font-black">{{ p.priceCents / 100 | currency: 'BRL' }}</p>
+              <p class="mt-4 text-xl font-semibold tabular-nums">
+                {{ p.priceCents / 100 | currency: 'BRL' }}
+              </p>
               <p class="text-sm text-muted">
                 Margem estimada {{ packageMargin(p) / 100 | currency: 'BRL' }}
               </p>
@@ -690,104 +635,60 @@ interface PendingConfirmation {
       </section>
     </div>
 
-    @if (preview(); as item) {
-      <div
-        class="dialog-backdrop fixed inset-0 z-50 grid place-items-center bg-neutral-950/60 p-4"
-        role="presentation"
-        (click)="preview.set(null)"
-      >
-        <section
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="confirm-title"
-          class="panel dialog-panel w-full max-w-lg p-6 shadow-2xl"
-          (click)="$event.stopPropagation()"
+    <ui-modal
+      [open]="previewOpen()"
+      title="Confirmar novo preço?"
+      description="A alteração afeta somente vendas futuras."
+      (closed)="closePreview()"
+    >
+      @if (preview(); as item) {
+        <dl class="grid grid-cols-2 gap-4">
+          <div>
+            <dt class="text-sm text-muted">Preço anterior</dt>
+            <dd class="font-semibold tabular-nums">
+              {{ (item.before?.unitPriceCents ?? 0) / 100 | currency: 'BRL' }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm text-muted">Novo preço</dt>
+            <dd class="font-semibold tabular-nums">
+              {{ item.after.unitPriceCents / 100 | currency: 'BRL' }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm text-muted">Custo vigente</dt>
+            <dd class="font-semibold tabular-nums">
+              {{ item.cost.unitPriceCents / 100 | currency: 'BRL' }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm text-muted">Nova margem</dt>
+            <dd class="font-semibold tabular-nums" [class.text-danger]="item.margin.unitCents < 0">
+              {{ item.margin.unitCents / 100 | currency: 'BRL' }}
+            </dd>
+          </div>
+        </dl>
+      }
+      <footer uiModalFooter class="ui-dialog__footer">
+        <button type="button" class="btn-ghost" [disabled]="saving()" (click)="closePreview()">
+          Voltar e revisar
+        </button>
+        <button
+          type="button"
+          class="btn-primary"
+          [disabled]="saving()"
+          [attr.aria-busy]="saving() || null"
+          (click)="confirmPricing()"
         >
-          <h2 id="confirm-title" class="text-2xl font-black">Confirmar novo preço?</h2>
-          <p class="mt-2 text-muted">A alteração afeta somente vendas futuras.</p>
-          <dl class="mt-5 grid grid-cols-2 gap-4">
-            <div>
-              <dt class="text-sm text-muted">Preço anterior</dt>
-              <dd class="font-bold">
-                {{ (item.before?.unitPriceCents ?? 0) / 100 | currency: 'BRL' }}
-              </dd>
-            </div>
-            <div>
-              <dt class="text-sm text-muted">Novo preço</dt>
-              <dd class="font-bold">{{ item.after.unitPriceCents / 100 | currency: 'BRL' }}</dd>
-            </div>
-            <div>
-              <dt class="text-sm text-muted">Custo vigente</dt>
-              <dd class="font-bold">{{ item.cost.unitPriceCents / 100 | currency: 'BRL' }}</dd>
-            </div>
-            <div>
-              <dt class="text-sm text-muted">Nova margem</dt>
-              <dd class="font-bold">{{ item.margin.unitCents / 100 | currency: 'BRL' }}</dd>
-            </div>
-          </dl>
-          <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <button class="button secondary" (click)="preview.set(null)">Voltar e revisar</button
-            ><button class="button primary" (click)="confirmPricing()" [disabled]="saving()">
-              {{ saving() ? 'Salvando…' : 'Confirmar alteração' }}
-            </button>
-          </div>
-        </section>
-      </div>
-    }
-
-    @if (pendingConfirmation(); as confirmation) {
-      <div
-        class="dialog-backdrop fixed inset-0 z-50 grid place-items-center bg-neutral-950/60 p-4"
-        role="presentation"
-        (click)="closeConfirmation()"
-      >
-        <section
-          role="alertdialog"
-          aria-modal="true"
-          aria-labelledby="action-dialog-title"
-          aria-describedby="action-dialog-description"
-          class="panel dialog-panel w-full max-w-md p-6 shadow-2xl"
-          (click)="$event.stopPropagation()"
-        >
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <p class="text-sm font-medium text-muted">Confirme a ação</p>
-              <h2 id="action-dialog-title" class="mt-1 text-2xl font-black tracking-tight">
-                {{ confirmation.title }}
-              </h2>
-            </div>
-            <button
-              type="button"
-              class="icon-button"
-              aria-label="Fechar confirmação"
-              (click)="closeConfirmation()"
-            >
-              ×
-            </button>
-          </div>
-          <p id="action-dialog-description" class="mt-4 text-sm leading-6 text-muted">
-            {{ confirmation.description }}
-          </p>
-          <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <button type="button" class="button secondary" (click)="closeConfirmation()">
-              Cancelar
-            </button>
-            <button
-              type="button"
-              class="button"
-              [class.primary]="confirmation.tone === 'default'"
-              [class.bg-red-600]="confirmation.tone === 'danger'"
-              [class.text-white]="confirmation.tone === 'danger'"
-              (click)="confirmPendingAction()"
-              [disabled]="saving()"
-              autofocus
-            >
-              {{ saving() ? 'Processando…' : confirmation.confirmLabel }}
-            </button>
-          </div>
-        </section>
-      </div>
-    }
+          @if (saving()) {
+            <ui-loader size="sm" />
+            Salvando…
+          } @else {
+            Confirmar alteração
+          }
+        </button>
+      </footer>
+    </ui-modal>
   `,
 })
 export class ResellerPricingPage {
@@ -796,6 +697,7 @@ export class ResellerPricingPage {
   private readonly router = inject(Router);
   private readonly queryService = inject(ResellerPricingQueryService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly dialog = inject(UiDialogService);
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly online = signal(typeof navigator === 'undefined' ? true : navigator.onLine);
@@ -805,7 +707,7 @@ export class ResellerPricingPage {
   readonly packages = signal<CreditPackage[]>([]);
   readonly history = signal<PricingHistoryEvent[]>([]);
   readonly preview = signal<PricingPreview | null>(null);
-  readonly pendingConfirmation = signal<PendingConfirmation | null>(null);
+  readonly previewOpen = signal(false);
   readonly packageEditor = signal(false);
   readonly selected = signal<string[]>([]);
   readonly query = signal<PackageQuery>(DEFAULT_PACKAGE_QUERY);
@@ -893,26 +795,29 @@ export class ResellerPricingPage {
       })
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
-        next: (value) => this.preview.set(value),
+        next: (value) => {
+          this.preview.set(value);
+          this.previewOpen.set(true);
+        },
         error: (error) => this.error.set(error.message),
       });
   }
   confirmPricing() {
     const preview = this.preview();
-    if (!preview) return;
+    if (!preview || this.saving()) return;
     this.saving.set(true);
     this.service
       .confirmPricing(preview.previewId)
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
         next: () => {
-          this.preview.set(null);
+          this.previewOpen.set(false);
           this.pricingForm.markAsPristine();
           this.message.set('Preço e disponibilidade atualizados com sucesso.');
           this.reload();
         },
         error: (error) => {
-          this.preview.set(null);
+          this.previewOpen.set(false);
           this.error.set(error.message);
           this.reload();
         },
@@ -941,7 +846,7 @@ export class ResellerPricingPage {
   }
   togglePackage(pkg: CreditPackage) {
     const packageName = pkg.name || `Pacote ${pkg.creditAmount}`;
-    this.pendingConfirmation.set({
+    this.askConfirmation({
       title: `${pkg.isActive ? 'Desativar' : 'Ativar'} ${packageName}?`,
       description: pkg.isActive
         ? 'O pacote deixará de aparecer para novas compras. Vendas já concluídas não serão alteradas.'
@@ -984,7 +889,7 @@ export class ResellerPricingPage {
           return;
         }
         this.saving.set(false);
-        this.pendingConfirmation.set({
+        this.askConfirmation({
           title:
             action === 'ACTIVATE'
               ? 'Ativar pacotes selecionados?'
@@ -1017,19 +922,20 @@ export class ResellerPricingPage {
         error: (error) => this.error.set(error.message),
       });
   }
-  confirmPendingAction() {
-    const confirmation = this.pendingConfirmation();
-    if (!confirmation || this.saving()) return;
-    this.pendingConfirmation.set(null);
-    confirmation.action();
+  private askConfirmation(confirmation: PendingConfirmation) {
+    this.dialog
+      .confirm({
+        title: confirmation.title,
+        description: confirmation.description,
+        confirmLabel: confirmation.confirmLabel,
+        destructive: confirmation.tone === 'danger',
+      })
+      .subscribe((confirmed) => {
+        if (confirmed && !this.saving()) confirmation.action();
+      });
   }
-  closeConfirmation() {
-    if (!this.saving()) this.pendingConfirmation.set(null);
-  }
-  @HostListener('document:keydown.escape')
-  closeDialogs() {
-    this.preview.set(null);
-    this.closeConfirmation();
+  closePreview() {
+    if (!this.saving()) this.previewOpen.set(false);
   }
   applyFilters() {
     this.query.update((query) => ({ ...query, ...this.filterForm.getRawValue(), page: 1 }));

@@ -10,191 +10,194 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, SlicePipe } from '@angular/common';
 import { WalletAdminService } from '../../services/wallet-admin';
-import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.model';
+import {
+  REFUND_STATUS_LABELS,
+  refundStatusLabel,
+  refundStatusTone,
+} from '../../../../core/models/credit-presentation';
+import { RefundRequest } from '../../../../core/models/wallet.model';
+import { NotificationService } from '../../../../core/services/notification';
+import { UiModalComponent } from '../../../../shared/ui/dialog/dialog';
+import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
+import { UiPageHeaderComponent } from '../../../../shared/ui/page-header/ui-page-header';
+import { UiStateComponent } from '../../../../shared/ui/state/ui-state';
+import { UiStatusComponent } from '../../../../shared/ui/status/ui-status';
 
 @Component({
   selector: 'app-refunds-admin',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, DatePipe, SlicePipe],
+  imports: [
+    ReactiveFormsModule,
+    DatePipe,
+    SlicePipe,
+    UiLoaderComponent,
+    UiModalComponent,
+    UiPageHeaderComponent,
+    UiStateComponent,
+    UiStatusComponent,
+  ],
   template: `
-    <div class="p-6 max-w-5xl mx-auto space-y-6">
-      <header>
-        <h1 class="text-3xl font-bold text-foreground">Reembolsos</h1>
-        <p class="mt-1 text-sm text-muted">Aprovar ou rejeitar solicitações de reembolso</p>
-      </header>
+    <div class="page-root mx-auto max-w-5xl space-y-6 p-6">
+      <ui-page-header
+        title="Reembolsos"
+        description="Aprove ou rejeite solicitações de reembolso"
+      />
 
-      <!-- Filtro -->
-      <select
-        [value]="statusFilter()"
-        (change)="onStatusChange($event)"
-        class="form-input text-sm w-auto"
+      <div class="max-w-xs">
+        <label for="refund-status" class="form-label">Status</label>
+        <select
+          id="refund-status"
+          [value]="statusFilter()"
+          (change)="onStatusChange($event)"
+          class="form-input"
+        >
+          <option value="">Todos</option>
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+
+      <ui-modal
+        [open]="actionOpen()"
+        [title]="actionModal()?.action === 'reject' ? 'Rejeitar reembolso' : 'Aprovar reembolso'"
+        size="sm"
+        (closed)="closeAction()"
       >
-        <option value="">Todos os status</option>
-        <option value="REQUESTED">Solicitado</option>
-        <option value="APPROVED">Aprovado</option>
-        <option value="PROCESSING">Processando</option>
-        <option value="COMPLETED">Concluído</option>
-        <option value="REJECTED">Rejeitado</option>
-        <option value="CANCELLED">Cancelado</option>
-      </select>
-
-      <!-- Modal ação -->
-      @if (actionModal()) {
-        <div class="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-          <div
-            class="bg-surface rounded-2xl border border-border p-6 max-w-md w-full space-y-4"
+        <form
+          id="refund-action-form"
+          [formGroup]="actionForm"
+          (ngSubmit)="submitAction()"
+          class="space-y-4"
+          novalidate
+        >
+          @if (actionModal()?.action === 'reject') {
+            <div>
+              <label for="refund-field" class="form-label">
+                Motivo da rejeição <span class="text-danger" aria-hidden="true">*</span>
+              </label>
+              <textarea
+                id="refund-field"
+                formControlName="field"
+                rows="3"
+                required
+                class="form-input"
+                placeholder="O usuário verá este motivo"
+              ></textarea>
+              @if (missingReason()) {
+                <p class="form-error">Informe o motivo da rejeição.</p>
+              }
+            </div>
+          } @else {
+            <div>
+              <label for="refund-field" class="form-label">Observações (opcional)</label>
+              <textarea
+                id="refund-field"
+                formControlName="field"
+                rows="3"
+                class="form-input"
+                placeholder="Algo que a equipe deva saber sobre a aprovação"
+              ></textarea>
+            </div>
+          }
+          @if (actionError()) {
+            <p class="alert alert-danger" role="alert">{{ actionError() }}</p>
+          }
+        </form>
+        <footer uiModalFooter class="ui-dialog__footer">
+          <button type="button" class="btn-ghost" (click)="closeAction()">Cancelar</button>
+          <button
+            type="submit"
+            form="refund-action-form"
+            [class]="actionModal()?.action === 'reject' ? 'btn-danger' : 'btn-primary'"
+            [disabled]="acting()"
+            [attr.aria-busy]="acting() || null"
           >
-            <h3 class="text-lg font-bold text-foreground">
-              {{ actionModal()!.action === 'approve' ? 'Aprovar Reembolso' : 'Rejeitar Reembolso' }}
-            </h3>
-            <form [formGroup]="actionForm" (ngSubmit)="submitAction()" class="space-y-4">
-              @if (actionModal()!.action === 'approve') {
-                <div>
-                  <label
-                    class="block text-sm font-medium text-foreground mb-1"
-                    >Observações (opcional)</label
-                  >
-                  <textarea
-                    formControlName="field"
-                    rows="3"
-                    class="form-input w-full text-sm"
-                    placeholder="Adicione observações sobre a aprovação..."
-                  ></textarea>
-                </div>
-              } @else {
-                <div>
-                  <label
-                    class="block text-sm font-medium text-foreground mb-1"
-                    >Motivo da rejeição *</label
-                  >
-                  <textarea
-                    formControlName="field"
-                    rows="3"
-                    class="form-input w-full text-sm"
-                    placeholder="Informe o motivo da rejeição..."
-                    required
-                  ></textarea>
-                </div>
-              }
-              @if (actionError()) {
-                <p class="text-sm text-danger">{{ actionError() }}</p>
-              }
-              <div class="flex justify-end gap-3">
-                <button
-                  type="button"
-                  (click)="actionModal.set(null)"
-                  class="px-4 py-2 text-sm text-muted"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  [disabled]="
-                    acting() ||
-                    (actionModal()!.action === 'reject' && !actionForm.getRawValue().field)
-                  "
-                  class="px-4 py-2 text-sm rounded-lg font-medium disabled:opacity-50 transition-opacity"
-                  [class]="
-                    actionModal()!.action === 'approve'
-                      ? 'bg-success text-surface hover:bg-success'
-                      : 'bg-danger text-surface hover:bg-danger-hover'
-                  "
-                >
-                  {{
-                    acting()
-                      ? 'Processando...'
-                      : actionModal()!.action === 'approve'
-                        ? 'Aprovar'
-                        : 'Rejeitar'
-                  }}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      }
+            @if (acting()) {
+              <ui-loader size="sm" />
+              Processando…
+            } @else {
+              {{ actionModal()?.action === 'reject' ? 'Rejeitar' : 'Aprovar' }}
+            }
+          </button>
+        </footer>
+      </ui-modal>
 
-      <!-- Tabela -->
-      <section
-        class="bg-surface rounded-xl border border-border overflow-hidden"
-      >
+      <section class="overflow-hidden rounded-xl border border-border bg-surface">
         @if (loading()) {
-          <div class="flex justify-center py-12">
-            <div
-              class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
-            ></div>
-          </div>
+          <ui-state kind="loading" title="Carregando reembolsos" />
+        } @else if (failed()) {
+          <ui-state kind="error" title="Não foi possível carregar os reembolsos">
+            <button type="button" class="btn-secondary" (click)="loadRefunds()">
+              Tentar de novo
+            </button>
+          </ui-state>
         } @else if (refunds().length === 0) {
-          <p class="text-sm text-muted text-center py-12">Nenhum reembolso encontrado.</p>
+          <ui-state
+            title="Nenhum reembolso encontrado"
+            description="Pedidos de reembolso dos usuários aparecem aqui."
+          />
         } @else {
-          <table class="w-full text-sm">
-            <thead
-              class="bg-surface-subtle border-b border-border"
-            >
-              <tr>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Crédito
-                </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Usuário
-                </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Motivo
-                </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Status
-                </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Data
-                </th>
-                <th class="px-4 py-3"></th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-border">
-              @for (refund of refunds(); track refund.id) {
-                <tr class="hover:bg-surface-subtle">
-                  <td class="px-4 py-3 font-mono text-xs text-muted">
-                    {{ refund.creditId | slice: 0 : 8 }}…
-                  </td>
-                  <td class="px-4 py-3 font-mono text-xs text-muted">
-                    {{ refund.requestedBy | slice: 0 : 8 }}…
-                  </td>
-                  <td class="px-4 py-3 text-foreground max-w-xs truncate">
-                    {{ refund.reason }}
-                  </td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="text-xs px-2 py-0.5 rounded-full font-medium"
-                      [class]="statusBadge(refund.status)"
-                    >
-                      {{ refund.status }}
-                    </span>
-                  </td>
-                  <td class="px-4 py-3 text-muted text-xs">
-                    {{ refund.createdAt | date: 'dd/MM/yyyy' }}
-                  </td>
-                  <td class="px-4 py-3">
-                    @if (refund.status === 'REQUESTED') {
-                      <div class="flex items-center gap-2">
-                        <button
-                          (click)="openAction(refund, 'approve')"
-                          class="text-xs text-success hover:text-success font-medium"
-                        >
-                          Aprovar
-                        </button>
-                        <button
-                          (click)="openAction(refund, 'reject')"
-                          class="text-xs text-danger hover:text-danger font-medium"
-                        >
-                          Rejeitar
-                        </button>
-                      </div>
-                    }
-                  </td>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-surface-subtle">
+                <tr>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Crédito</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Usuário</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Motivo</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Status</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Data</th>
+                  <th scope="col" class="px-4 py-3"><span class="sr-only">Ações</span></th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody class="divide-y divide-border">
+                @for (refund of refunds(); track refund.id) {
+                  <tr class="hover:bg-surface-subtle">
+                    <td class="table-cell font-mono text-xs text-muted" [title]="refund.creditId">
+                      {{ refund.creditId | slice: 0 : 8 }}…
+                    </td>
+                    <td
+                      class="table-cell font-mono text-xs text-muted"
+                      [title]="refund.requestedBy"
+                    >
+                      {{ refund.requestedBy | slice: 0 : 8 }}…
+                    </td>
+                    <td class="table-cell max-w-xs truncate" [title]="refund.reason">
+                      {{ refund.reason }}
+                    </td>
+                    <td class="table-cell">
+                      <ui-status [tone]="statusTone(refund.status)">{{
+                        statusLabel(refund.status)
+                      }}</ui-status>
+                    </td>
+                    <td class="table-cell text-xs text-muted">
+                      {{ refund.createdAt | date: 'dd/MM/yyyy' }}
+                    </td>
+                    <td class="table-cell">
+                      @if (refund.status === 'REQUESTED') {
+                        <div class="flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            class="btn-ghost min-h-9 text-danger"
+                            (click)="openAction(refund, 'reject')"
+                          >
+                            Rejeitar
+                          </button>
+                          <button
+                            type="button"
+                            class="btn-secondary min-h-9"
+                            (click)="openAction(refund, 'approve')"
+                          >
+                            Aprovar
+                          </button>
+                        </div>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         }
       </section>
     </div>
@@ -204,10 +207,20 @@ export class RefundsAdminPage implements OnInit {
   private readonly walletAdminService = inject(WalletAdminService);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotificationService);
 
   readonly refunds = signal<RefundRequest[]>([]);
   readonly loading = signal(true);
+  readonly failed = signal(false);
+  readonly actionOpen = signal(false);
+  readonly missingReason = signal(false);
   readonly statusFilter = signal('');
+  protected readonly statusOptions = Object.entries(REFUND_STATUS_LABELS).map(([value, label]) => ({
+    value,
+    label,
+  }));
+  protected readonly statusLabel = refundStatusLabel;
+  protected readonly statusTone = refundStatusTone;
   readonly actionModal = signal<{ refund: RefundRequest; action: 'approve' | 'reject' } | null>(
     null,
   );
@@ -228,16 +241,28 @@ export class RefundsAdminPage implements OnInit {
   openAction(refund: RefundRequest, action: 'approve' | 'reject'): void {
     this.actionModal.set({ refund, action });
     this.actionError.set(undefined);
+    this.missingReason.set(false);
     this.actionForm.reset();
+    this.actionOpen.set(true);
+  }
+
+  closeAction(): void {
+    this.actionOpen.set(false);
   }
 
   submitAction(): void {
     const modal = this.actionModal();
-    if (!modal) return;
+    if (!modal || this.acting()) return;
+    const field = this.actionForm.getRawValue().field.trim();
+    if (modal.action === 'reject' && !field) {
+      this.missingReason.set(true);
+      document.getElementById('refund-field')?.focus();
+      return;
+    }
+    this.missingReason.set(false);
     this.acting.set(true);
     this.actionError.set(undefined);
 
-    const field = this.actionForm.getRawValue().field;
     const obs$ =
       modal.action === 'approve'
         ? this.walletAdminService.approveRefund(modal.refund.id, field || undefined)
@@ -246,7 +271,10 @@ export class RefundsAdminPage implements OnInit {
     obs$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.acting.set(false);
-        this.actionModal.set(null);
+        this.actionOpen.set(false);
+        this.notify.success(
+          modal.action === 'approve' ? 'Reembolso aprovado.' : 'Reembolso rejeitado.',
+        );
         this.loadRefunds();
       },
       error: (err: Error) => {
@@ -256,8 +284,9 @@ export class RefundsAdminPage implements OnInit {
     });
   }
 
-  private loadRefunds(): void {
+  protected loadRefunds(): void {
     this.loading.set(true);
+    this.failed.set(false);
     this.walletAdminService
       .listAllRefunds({ status: this.statusFilter() || undefined })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -266,19 +295,10 @@ export class RefundsAdminPage implements OnInit {
           this.refunds.set(r);
           this.loading.set(false);
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.failed.set(true);
+          this.loading.set(false);
+        },
       });
-  }
-
-  statusBadge(status: RefundStatus): string {
-    const map: Record<RefundStatus, string> = {
-      REQUESTED: 'bg-brand-subtle text-brand',
-      APPROVED: 'bg-success-subtle text-success',
-      PROCESSING: 'bg-warning-subtle text-warning',
-      COMPLETED: 'bg-success-subtle text-success',
-      REJECTED: 'bg-danger-subtle text-danger',
-      CANCELLED: 'bg-surface-subtle text-muted',
-    };
-    return map[status] ?? 'bg-surface-subtle text-foreground';
   }
 }

@@ -7,7 +7,7 @@ import {
   type LucideIconInput,
 } from '@lucide/angular';
 import type { UiTone } from '../../shared/ui/status/ui-status';
-import { CreditOriginType, CreditStatus, CreditType } from './wallet.model';
+import { CreditOriginType, CreditStatus, CreditType, RefundStatus } from './wallet.model';
 
 /** Rótulos e tons únicos de créditos em todas as telas de carteira. */
 export const CREDIT_STATUS_LABELS: Record<CreditStatus, string> = {
@@ -68,4 +68,30 @@ export function creditTypeIcon(type: string): LucideIconInput {
 
 export function creditOriginLabel(origin: string): string {
   return CREDIT_ORIGIN_LABELS[origin as CreditOriginType] ?? origin;
+}
+
+export const REFUND_STATUS_LABELS: Record<RefundStatus, string> = {
+  REQUESTED: 'Solicitado',
+  APPROVED: 'Aprovado',
+  PROCESSING: 'Processando',
+  COMPLETED: 'Concluído',
+  REJECTED: 'Rejeitado',
+  CANCELLED: 'Cancelado',
+};
+
+const REFUND_STATUS_TONES: Record<RefundStatus, UiTone> = {
+  REQUESTED: 'warning',
+  APPROVED: 'info',
+  PROCESSING: 'info',
+  COMPLETED: 'success',
+  REJECTED: 'danger',
+  CANCELLED: 'neutral',
+};
+
+export function refundStatusLabel(status: string): string {
+  return REFUND_STATUS_LABELS[status as RefundStatus] ?? status;
+}
+
+export function refundStatusTone(status: string): UiTone {
+  return REFUND_STATUS_TONES[status as RefundStatus] ?? 'neutral';
 }

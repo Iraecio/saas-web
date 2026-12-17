@@ -9,21 +9,27 @@ import { NotificationService } from '../../../../core/services/notification';
 import { ImpersonationService } from '../../../../core/services/impersonation';
 import { ProfessionalAdminService } from '../../services/professional-admin';
 import { ProfessionalService } from '../../services/professional';
-import {
-  LucideArrowLeft,
-} from '@lucide/angular';
+import { LucideArrowLeft } from '@lucide/angular';
 
 type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audit';
 
+import { UiModalComponent } from '../../../../shared/ui/dialog/dialog';
+import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
 @Component({
   selector: 'app-professional-admin-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, CurrencyPipe, DatePipe, FormsModule, LucideArrowLeft],
+  imports: [
+    RouterLink,
+    CurrencyPipe,
+    DatePipe,
+    FormsModule,
+    LucideArrowLeft,
+    UiLoaderComponent,
+    UiModalComponent,
+  ],
   template: `
     <div class="page-root mx-auto max-w-[1320px] space-y-6 p-4 sm:p-6 lg:p-8">
-      <a
-        routerLink=".."
-        class="back-link"
+      <a routerLink=".." class="back-link"
         ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Voltar para profissionais</a
       >
 
@@ -181,9 +187,7 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
 
         @if (section() === 'overview') {
           <section class="grid gap-4 lg:grid-cols-3">
-            <article
-              class="rounded-2xl bg-surface p-5 ring-1 ring-border"
-            >
+            <article class="rounded-2xl bg-surface p-5 ring-1 ring-border">
               <p class="text-xs font-medium text-muted">Último acesso</p>
               <p class="mt-3 font-semibold">
                 {{
@@ -196,18 +200,12 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
                 Conta criada em {{ data.user.createdAt | date: 'dd/MM/yyyy' }}
               </p>
             </article>
-            <article
-              class="rounded-2xl bg-surface p-5 ring-1 ring-border"
-            >
+            <article class="rounded-2xl bg-surface p-5 ring-1 ring-border">
               <p class="text-xs font-medium text-muted">Serviços</p>
               <p class="mt-3 text-3xl font-semibold tabular-nums">{{ data.offerings.length }}</p>
-              <p class="mt-1 text-sm text-muted">
-                {{ activeServices(data) }} ativos no catálogo
-              </p>
+              <p class="mt-1 text-sm text-muted">{{ activeServices(data) }} ativos no catálogo</p>
             </article>
-            <article
-              class="rounded-2xl bg-surface p-5 ring-1 ring-border"
-            >
+            <article class="rounded-2xl bg-surface p-5 ring-1 ring-border">
               <p class="text-xs font-medium text-muted">Verificação</p>
               <p class="mt-3 font-semibold">
                 {{ data.professional.verificationStatus || 'Não informada' }}
@@ -223,9 +221,7 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
             </article>
           </section>
           <section class="grid gap-4 lg:grid-cols-[1.3fr_.7fr]">
-            <article
-              class="rounded-2xl bg-surface p-6 ring-1 ring-border"
-            >
+            <article class="rounded-2xl bg-surface p-6 ring-1 ring-border">
               <h2 class="text-lg font-semibold">Dados essenciais</h2>
               <dl class="mt-5 grid gap-5 sm:grid-cols-2">
                 <div>
@@ -255,9 +251,7 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
             </article>
           </section>
         } @else if (section() === 'profile') {
-          <section
-            class="rounded-2xl bg-surface p-6 ring-1 ring-border"
-          >
+          <section class="rounded-2xl bg-surface p-6 ring-1 ring-border">
             <h2 class="text-xl font-semibold">Perfil e conta</h2>
             <dl class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               <div>
@@ -313,17 +307,13 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
                 </p>
               </article>
             } @empty {
-              <div
-                class="rounded-2xl border border-dashed p-10 text-center text-sm text-muted"
-              >
+              <div class="rounded-2xl border border-dashed p-10 text-center text-sm text-muted">
                 Nenhum serviço configurado.
               </div>
             }
           </section>
         } @else {
-          <section
-            class="rounded-2xl border border-dashed border-border px-6 py-14 text-center"
-          >
+          <section class="rounded-2xl border border-dashed border-border px-6 py-14 text-center">
             <h2 class="font-semibold text-foreground">{{ sectionTitle() }}</h2>
             <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-muted">
               Esta seção depende do endpoint administrativo agregado definido no contrato da
@@ -334,30 +324,26 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
       }
     </div>
 
-    @if (action(); as currentAction) {
-      <div class="fixed inset-0 z-40 bg-neutral-950/55" (click)="closeAction()"></div>
-      <section
-        class="fixed inset-x-3 bottom-3 z-50 max-h-[90dvh] overflow-y-auto rounded-2xl bg-surface p-6 shadow-2xl sm:left-auto sm:right-6 sm:top-1/2 sm:bottom-auto sm:w-[30rem] sm:-translate-y-1/2"
-        role="dialog"
-        aria-modal="true"
-        [attr.aria-labelledby]="'action-title'"
-      >
-        <h2 id="action-title" class="text-xl font-semibold">{{ actionTitle(currentAction) }}</h2>
-        <p class="mt-2 text-sm leading-6 text-muted">
-          {{ actionDescription(currentAction) }}
-        </p>
+    <ui-modal
+      [open]="actionOpen()"
+      [title]="action() ? actionTitle(action()!) : ''"
+      [description]="action() ? actionDescription(action()!) : ''"
+      (closed)="closeAction()"
+    >
+      @if (action(); as currentAction) {
         @if (currentAction === 'edit') {
-          <div class="mt-5 space-y-4">
+          <div class="space-y-4">
             <div>
-              <label class="mb-1.5 block text-sm font-medium" for="edit-name">Nome</label
-              ><input id="edit-name" class="form-input min-h-11 w-full" [(ngModel)]="editName" />
+              <label class="form-label" for="edit-name">Nome</label>
+              <input id="edit-name" class="form-input" autocomplete="off" [(ngModel)]="editName" />
             </div>
             <div>
-              <label class="mb-1.5 block text-sm font-medium" for="edit-email">E-mail</label
-              ><input
+              <label class="form-label" for="edit-email">E-mail</label>
+              <input
                 id="edit-email"
-                class="form-input min-h-11 w-full"
+                class="form-input"
                 type="email"
+                autocomplete="off"
                 [(ngModel)]="editEmail"
               />
             </div>
@@ -366,38 +352,43 @@ type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audi
         @if (
           currentAction === 'block' || currentAction === 'reactivate' || currentAction === 'inspect'
         ) {
-          <div class="mt-5">
-            <label class="mb-1.5 block text-sm font-medium" for="action-reason">Motivo</label
-            ><textarea
-              id="action-reason"
-              class="form-input min-h-24 w-full"
-              maxlength="500"
-              [(ngModel)]="reason"
-              placeholder="Registre o motivo desta ação"
-            ></textarea>
-          </div>
-        }
-        @if (actionError()) {
-          <p
-            role="alert"
-            class="mt-4 rounded-lg bg-danger-subtle p-3 text-sm text-danger"
-          >
-            {{ actionError() }}
+          <label class="form-label" for="action-reason">Motivo</label>
+          <textarea
+            id="action-reason"
+            class="form-input min-h-24"
+            maxlength="500"
+            aria-describedby="action-reason-hint"
+            [(ngModel)]="reason"
+            placeholder="Registre o motivo desta ação"
+          ></textarea>
+          <p id="action-reason-hint" class="form-hint">
+            Mínimo de 5 caracteres. Fica no log de auditoria.
           </p>
         }
-        <div class="mt-6 flex justify-end gap-2">
-          <button class="btn-secondary min-h-11" [disabled]="saving()" (click)="closeAction()">
-            Cancelar</button
-          ><button
-            class="btn-primary min-h-11"
-            [disabled]="saving() || !actionValid(currentAction)"
-            (click)="confirmAction(currentAction)"
-          >
-            {{ saving() ? 'Processando…' : actionButton(currentAction) }}
-          </button>
-        </div>
-      </section>
-    }
+        @if (actionError()) {
+          <p role="alert" class="alert alert-danger mt-4">{{ actionError() }}</p>
+        }
+      }
+      <footer uiModalFooter class="ui-dialog__footer">
+        <button type="button" class="btn-ghost" [disabled]="saving()" (click)="closeAction()">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          [class]="action() === 'block' ? 'btn-danger' : 'btn-primary'"
+          [disabled]="saving() || !action() || !actionValid(action()!)"
+          [attr.aria-busy]="saving() || null"
+          (click)="confirmAction(action()!)"
+        >
+          @if (saving()) {
+            <ui-loader size="sm" />
+            Processando…
+          } @else {
+            {{ action() ? actionButton(action()!) : '' }}
+          }
+        </button>
+      </footer>
+    </ui-modal>
   `,
 })
 export class ProfessionalAdminDetailPage {
@@ -419,6 +410,8 @@ export class ProfessionalAdminDetailPage {
     (this.route.snapshot.queryParamMap.get('section') as Section) || 'overview',
   );
   readonly action = signal<'inspect' | 'edit' | 'block' | 'reactivate' | 'reset' | null>(null);
+  /** A ação continua definida durante a animação de saída; openAction a troca. */
+  readonly actionOpen = signal(false);
   readonly saving = signal(false);
   readonly actionError = signal('');
   reason = '';
@@ -500,13 +493,14 @@ export class ProfessionalAdminDetailPage {
     const data = this.detail();
     if (!data) return;
     this.action.set(action);
+    this.actionOpen.set(true);
     this.actionError.set('');
     this.reason = '';
     this.editName = data.user.name ?? '';
     this.editEmail = data.user.email;
   }
   closeAction(): void {
-    if (!this.saving()) this.action.set(null);
+    if (!this.saving()) this.actionOpen.set(false);
   }
   actionValid(action: string): boolean {
     return action === 'edit'
@@ -538,7 +532,7 @@ export class ProfessionalAdminDetailPage {
       )
       .subscribe({
         next: () => {
-          this.action.set(null);
+          this.actionOpen.set(false);
           this.notify.success(
             action === 'reset'
               ? 'Link de redefinição enviado.'

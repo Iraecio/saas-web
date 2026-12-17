@@ -1,4 +1,3 @@
-@use '@angular/material' as mat;
 @use 'tailwindcss';
 
 @source not '../.agents';
@@ -30,19 +29,6 @@
  * Decisões e regras de uso: DESIGN.md.
  */
 :root {
-  @include mat.theme(
-    (
-      color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$green-palette,
-      ),
-      typography: (
-        plain-family: Inter,
-        brand-family: Montserrat,
-      ),
-      density: -1,
-    )
-  );
   color-scheme: light;
 
   /* Marca */
@@ -195,38 +181,6 @@
   --ease-drawer: var(--ui-ease-drawer);
   --default-transition-duration: 150ms;
   --default-transition-timing-function: ease;
-}
-
-/*
- * Ponte de compatibilidade para telas que ainda usam a escala neutral do Tailwind.
- * Será removida quando a migração para tokens semânticos chegar a zero usos.
- */
-:root {
-  --color-neutral-50: #f6f8fb;
-  --color-neutral-100: #eef2f7;
-  --color-neutral-200: #dde4ed;
-  --color-neutral-300: #c3cdda;
-  --color-neutral-400: #8d9db3;
-  --color-neutral-500: #51627a;
-  --color-neutral-600: #465568;
-  --color-neutral-700: #3a4757;
-  --color-neutral-800: #283342;
-  --color-neutral-900: #172233;
-  --color-neutral-950: #0b1b3a;
-}
-
-.dark {
-  --color-neutral-50: #edf4ff;
-  --color-neutral-100: #dce5f2;
-  --color-neutral-200: #c2cfe0;
-  --color-neutral-300: #a7bad3;
-  --color-neutral-400: #a7bad3;
-  --color-neutral-500: #8fa3bf;
-  --color-neutral-600: #6b809f;
-  --color-neutral-700: #2a4269;
-  --color-neutral-800: #172e50;
-  --color-neutral-900: #112546;
-  --color-neutral-950: #0b1b3a;
 }
 
 @layer base {
@@ -1140,22 +1094,6 @@
   height: 0.1875rem;
   border-radius: 999px;
   background: var(--brand-gradient);
-}
-
-.mat-mdc-dialog-container {
-  --mdc-dialog-container-shape: var(--ui-radius-lg);
-}
-.mat-mdc-form-field {
-  --mdc-outlined-text-field-container-shape: var(--ui-radius-md);
-}
-.mat-mdc-card {
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-lg) !important;
-  background: var(--ui-surface) !important;
-  box-shadow: var(--ui-shadow-card) !important;
-}
-.mat-mdc-table {
-  background: var(--ui-surface) !important;
 }
 
 /*

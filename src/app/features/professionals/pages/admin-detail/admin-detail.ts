@@ -35,12 +35,12 @@ import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
 
       @if (loading()) {
         <div
-          class="h-48 animate-pulse rounded-3xl bg-neutral-200/70 dark:bg-neutral-800"
+          class="h-48 animate-pulse rounded-3xl bg-border/60"
           aria-label="Carregando profissional"
         ></div>
         <div class="grid gap-4 lg:grid-cols-3">
           @for (_ of [1, 2, 3]; track $index) {
-            <div class="h-44 animate-pulse rounded-2xl bg-neutral-200/70 dark:bg-neutral-800"></div>
+            <div class="h-44 animate-pulse rounded-2xl bg-border/60"></div>
           }
         </div>
       } @else if (error()) {
@@ -54,7 +54,7 @@ import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
         </section>
       } @else if (detail(); as data) {
         <header
-          class="relative overflow-hidden rounded-3xl bg-neutral-950 px-5 pb-6 pt-7 text-white sm:px-8 sm:pb-8"
+          class="relative overflow-hidden rounded-2xl bg-brand-navy px-5 pb-6 pt-7 text-white sm:px-8 sm:pb-8"
         >
           <div
             class="absolute -right-16 -top-24 size-64 rounded-full bg-success-subtle blur-3xl"
@@ -73,9 +73,9 @@ import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
                   </h1>
                   <span
                     class="rounded-md border px-2 py-1 text-xs"
-                    [class.border-emerald-400]="data.professional.accountStatus === 'ACTIVE'"
+                    [class.border-success]="data.professional.accountStatus === 'ACTIVE'"
                     [class.text-emerald-300]="data.professional.accountStatus === 'ACTIVE'"
-                    [class.border-red-400]="data.professional.accountStatus === 'BLOCKED'"
+                    [class.border-danger]="data.professional.accountStatus === 'BLOCKED'"
                     [class.text-red-300]="data.professional.accountStatus === 'BLOCKED'"
                     >{{
                       data.professional.accountStatus === 'ACTIVE'
@@ -94,24 +94,24 @@ import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
             </div>
             <div class="flex flex-wrap gap-2">
               <button
-                class="min-h-11 rounded-lg bg-surface px-4 text-sm font-semibold text-foreground transition hover:bg-neutral-200 active:translate-y-px"
+                class="min-h-11 rounded-lg bg-surface px-4 text-sm font-semibold text-foreground transition-colors hover:bg-surface-subtle"
                 (click)="openAction('inspect')"
               >
                 Inspecionar</button
               ><button
-                class="min-h-11 rounded-lg border border-neutral-700 px-4 text-sm font-semibold hover:bg-neutral-800"
+                class="min-h-11 rounded-lg border border-white/20 px-4 text-sm font-semibold transition-colors hover:bg-white/10"
                 (click)="openAction('edit')"
               >
                 Editar</button
               ><button
-                class="min-h-11 rounded-lg border border-neutral-700 px-4 text-sm font-semibold hover:bg-neutral-800"
+                class="min-h-11 rounded-lg border border-white/20 px-4 text-sm font-semibold transition-colors hover:bg-white/10"
                 (click)="
                   openAction(data.professional.accountStatus === 'ACTIVE' ? 'block' : 'reactivate')
                 "
               >
                 {{ data.professional.accountStatus === 'ACTIVE' ? 'Bloquear' : 'Reativar' }}</button
               ><button
-                class="min-h-11 rounded-lg border border-neutral-700 px-4 text-sm font-semibold hover:bg-neutral-800"
+                class="min-h-11 rounded-lg border border-white/20 px-4 text-sm font-semibold transition-colors hover:bg-white/10"
                 (click)="openAction('reset')"
               >
                 Redefinir senha
@@ -174,10 +174,10 @@ import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
           @for (item of sections; track item.id) {
             <button
               class="min-h-11 shrink-0 border-b-2 px-3 text-sm font-medium transition"
-              [class.border-emerald-600]="section() === item.id"
-              [class.text-emerald-700]="section() === item.id"
+              [class.border-brand]="section() === item.id"
+              [class.text-brand]="section() === item.id"
               [class.border-transparent]="section() !== item.id"
-              [class.text-neutral-500]="section() !== item.id"
+              [class.text-muted]="section() !== item.id"
               (click)="section.set(item.id)"
             >
               {{ item.label }}

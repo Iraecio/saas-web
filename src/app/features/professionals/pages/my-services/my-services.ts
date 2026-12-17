@@ -145,7 +145,7 @@ import { ProfessionalService } from '../../services/professional';
       @if (loading()) {
         <section class="grid gap-4 md:grid-cols-2">
           @for (item of [1, 2, 3, 4]; track item) {
-            <div class="h-56 animate-pulse rounded-2xl bg-neutral-200 dark:bg-neutral-800"></div>
+            <div class="h-56 animate-pulse rounded-2xl bg-border/60"></div>
           }
         </section>
       } @else if (loadError()) {
@@ -178,8 +178,7 @@ import { ProfessionalService } from '../../services/professional';
             <article
               class="service-card"
               [class.opacity-75]="!offering.active"
-              [class.border-amber-300]="offering.pendingNegotiationId"
-              [class.dark:border-amber-800]="offering.pendingNegotiationId"
+              [class.border-warning/30]="offering.pendingNegotiationId"
             >
               <div class="p-5 sm:p-6">
                 <div class="flex items-start justify-between gap-4">

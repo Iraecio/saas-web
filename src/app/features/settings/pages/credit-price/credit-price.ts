@@ -42,14 +42,10 @@ import { CreditPriceSettingsService } from '../../services/credit-price-settings
       }
 
       <section class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)]">
-        <div
-          class="rounded-xl border border-border bg-surface p-5"
-        >
+        <div class="rounded-xl border border-border bg-surface p-5">
           <p class="text-sm font-medium text-muted">Preço vigente por crédito</p>
           @if (loading() && !current()) {
-            <div
-              class="mt-3 h-10 w-40 animate-pulse rounded bg-neutral-200 dark:bg-neutral-700"
-            ></div>
+            <div class="mt-3 h-10 w-40 animate-pulse rounded bg-border/60"></div>
           } @else if (current(); as price) {
             <p class="mt-2 text-4xl font-bold text-foreground">
               {{ price.unitPriceCents / 100 | currency: 'BRL' }}
@@ -63,9 +59,7 @@ import { CreditPriceSettingsService } from '../../services/credit-price-settings
               </p>
             }
           } @else {
-            <p class="mt-3 text-lg font-semibold text-warning">
-              Nenhum preço vigente configurado
-            </p>
+            <p class="mt-3 text-lg font-semibold text-warning">Nenhum preço vigente configurado</p>
             <p class="mt-1 text-sm text-muted">
               Os revendedores não poderão comprar créditos até que um preço entre em vigor.
             </p>
@@ -129,9 +123,7 @@ import { CreditPriceSettingsService } from '../../services/credit-price-settings
         </form>
       </section>
 
-      <section
-        class="overflow-hidden rounded-xl border border-border bg-surface"
-      >
+      <section class="overflow-hidden rounded-xl border border-border bg-surface">
         <div class="border-b border-border p-5">
           <h3 class="font-semibold text-foreground">Histórico de valores</h3>
           <p class="mt-1 text-sm text-muted">{{ total() }} vigência(s) registrada(s).</p>

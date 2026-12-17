@@ -189,9 +189,8 @@ type Tab = 'voice-actors' | 'producers';
             type="button"
             role="tab"
             class="min-h-11 rounded-lg px-4 text-sm font-medium transition-colors"
-            [class.bg-white]="tab() === 'voice-actors'"
+            [class.bg-surface]="tab() === 'voice-actors'"
             [class.shadow-sm]="tab() === 'voice-actors'"
-            [class.dark:bg-neutral-800]="tab() === 'voice-actors'"
             [attr.aria-selected]="tab() === 'voice-actors'"
             (click)="setTab('voice-actors')"
           >
@@ -201,9 +200,8 @@ type Tab = 'voice-actors' | 'producers';
             type="button"
             role="tab"
             class="min-h-11 rounded-lg px-4 text-sm font-medium transition-colors"
-            [class.bg-white]="tab() === 'producers'"
+            [class.bg-surface]="tab() === 'producers'"
             [class.shadow-sm]="tab() === 'producers'"
-            [class.dark:bg-neutral-800]="tab() === 'producers'"
             [attr.aria-selected]="tab() === 'producers'"
             (click)="setTab('producers')"
           >
@@ -238,7 +236,7 @@ type Tab = 'voice-actors' | 'producers';
       } @else if (loading()) {
         <div class="space-y-3" aria-label="Carregando profissionais">
           @for (_ of [1, 2, 3, 4, 5]; track $index) {
-            <div class="h-20 animate-pulse rounded-2xl bg-neutral-200/70 dark:bg-neutral-800"></div>
+            <div class="h-20 animate-pulse rounded-2xl bg-border/60"></div>
           }
         </div>
       } @else if (professionals().length === 0) {
@@ -284,8 +282,8 @@ type Tab = 'voice-actors' | 'producers';
                     <span class="inline-flex items-center gap-2"
                       ><span
                         class="size-1.5 rounded-full"
-                        [class.bg-emerald-500]="p.scope === 'PARTICULAR'"
-                        [class.bg-neutral-400]="p.scope === 'GLOBAL'"
+                        [class.bg-success]="p.scope === 'PARTICULAR'"
+                        [class.bg-border-strong]="p.scope === 'GLOBAL'"
                       ></span
                       >{{ p.scope === 'GLOBAL' ? 'Global' : 'Minha revenda' }}</span
                     >
@@ -295,18 +293,12 @@ type Tab = 'voice-actors' | 'producers';
                     <button
                       type="button"
                       class="inline-flex min-h-12 min-w-48 items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors"
-                      [class.border-emerald-200]="isVisible(p)"
-                      [class.bg-emerald-50]="isVisible(p)"
-                      [class.text-emerald-900]="isVisible(p)"
-                      [class.dark:border-emerald-900]="isVisible(p)"
-                      [class.dark:bg-emerald-950/30]="isVisible(p)"
-                      [class.dark:text-emerald-200]="isVisible(p)"
-                      [class.border-neutral-300]="!isVisible(p)"
-                      [class.bg-neutral-100]="!isVisible(p)"
-                      [class.text-neutral-600]="!isVisible(p)"
-                      [class.dark:border-neutral-700]="!isVisible(p)"
-                      [class.dark:bg-neutral-900]="!isVisible(p)"
-                      [class.dark:text-neutral-300]="!isVisible(p)"
+                      [class.border-success/30]="isVisible(p)"
+                      [class.bg-success-subtle]="isVisible(p)"
+                      [class.text-success]="isVisible(p)"
+                      [class.border-border]="!isVisible(p)"
+                      [class.bg-surface-subtle]="!isVisible(p)"
+                      [class.text-muted]="!isVisible(p)"
                       [disabled]="visibilityUpdatingId() === professionalKey(p)"
                       (click)="toggleVisibility(p, !isVisible(p))"
                       [attr.aria-label]="
@@ -383,18 +375,12 @@ type Tab = 'voice-actors' | 'producers';
               <button
                 type="button"
                 class="flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 text-left"
-                [class.border-emerald-200]="isVisible(p)"
-                [class.bg-emerald-50]="isVisible(p)"
-                [class.text-emerald-900]="isVisible(p)"
-                [class.dark:border-emerald-900]="isVisible(p)"
-                [class.dark:bg-emerald-950/30]="isVisible(p)"
-                [class.dark:text-emerald-200]="isVisible(p)"
-                [class.border-neutral-300]="!isVisible(p)"
-                [class.bg-neutral-100]="!isVisible(p)"
-                [class.text-neutral-600]="!isVisible(p)"
-                [class.dark:border-neutral-700]="!isVisible(p)"
-                [class.dark:bg-neutral-900]="!isVisible(p)"
-                [class.dark:text-neutral-300]="!isVisible(p)"
+                [class.border-success/30]="isVisible(p)"
+                [class.bg-success-subtle]="isVisible(p)"
+                [class.text-success]="isVisible(p)"
+                [class.border-border]="!isVisible(p)"
+                [class.bg-surface-subtle]="!isVisible(p)"
+                [class.text-muted]="!isVisible(p)"
                 [disabled]="visibilityUpdatingId() === professionalKey(p)"
                 (click)="toggleVisibility(p, !isVisible(p))"
                 [attr.aria-label]="

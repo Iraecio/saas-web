@@ -72,8 +72,11 @@ const MAX_FILE_BYTES = 100 * 1024 * 1024;
             ></textarea>
           }
           @if (progress() !== null) {
-            <div class="h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
-              <div class="h-full bg-brand transition-all" [style.width.%]="progress()"></div>
+            <div class="h-2 w-full overflow-hidden rounded-full bg-border/60">
+              <div
+                class="h-full bg-brand transition-[width] duration-300 ease-out"
+                [style.width.%]="progress()"
+              ></div>
             </div>
           }
           <div class="flex gap-2">

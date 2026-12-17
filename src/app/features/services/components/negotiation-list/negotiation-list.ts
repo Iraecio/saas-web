@@ -16,7 +16,7 @@ import {
       @for (item of items(); track item.id) {
         <button
           type="button"
-          class="group grid min-h-28 w-full gap-4 rounded-xl bg-surface p-4 text-left ring-1 ring-border transition-shadow duration-200 hover:shadow-md hover:ring-border-strong focus-visible:ring-2 focus-visible:ring-brand md:grid-cols-[minmax(0,1.4fr)_minmax(12rem,1fr)_auto] md:items-center md:p-5"
+          class="group grid min-h-28 w-full gap-4 rounded-xl bg-surface p-4 text-left ring-1 ring-border transition-shadow duration-150 hover:ring-border-strong focus-visible:ring-2 focus-visible:ring-brand md:grid-cols-[minmax(0,1.4fr)_minmax(12rem,1fr)_auto] md:items-center md:p-5"
           (click)="select.emit(item)"
         >
           <span class="flex min-w-0 items-center gap-3">

@@ -4,114 +4,137 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppStateService } from '../../../../core/services/app-state';
 import { AuthService } from '../../../../core/services/auth';
 import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
-import {
-  LucideCircleCheck,
-} from '@lucide/angular';
+import { LucideCircleCheck } from '@lucide/angular';
+import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
 
 @Component({
   selector: 'app-settings-appearance',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, UiCardComponent, LucideCircleCheck],
+  imports: [ReactiveFormsModule, UiCardComponent, UiLoaderComponent, LucideCircleCheck],
   template: `
-    <div class="p-6 space-y-6">
-      <!-- Aparência -->
+    <div class="page-root max-w-3xl space-y-6 p-6">
       <ui-card title="Aparência">
-        <div class="flex items-center justify-between">
-          <div>
+        <div class="flex items-center justify-between gap-4">
+          <div id="theme-label">
             <p class="font-medium text-foreground">Tema escuro</p>
-            <p class="text-sm text-muted">Alterar entre tema claro e escuro.</p>
+            <p class="text-sm text-muted">Alterna entre o tema claro e o escuro neste navegador.</p>
           </div>
-          <button type="button" class="btn-secondary" (click)="appState.toggleTheme()">
-            {{ appState.theme() === 'dark' ? 'Desligar' : 'Ligar' }}
+          <button
+            type="button"
+            role="switch"
+            class="switch"
+            aria-labelledby="theme-label"
+            [attr.aria-checked]="appState.theme() === 'dark'"
+            (click)="appState.toggleTheme()"
+          >
+            <span class="switch__thumb" aria-hidden="true"></span>
           </button>
         </div>
       </ui-card>
 
-      <!-- Alterar senha -->
       <ui-card title="Alterar senha">
-        <form [formGroup]="form" (ngSubmit)="changePassword()" class="space-y-4 max-w-sm">
+        <form
+          [formGroup]="form"
+          (ngSubmit)="changePassword()"
+          class="max-w-sm space-y-4"
+          novalidate
+        >
           <div>
-            <label class="mb-1 block text-sm font-medium text-foreground">
-              Senha atual
-            </label>
+            <label for="pwd-current" class="form-label">Senha atual</label>
             <input
+              id="pwd-current"
               [type]="showPwd() ? 'text' : 'password'"
               formControlName="currentPassword"
-              class="form-input w-full"
-              placeholder="••••••••"
+              class="form-input"
               autocomplete="current-password"
             />
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-foreground">
-              Nova senha
-            </label>
+            <label for="pwd-new" class="form-label">Nova senha</label>
             <input
+              id="pwd-new"
               [type]="showPwd() ? 'text' : 'password'"
               formControlName="newPassword"
-              class="form-input w-full"
-              placeholder="Mínimo 8 caracteres"
+              class="form-input"
               autocomplete="new-password"
+              aria-describedby="pwd-new-hint"
             />
-            @if (form.get('newPassword')?.invalid && form.get('newPassword')?.touched) {
-              <p class="mt-1 text-xs text-danger">Mínimo 8 caracteres</p>
+            @if (form.controls.newPassword.invalid && form.controls.newPassword.touched) {
+              <p id="pwd-new-hint" class="form-error">Use pelo menos 8 caracteres.</p>
+            } @else {
+              <p id="pwd-new-hint" class="form-hint">Mínimo de 8 caracteres.</p>
             }
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-foreground">
-              Confirmar nova senha
-            </label>
+            <label for="pwd-confirm" class="form-label">Confirmar nova senha</label>
             <input
+              id="pwd-confirm"
               [type]="showPwd() ? 'text' : 'password'"
               formControlName="confirmNewPassword"
-              class="form-input w-full"
-              placeholder="Repita a nova senha"
+              class="form-input"
               autocomplete="new-password"
             />
-            @if (form.errors?.['mismatch'] && form.get('confirmNewPassword')?.touched) {
-              <p class="mt-1 text-xs text-danger">As senhas não coincidem</p>
+            @if (form.errors?.['mismatch'] && form.controls.confirmNewPassword.touched) {
+              <p class="form-error">As senhas não coincidem.</p>
             }
           </div>
 
-          <label class="flex items-center gap-2 cursor-pointer select-none">
+          <div>
+            <label for="password-change-code" class="form-label">
+              Código MFA <span class="font-normal text-muted">(se ativado)</span>
+            </label>
+            <input
+              id="password-change-code"
+              class="form-input w-36 tabular-nums tracking-[0.2em]"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              formControlName="code"
+            />
+            @if (form.controls.code.invalid && form.controls.code.touched) {
+              <p class="form-error">O código tem 6 dígitos.</p>
+            }
+          </div>
+
+          <label class="flex cursor-pointer items-center gap-2 select-none">
             <input
               type="checkbox"
+              class="size-4"
+              [checked]="showPwd()"
               (change)="showPwd.set($any($event.target).checked)"
-              class="h-4 w-4 rounded border-border accent-brand"
             />
             <span class="text-sm text-muted">Mostrar senhas</span>
           </label>
 
           @if (pwdError()) {
-            <div
-              class="rounded-lg border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger"
-            >
-              {{ pwdError() }}
-            </div>
+            <p class="alert alert-danger" role="alert">{{ pwdError() }}</p>
           }
           @if (pwdSuccess()) {
             <p class="alert alert-success" role="status">
-<svg lucideCircleCheck class="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true"></svg>
-<span>Senha alterada. Faça login novamente.</span>
-</p>
+              <svg
+                lucideCircleCheck
+                class="mt-0.5 size-4 shrink-0 text-success"
+                aria-hidden="true"
+              ></svg>
+              <span>Senha alterada. Você vai precisar entrar de novo.</span>
+            </p>
           }
 
-          <div class="flex justify-end">
-            <div>
-              <label for="password-change-code" class="form-label">Código MFA (se ativado)</label>
-              <input
-                id="password-change-code"
-                class="form-input"
-                inputmode="numeric"
-                autocomplete="one-time-code"
-                maxlength="6"
-                formControlName="code"
-              />
-            </div>
-            <button type="submit" class="btn-primary" [disabled]="form.invalid || pwdLoading()">
-              {{ pwdLoading() ? 'Salvando...' : 'Alterar senha' }}
+          <div class="flex justify-end border-t border-border pt-4">
+            <button
+              type="submit"
+              class="btn-primary"
+              [disabled]="pwdLoading()"
+              [attr.aria-busy]="pwdLoading() || null"
+            >
+              @if (pwdLoading()) {
+                <ui-loader size="sm" />
+                Salvando…
+              } @else {
+                Alterar senha
+              }
             </button>
           </div>
         </form>
@@ -146,7 +169,21 @@ export class SettingsAppearanceComponent {
   );
 
   changePassword(): void {
-    if (this.form.invalid) return;
+    if (this.pwdLoading()) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      const first = (
+        ['currentPassword', 'newPassword', 'confirmNewPassword', 'code'] as const
+      ).find((name) => this.form.controls[name].invalid);
+      const ids = {
+        currentPassword: 'pwd-current',
+        newPassword: 'pwd-new',
+        confirmNewPassword: 'pwd-confirm',
+        code: 'password-change-code',
+      };
+      document.getElementById(first ? ids[first] : 'pwd-confirm')?.focus();
+      return;
+    }
     const { currentPassword, newPassword, confirmNewPassword, code } = this.form.getRawValue();
     this.pwdLoading.set(true);
     this.pwdError.set(null);

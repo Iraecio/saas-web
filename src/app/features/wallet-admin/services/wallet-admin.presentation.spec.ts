@@ -7,7 +7,7 @@ import {
 
 describe('wallet admin presentation', () => {
   it('uses human labels instead of raw roles', () => {
-    expect(walletRoleLabel('RESELLER_MANAGER')).toBe('Gestor de revenda');
+    expect(walletRoleLabel('RESELLER_MANAGER')).toBe('Gerente de revenda');
     expect(walletRoleLabel('VOICE_ACTOR')).toBe('Locutor');
   });
 

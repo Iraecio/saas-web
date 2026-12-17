@@ -100,7 +100,7 @@ const BRAZILIAN_BANKS = [
             </div>
             <button
               type="button"
-              class="mt-5 inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-surface px-4 text-sm font-semibold text-foreground transition duration-200 hover:-translate-y-0.5 hover:bg-surface-subtle active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              class="mt-5 inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-surface px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               [disabled]="loading() || busy()"
               (click)="openCreate()"
             >
@@ -131,9 +131,7 @@ const BRAZILIAN_BANKS = [
         }
 
         @if (false) {
-          <section
-            class="rounded-xl border border-border bg-surface p-5"
-          >
+          <section class="rounded-xl border border-border bg-surface p-5">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h3 class="font-semibold text-foreground">Modalidades globais</h3>
@@ -177,15 +175,11 @@ const BRAZILIAN_BANKS = [
                   Nome exibido
                   <input class="form-input mt-1 w-full" formControlName="displayName" />
                 </label>
-                <label
-                  class="flex items-center gap-2 text-sm text-foreground"
-                >
+                <label class="flex items-center gap-2 text-sm text-foreground">
                   <input type="checkbox" formControlName="platformEnabled" />
                   Disponível para a plataforma
                 </label>
-                <label
-                  class="flex items-center gap-2 text-sm text-foreground"
-                >
+                <label class="flex items-center gap-2 text-sm text-foreground">
                   <input type="checkbox" formControlName="resellerEnabled" />
                   Revendas podem configurar
                 </label>
@@ -289,7 +283,7 @@ const BRAZILIAN_BANKS = [
                     @for (policy of eligiblePolicies(); track policy.id) {
                       <button
                         type="button"
-                        class="group flex min-h-28 items-start gap-3 rounded-xl border p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md active:translate-y-0"
+                        class="group flex min-h-28 items-start gap-3 rounded-xl border p-4 text-left transition-colors duration-150 hover:border-brand/40"
                         [class.border-brand]="
                           configurationForm.controls.policyId.value === policy.id
                         "
@@ -298,7 +292,7 @@ const BRAZILIAN_BANKS = [
                         [class.ring-brand/15]="
                           configurationForm.controls.policyId.value === policy.id
                         "
-                        [class.border-neutral-200]="
+                        [class.border-border]="
                           configurationForm.controls.policyId.value !== policy.id
                         "
                         [disabled]="!!editing()"
@@ -326,9 +320,7 @@ const BRAZILIAN_BANKS = [
                 @if (selectedProvider() === 'PIX_MANUAL') {
                   <section class="rounded-xl bg-brand/5 p-5 ring-1 ring-brand/15">
                     <div class="mb-5">
-                      <h4 class="font-semibold text-foreground">
-                        Dados da chave PIX
-                      </h4>
+                      <h4 class="font-semibold text-foreground">Dados da chave PIX</h4>
                       <p class="text-sm text-muted">
                         O pagador verá estes dados e enviará o comprovante para análise.
                       </p>
@@ -351,9 +343,7 @@ const BRAZILIAN_BANKS = [
                 ) {
                   <section class="rounded-xl bg-brand/5 p-5 ring-1 ring-brand/15">
                     <div class="mb-5">
-                      <h4 class="font-semibold text-foreground">
-                        Dados bancários
-                      </h4>
+                      <h4 class="font-semibold text-foreground">Dados bancários</h4>
                       <p class="text-sm text-muted">
                         Escolha o banco e informe a conta. Você pode cadastrar quantas contas
                         precisar.
@@ -405,9 +395,7 @@ const BRAZILIAN_BANKS = [
                   <section class="rounded-xl bg-brand/5 p-5 ring-1 ring-brand/15">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
-                        <h4 class="font-semibold text-foreground">
-                          Integração Mercado Pago
-                        </h4>
+                        <h4 class="font-semibold text-foreground">Integração Mercado Pago</h4>
                         <p class="max-w-2xl text-sm text-muted">
                           Informe as credenciais de produção da conta que receberá os pagamentos.
                         </p>
@@ -477,10 +465,7 @@ const BRAZILIAN_BANKS = [
                 }
 
                 @if (formError()) {
-                  <p
-                    role="alert"
-                    class="rounded-lg bg-danger-subtle px-4 py-3 text-sm text-danger"
-                  >
+                  <p role="alert" class="rounded-lg bg-danger-subtle px-4 py-3 text-sm text-danger">
                     {{ formError() }}
                   </p>
                 }
@@ -525,7 +510,7 @@ const BRAZILIAN_BANKS = [
             <div class="mt-4 grid gap-4 lg:grid-cols-2">
               @for (configuration of configurations(); track configuration.id) {
                 <article
-                  class="group relative overflow-hidden rounded-2xl bg-surface p-5 shadow-[0_16px_48px_-38px_rgba(15,23,42,0.65)] ring-1 ring-border transition duration-200 hover:-translate-y-0.5 hover:ring-border-strong sm:p-6"
+                  class="group relative overflow-hidden rounded-2xl bg-surface p-5 shadow-[0_16px_48px_-38px_rgba(15,23,42,0.65)] ring-1 ring-border transition-shadow duration-150 hover:ring-border-strong sm:p-6"
                 >
                   <div
                     class="absolute inset-y-0 left-0 w-1 bg-brand/70 opacity-0 transition-opacity group-hover:opacity-100"
@@ -569,9 +554,7 @@ const BRAZILIAN_BANKS = [
                     </div>
                   </dl>
 
-                  <div
-                    class="mt-5 flex flex-wrap gap-2 border-t border-border pt-4"
-                  >
+                  <div class="mt-5 flex flex-wrap gap-2 border-t border-border pt-4">
                     <button
                       type="button"
                       class="btn-secondary"
@@ -672,9 +655,7 @@ const BRAZILIAN_BANKS = [
                 <div
                   class="rounded-2xl bg-surface px-6 py-14 text-center ring-1 ring-dashed ring-border-strong lg:col-span-2"
                 >
-                  <p class="font-medium text-foreground">
-                    Nenhum meio configurado
-                  </p>
+                  <p class="font-medium text-foreground">Nenhum meio configurado</p>
                   <p class="mt-1 text-sm text-muted">
                     Crie o primeiro meio para começar a receber pagamentos.
                   </p>

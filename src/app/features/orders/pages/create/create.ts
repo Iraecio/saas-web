@@ -249,9 +249,7 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
 
       <!-- Indicador de carteira/crédito -->
       @if (selectedService(); as svc) {
-        <div
-          class="rounded-lg border border-brand/30 bg-brand-subtle p-4 text-brand"
-        >
+        <div class="rounded-lg border border-brand/30 bg-brand-subtle p-4 text-brand">
           <p class="text-xs font-semibold uppercase tracking-wide">Créditos do serviço</p>
           <p class="mt-1 text-lg font-bold">{{ svc.creditCost | number }} créditos</p>
           <p class="mt-1 text-sm">
@@ -388,8 +386,11 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
       }
 
       @if (uploadProgress() !== null) {
-        <div class="h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
-          <div class="h-full bg-brand transition-all" [style.width.%]="uploadProgress()"></div>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-border/60">
+          <div
+            class="h-full bg-brand transition-[width] duration-300 ease-out"
+            [style.width.%]="uploadProgress()"
+          ></div>
         </div>
       }
 
@@ -593,7 +594,9 @@ export class OrderCreatePage {
     const duration = this.estimatedDurationSeconds();
     const service = this.voiceRanges()
       .filter((item) => duration <= item.maxDurationSeconds)
-      .sort((a, b) => a.maxDurationSeconds - b.maxDurationSeconds || a.creditCost - b.creditCost)[0];
+      .sort(
+        (a, b) => a.maxDurationSeconds - b.maxDurationSeconds || a.creditCost - b.creditCost,
+      )[0];
 
     this.selectedServiceId.set(service?.id ?? '');
   }

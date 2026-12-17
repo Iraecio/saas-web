@@ -161,7 +161,7 @@ const APPLICANT_MENU: MenuItem[] = [
               <span class="truncate text-sm">{{ item.label }}</span>
               @if (item.badge) {
                 <span
-                  class="ml-auto rounded-sm bg-danger px-1.5 py-0.5 text-[10px] font-semibold text-white"
+                  class="ml-auto rounded-sm bg-danger px-1.5 py-0.5 text-[10px] font-semibold text-surface"
                 >
                   {{ item.badge }}
                 </span>

@@ -57,9 +57,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
           [attr.aria-expanded]="filtersOpen()"
         >
           Filtros
-          <span class="ml-1 rounded bg-neutral-200 px-1.5 text-xs dark:bg-neutral-700">{{
-            activeFilterCount()
-          }}</span>
+          <span class="badge ml-1">{{ activeFilterCount() }}</span>
         </button>
       </header>
 
@@ -77,7 +75,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
       } @else if (loading()) {
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Carregando resumo">
           @for (_ of [1, 2, 3, 4, 5]; track $index) {
-            <div class="h-24 animate-pulse rounded-2xl bg-neutral-200/70 dark:bg-neutral-800"></div>
+            <div class="h-24 animate-pulse rounded-2xl bg-border/60"></div>
           }
         </div>
       }
@@ -130,9 +128,7 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
             <div class="space-y-2" aria-live="polite">
               <span class="sr-only">Carregando profissionais</span>
               @for (_ of [1, 2, 3, 4, 5, 6]; track $index) {
-                <div
-                  class="h-[76px] animate-pulse rounded-xl bg-neutral-200/70 dark:bg-neutral-800"
-                ></div>
+                <div class="h-[76px] animate-pulse rounded-xl bg-border/60"></div>
               }
             </div>
           } @else if (page()?.items?.length === 0) {
@@ -186,11 +182,11 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
                       <td class="px-4 py-4">
                         <span
                           class="inline-flex items-center gap-1.5 font-medium"
-                          [class.text-red-700]="item.accountStatus === 'BLOCKED'"
+                          [class.text-danger]="item.accountStatus === 'BLOCKED'"
                           ><span
                             class="size-1.5 rounded-full"
-                            [class.bg-emerald-500]="item.accountStatus === 'ACTIVE'"
-                            [class.bg-red-500]="item.accountStatus === 'BLOCKED'"
+                            [class.bg-success]="item.accountStatus === 'ACTIVE'"
+                            [class.bg-danger]="item.accountStatus === 'BLOCKED'"
                           ></span
                           >{{ item.accountStatus === 'ACTIVE' ? 'Ativa' : 'Bloqueada' }}</span
                         >
@@ -236,8 +232,8 @@ const DEFAULT_FILTERS: ProfessionalAdminFilters = {
                     </div>
                     <span
                       class="text-xs font-medium"
-                      [class.text-emerald-700]="item.accountStatus === 'ACTIVE'"
-                      [class.text-red-600]="item.accountStatus === 'BLOCKED'"
+                      [class.text-success]="item.accountStatus === 'ACTIVE'"
+                      [class.text-danger]="item.accountStatus === 'BLOCKED'"
                       >{{ item.accountStatus === 'ACTIVE' ? 'Ativa' : 'Bloqueada' }}</span
                     >
                   </div>

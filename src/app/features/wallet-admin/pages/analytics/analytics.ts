@@ -50,45 +50,35 @@ import { WalletAnalytics } from '../../../../core/models/wallet.model';
       } @else if (analytics()) {
         <!-- Cards de resumo -->
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-          <div
-            class="bg-surface rounded-xl border border-border p-5"
-          >
+          <div class="bg-surface rounded-xl border border-border p-5">
             <p class="text-xs text-muted mb-1">Total Emitido</p>
             <p class="text-2xl font-bold text-success">
               {{ analytics()!.totalIssued | number }}
             </p>
           </div>
 
-          <div
-            class="bg-surface rounded-xl border border-border p-5"
-          >
+          <div class="bg-surface rounded-xl border border-border p-5">
             <p class="text-xs text-muted mb-1">Total Gasto</p>
             <p class="text-2xl font-bold text-brand">
               {{ analytics()!.totalSpent | number }}
             </p>
           </div>
 
-          <div
-            class="bg-surface rounded-xl border border-border p-5"
-          >
+          <div class="bg-surface rounded-xl border border-border p-5">
             <p class="text-xs text-muted mb-1">Total Reembolsos</p>
             <p class="text-2xl font-bold text-warning">
               {{ analytics()!.totalRefunded | number }}
             </p>
           </div>
 
-          <div
-            class="bg-surface rounded-xl border border-border p-5"
-          >
+          <div class="bg-surface rounded-xl border border-border p-5">
             <p class="text-xs text-muted mb-1">Total Expirado</p>
             <p class="text-2xl font-bold text-danger">
               {{ analytics()!.totalExpired | number }}
             </p>
           </div>
 
-          <div
-            class="bg-surface rounded-xl border border-border p-5 col-span-2 md:col-span-1"
-          >
+          <div class="bg-surface rounded-xl border border-border p-5 col-span-2 md:col-span-1">
             <p class="text-xs text-muted mb-1">Percentual consumido</p>
             <p class="text-2xl font-bold text-foreground">
               {{
@@ -98,9 +88,9 @@ import { WalletAnalytics } from '../../../../core/models/wallet.model';
               }}%
             </p>
             <!-- Barra de progresso -->
-            <div class="mt-2 bg-neutral-200 dark:bg-neutral-700 rounded-full h-2">
+            <div class="mt-2 bg-border/60 rounded-full h-2">
               <div
-                class="bg-success h-2 rounded-full transition-all"
+                class="h-2 rounded-full bg-success transition-[width] duration-300 ease-out"
                 [style.width.%]="
                   analytics()!.totalIssued
                     ? (analytics()!.totalSpent / analytics()!.totalIssued) * 100
@@ -114,9 +104,7 @@ import { WalletAnalytics } from '../../../../core/models/wallet.model';
         <!-- Período analisado -->
         <p class="text-xs text-muted text-center">Período selecionado nos filtros acima.</p>
       } @else {
-        <p class="text-muted text-sm text-center py-8">
-          Selecione um período para ver os dados.
-        </p>
+        <p class="text-muted text-sm text-center py-8">Selecione um período para ver os dados.</p>
       }
     </div>
   `,

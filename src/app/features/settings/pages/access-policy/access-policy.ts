@@ -218,10 +218,10 @@ export class AccessPolicyPage {
     { id: 'CLIENT', label: 'Cliente' },
     { id: 'VOICE_ACTOR', label: 'Locutor' },
     { id: 'PRODUCER', label: 'Produtor' },
-    { id: 'RESELLER', label: 'Revenda' },
+    { id: 'RESELLER', label: 'Revendedor' },
     { id: 'RESELLER_MANAGER', label: 'Gerente de revenda' },
     { id: 'ADMIN', label: 'Administrador' },
-    { id: 'SUPER_ADMIN', label: 'Super Admin' },
+    { id: 'SUPER_ADMIN', label: 'Superadmin' },
   ];
 
   protected readonly target = signal(this.platformAdmin() ? 'CLIENT' : '');

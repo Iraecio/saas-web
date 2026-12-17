@@ -31,16 +31,7 @@ import { UiDialogService } from '../../../../shared/ui/dialog/dialog';
 import { ResellerService } from '../../../resellers/services/reseller';
 import { UserListItem } from '../../models/user.model';
 import { UserService } from '../../services/user';
-
-const ROLE_LABELS: Record<UserRole, string> = {
-  SUPER_ADMIN: 'Super admin',
-  ADMIN: 'Administrador',
-  RESELLER: 'Revendedor',
-  RESELLER_MANAGER: 'Gerente de revenda',
-  VOICE_ACTOR: 'Locutor',
-  PRODUCER: 'Produtor',
-  CLIENT: 'Cliente',
-};
+import { ROLE_LABELS } from '../../../../core/models/user-role-presentation';
 
 @Component({
   selector: 'app-users-list',

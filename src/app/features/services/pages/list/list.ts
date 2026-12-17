@@ -96,10 +96,7 @@ import { ProfessionalRole, Service } from '../../../../core/models/service.model
                         >Ativo</span
                       >
                     } @else {
-                      <span
-                        class="inline-flex rounded-full bg-neutral-200 px-2 py-0.5 text-xs text-muted dark:bg-neutral-800"
-                        >Inativo</span
-                      >
+                      <span class="badge">Inativo</span>
                     }
                   </td>
                   <td class="px-4 py-3 text-right whitespace-nowrap">

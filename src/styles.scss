@@ -437,6 +437,33 @@
     box-shadow: var(--ui-shadow-sm);
   }
 
+  /* Interruptor (role="switch" + aria-checked): liga/desliga com efeito imediato */
+  .switch {
+    @apply relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-border-strong/60;
+    transition: background-color var(--ui-dur-hover) ease;
+  }
+
+  .switch[aria-checked='true'] {
+    @apply bg-brand;
+  }
+
+  .switch__thumb {
+    @apply ml-0.5 size-5 rounded-full bg-surface;
+    box-shadow: var(--ui-shadow-sm);
+    transition: transform var(--ui-dur-hover) var(--ui-ease-out);
+  }
+
+  .switch[aria-checked='true'] .switch__thumb {
+    transform: translateX(1.25rem);
+  }
+
+  /* Área de toque de 44px sem aumentar o desenho */
+  .switch::before {
+    content: '';
+    position: absolute;
+    inset: -0.625rem -0.25rem;
+  }
+
   /* Superfícies */
   .card {
     @apply rounded-lg border border-border bg-surface p-5;

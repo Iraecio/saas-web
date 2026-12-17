@@ -24,20 +24,24 @@ import { OrderTimelineComponent } from '../../components/order-timeline/order-ti
 import { buildActionContext } from '../../components/order-actions/order-actions.logic';
 import { DeliverDto, Order, OrderStatusHistoryEntry } from '../../../../core/models/order.model';
 import { OrderPronunciation } from '../../../../core/models/pronunciation.model';
-import {
-  LucideArrowLeft,
-} from '@lucide/angular';
+import { LucideArrowLeft } from '@lucide/angular';
 
 @Component({
   selector: 'app-order-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, DecimalPipe, OrderActionsComponent, AudioDeliveryComponent, OrderTimelineComponent, LucideArrowLeft],
+  imports: [
+    RouterLink,
+    DatePipe,
+    DecimalPipe,
+    OrderActionsComponent,
+    AudioDeliveryComponent,
+    OrderTimelineComponent,
+    LucideArrowLeft,
+  ],
   template: `
     <div class="p-6 max-w-3xl mx-auto space-y-6">
       <header class="flex items-center justify-between">
-        <a
-          routerLink="/admin/orders"
-          class="back-link"
+        <a routerLink="/admin/orders" class="back-link"
           ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Pedidos</a
         >
       </header>
@@ -55,8 +59,8 @@ import {
               <button
                 type="button"
                 class="rounded-lg border px-3 py-2 text-sm"
-                [class.border-blue-600]="selectedItemId() === item.id"
-                [class.bg-blue-50]="selectedItemId() === item.id"
+                [class.border-brand]="selectedItemId() === item.id"
+                [class.bg-brand-subtle]="selectedItemId() === item.id"
                 (click)="selectItem(item.id)"
               >
                 Item {{ index + 1 }} · {{ item.itemType === 'VOICE' ? 'Locução' : 'Produção' }} ·
@@ -65,9 +69,7 @@ import {
             }
           </nav>
         }
-        <section
-          class="rounded-xl border border-border bg-surface p-6"
-        >
+        <section class="rounded-xl border border-border bg-surface p-6">
           <div class="flex items-center justify-between">
             <h1 class="text-2xl font-bold text-foreground">
               {{ selectedItem()?.itemType === 'VOICE' ? 'Locução' : 'Produção' }}
@@ -106,9 +108,7 @@ import {
 
         <!-- Briefing atual -->
         @if (selectedItem()?.currentBrief; as b) {
-          <section
-            class="rounded-xl border border-border bg-surface p-6"
-          >
+          <section class="rounded-xl border border-border bg-surface p-6">
             <h2 class="mb-2 text-lg font-semibold">Briefing (v{{ b.versionNumber }})</h2>
             <p class="whitespace-pre-wrap text-sm text-foreground">
               {{ b.briefingText }}
@@ -127,9 +127,7 @@ import {
           </section>
         }
 
-        <section
-          class="rounded-xl border border-border bg-surface p-6"
-        >
+        <section class="rounded-xl border border-border bg-surface p-6">
           <h2 class="mb-3 text-lg font-semibold">Pronúncias</h2>
           @if (loadingPronunciations()) {
             <p class="text-sm text-muted">Carregando orientações...</p>
@@ -138,9 +136,7 @@ import {
           } @else {
             <div class="space-y-3">
               @for (instruction of pronunciations(); track instruction.id) {
-                <div
-                  class="flex items-center gap-3 rounded-lg bg-surface-subtle p-3"
-                >
+                <div class="flex items-center gap-3 rounded-lg bg-surface-subtle p-3">
                   <div class="min-w-0 flex-1">
                     <strong>{{ instruction.currentVersion.term }}</strong>
                     <p class="text-sm text-muted">
@@ -163,9 +159,7 @@ import {
         </section>
 
         <!-- Entrega / re-entrega -->
-        <section
-          class="rounded-xl border border-border bg-surface p-6"
-        >
+        <section class="rounded-xl border border-border bg-surface p-6">
           <h2 class="mb-2 text-lg font-semibold">Entrega</h2>
           <app-audio-delivery
             [current]="$safeNavigationMigration(selectedItem()?.currentDelivery)"
@@ -180,9 +174,7 @@ import {
 
         <!-- Reenvio de briefing (cliente, AWAITING_BRIEF) -->
         @if (showBriefUpdate()) {
-          <section
-            class="space-y-2 rounded-xl border border-border bg-surface p-6"
-          >
+          <section class="space-y-2 rounded-xl border border-border bg-surface p-6">
             <h2 class="text-lg font-semibold">Reenviar briefing</h2>
             <textarea
               class="form-input"
@@ -198,11 +190,9 @@ import {
               (change)="onBriefFile($any($event.target).files)"
             />
             @if (uploadProgress() !== null) {
-              <div
-                class="h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800"
-              >
+              <div class="h-2 w-full overflow-hidden rounded-full bg-border/60">
                 <div
-                  class="h-full bg-brand transition-all"
+                  class="h-full bg-brand transition-[width] duration-300 ease-out"
                   [style.width.%]="uploadProgress()"
                 ></div>
               </div>
@@ -224,9 +214,7 @@ import {
         }
 
         <!-- Ações -->
-        <section
-          class="rounded-xl border border-border bg-surface p-6"
-        >
+        <section class="rounded-xl border border-border bg-surface p-6">
           <h2 class="mb-3 text-lg font-semibold">Ações</h2>
           <app-order-actions
             [context]="actionContext()!"
@@ -237,9 +225,7 @@ import {
         </section>
 
         <!-- Histórico -->
-        <section
-          class="rounded-xl border border-border bg-surface p-6"
-        >
+        <section class="rounded-xl border border-border bg-surface p-6">
           <h2 class="mb-3 text-lg font-semibold">Histórico</h2>
           <app-order-timeline [entries]="history()" />
         </section>

@@ -86,7 +86,7 @@ import { WalletService } from '../../services/wallet';
         <section class="wallet-hero min-h-64 animate-pulse" aria-label="Carregando saldo"></section>
         <section class="grid gap-4 sm:grid-cols-3">
           @for (item of [1, 2, 3]; track item) {
-            <div class="h-28 animate-pulse rounded-2xl bg-neutral-200 dark:bg-neutral-800"></div>
+            <div class="h-28 animate-pulse rounded-2xl bg-border/60"></div>
           }
         </section>
       } @else if (wallet(); as currentWallet) {
@@ -200,10 +200,10 @@ import { WalletService } from '../../services/wallet';
             <div class="space-y-4 p-6" aria-label="Carregando notificações">
               @for (item of [1, 2, 3]; track item) {
                 <div class="flex animate-pulse gap-3">
-                  <div class="size-10 rounded-xl bg-neutral-200 dark:bg-neutral-800"></div>
+                  <div class="size-10 rounded-xl bg-border/60"></div>
                   <div class="flex-1 space-y-2 py-1">
-                    <div class="h-3 w-4/5 rounded bg-neutral-200 dark:bg-neutral-800"></div>
-                    <div class="h-2.5 w-1/3 rounded bg-neutral-200 dark:bg-neutral-800"></div>
+                    <div class="h-3 w-4/5 rounded bg-border/60"></div>
+                    <div class="h-2.5 w-1/3 rounded bg-border/60"></div>
                   </div>
                 </div>
               }

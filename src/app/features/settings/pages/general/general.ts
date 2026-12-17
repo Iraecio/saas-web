@@ -18,14 +18,14 @@ import { AppStateService } from '../../../../core/services/app-state';
         >
           <a
             routerLink="geral"
-            routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-foreground font-semibold"
+            routerLinkActive="border-b-2 border-brand text-foreground font-semibold"
             class="px-4 pb-3 text-sm text-muted transition-colors hover:text-foreground"
           >
             Geral
           </a>
           <a
             routerLink="perfil"
-            routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-foreground font-semibold"
+            routerLinkActive="border-b-2 border-brand text-foreground font-semibold"
             class="px-4 pb-3 text-sm text-muted transition-colors hover:text-foreground"
           >
             Meu Perfil
@@ -40,7 +40,7 @@ import { AppStateService } from '../../../../core/services/app-state';
           @if (appState.userRole() === 'CLIENT') {
             <a
               routerLink="pronuncias"
-              routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-foreground font-semibold"
+              routerLinkActive="border-b-2 border-brand text-foreground font-semibold"
               class="shrink-0 px-4 pb-3 text-sm text-muted transition-colors hover:text-foreground"
             >
               Pronúncias
@@ -53,7 +53,7 @@ import { AppStateService } from '../../../../core/services/app-state';
           ) {
             <a
               routerLink="pagamento"
-              routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-foreground font-semibold"
+              routerLinkActive="border-b-2 border-brand text-foreground font-semibold"
               class="px-4 pb-3 text-sm text-muted transition-colors hover:text-foreground"
             >
               Pagamentos
@@ -69,18 +69,22 @@ import { AppStateService } from '../../../../core/services/app-state';
             </a>
           }
           @if (appState.userRole() === 'SUPER_ADMIN') {
-            <a routerLink="cadastro" routerLinkActive="border-b-2 border-brand font-semibold"
-              class="shrink-0 px-4 pb-3 text-sm text-muted hover:text-brand">Revenda padrão</a>
+            <a
+              routerLink="cadastro"
+              routerLinkActive="border-b-2 border-brand font-semibold"
+              class="shrink-0 px-4 pb-3 text-sm text-muted hover:text-brand"
+              >Revenda padrão</a
+            >
             <a
               routerLink="valor-creditos"
-              routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-foreground font-semibold"
+              routerLinkActive="border-b-2 border-brand text-foreground font-semibold"
               class="shrink-0 px-4 pb-3 text-sm text-muted transition-colors hover:text-foreground"
             >
               Valor dos créditos
             </a>
             <a
               routerLink="renegociacao"
-              routerLinkActive="border-b-2 border-neutral-900 dark:border-white text-foreground font-semibold"
+              routerLinkActive="border-b-2 border-brand text-foreground font-semibold"
               class="shrink-0 px-4 pb-3 text-sm text-muted transition-colors hover:text-foreground"
             >
               Renegociação

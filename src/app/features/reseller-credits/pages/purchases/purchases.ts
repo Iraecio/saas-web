@@ -316,7 +316,7 @@ import {
             >
               @if (purchaseLoading()) {
                 <span
-                  class="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent align-middle"
+                  class="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent align-middle"
                 ></span
                 >Iniciando pagamento…
               } @else {
@@ -332,7 +332,7 @@ import {
 
       @if (transaction(); as payment) {
         <section
-          class="rounded-2xl border border-primary-200 bg-surface p-4 shadow-sm dark:border-primary-900 sm:p-6"
+          class="rounded-xl border border-brand/30 bg-surface p-4 shadow-[var(--ui-shadow-card)] sm:p-6"
         >
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -527,7 +527,7 @@ import {
                         Responder
                       </button>
                     } @else {
-                      <div class="mt-3 border-t pt-3 dark:border-neutral-700">
+                      <div class="mt-3 border-t border-border pt-3">
                         <textarea
                           class="form-input min-h-20 w-full"
                           [ngModel]="messageDraft()"

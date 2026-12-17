@@ -210,9 +210,7 @@ import { UiDialogService } from '../../../../shared/ui/dialog/dialog';
         } @else {
           <div class="grid gap-4 md:grid-cols-2">
             @for (item of items(); track item.id) {
-              <article
-                class="rounded-xl border border-border bg-surface p-5 shadow-sm transition-shadow hover:shadow-md"
-              >
+              <article class="rounded-xl border border-border bg-surface p-5">
                 <div class="flex items-start justify-between gap-4">
                   <div class="flex min-w-0 items-start gap-3">
                     <span

@@ -27,7 +27,7 @@ import { LucideArrowDownLeft, LucideArrowUpRight } from '@lucide/angular';
     <div class="min-h-full space-y-6 bg-surface-subtle p-4 text-foreground sm:p-6">
       <header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-primary-600">
+          <p class="text-xs font-semibold uppercase tracking-wider text-brand">
             Gestão de créditos
           </p>
           <h1 class="mt-1 text-2xl font-bold sm:text-3xl">Estoque</h1>
@@ -63,20 +63,18 @@ import { LucideArrowDownLeft, LucideArrowUpRight } from '@lucide/angular';
 
       @if (loading() && !data()) {
         <div aria-live="polite" class="space-y-5">
-          <div
-            class="flex items-center gap-3 rounded-xl border border-primary-200 bg-primary-50 p-4 text-sm text-primary-700 dark:border-primary-900 dark:bg-primary-950/30 dark:text-primary-300"
-          >
+          <div class="alert alert-info items-center">
             <span
-              class="h-5 w-5 animate-spin rounded-full border-2 border-primary-600 border-t-transparent"
+              class="h-5 w-5 animate-spin rounded-full border-2 border-brand border-t-transparent"
             ></span>
             Carregando o painel de estoque…
           </div>
           <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             @for (item of [1, 2, 3, 4]; track item) {
-              <div class="h-28 animate-pulse rounded-xl bg-neutral-200 dark:bg-neutral-800"></div>
+              <div class="h-28 animate-pulse rounded-xl bg-border/60"></div>
             }
           </div>
-          <div class="h-80 animate-pulse rounded-xl bg-neutral-200 dark:bg-neutral-800"></div>
+          <div class="h-80 animate-pulse rounded-xl bg-border/60"></div>
         </div>
       } @else if (data(); as view) {
         <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -138,9 +136,9 @@ import { LucideArrowDownLeft, LucideArrowUpRight } from '@lucide/angular';
             <button
               type="button"
               class="px-5 py-3 text-sm font-semibold"
-              [class.text-primary-600]="tab() === 'history'"
+              [class.text-brand]="tab() === 'history'"
               [class.border-b-2]="tab() === 'history'"
-              [class.border-primary-600]="tab() === 'history'"
+              [class.border-brand]="tab() === 'history'"
               (click)="tab.set('history')"
             >
               Movimentações
@@ -148,9 +146,9 @@ import { LucideArrowDownLeft, LucideArrowUpRight } from '@lucide/angular';
             <button
               type="button"
               class="px-5 py-3 text-sm font-semibold"
-              [class.text-primary-600]="tab() === 'lots'"
+              [class.text-brand]="tab() === 'lots'"
               [class.border-b-2]="tab() === 'lots'"
-              [class.border-primary-600]="tab() === 'lots'"
+              [class.border-brand]="tab() === 'lots'"
               (click)="tab.set('lots')"
             >
               Lotes ({{ view.lots.length }})
@@ -208,7 +206,7 @@ import { LucideArrowDownLeft, LucideArrowUpRight } from '@lucide/angular';
                 class="flex items-center justify-center gap-3 border-b border-border p-4 text-sm text-muted"
               >
                 <span
-                  class="h-4 w-4 animate-spin rounded-full border-2 border-primary-600 border-t-transparent"
+                  class="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent"
                 ></span
                 >Atualizando movimentações…
               </div>
@@ -256,10 +254,10 @@ import { LucideArrowDownLeft, LucideArrowUpRight } from '@lucide/angular';
                         </td>
                         <td
                           class="p-4 text-right font-bold"
-                          [class.text-emerald-600]="
+                          [class.text-success]="
                             movement.type === 'ENTRY' || movement.type === 'RELEASE'
                           "
-                          [class.text-red-600]="
+                          [class.text-danger]="
                             movement.type === 'EXIT' || movement.type === 'CONSUMPTION'
                           "
                         >
@@ -277,7 +275,7 @@ import { LucideArrowDownLeft, LucideArrowUpRight } from '@lucide/angular';
                         </td>
                         <td class="p-4 text-right">
                           <button
-                            class="text-sm font-semibold text-primary-600 hover:underline"
+                            class="text-sm font-semibold text-brand hover:underline"
                             type="button"
                             (click)="openDetail(movement)"
                           >
@@ -309,10 +307,10 @@ import { LucideArrowDownLeft, LucideArrowUpRight } from '@lucide/angular';
                         </p>
                       </div>
                       <strong
-                        [class.text-emerald-600]="
+                        [class.text-success]="
                           movement.type === 'ENTRY' || movement.type === 'RELEASE'
                         "
-                        [class.text-red-600]="
+                        [class.text-danger]="
                           movement.type === 'EXIT' || movement.type === 'CONSUMPTION'
                         "
                         >{{ sign(movement.type) }}{{ movement.credits }}</strong
@@ -378,11 +376,9 @@ import { LucideArrowDownLeft, LucideArrowUpRight } from '@lucide/angular';
                         {{ lot.initialCredits | number }}
                       </td>
                       <td class="p-4">
-                        <div
-                          class="h-2 w-32 overflow-hidden rounded bg-neutral-200 dark:bg-neutral-700"
-                        >
+                        <div class="h-2 w-32 overflow-hidden rounded bg-border/60">
                           <div
-                            class="h-full bg-primary-600"
+                            class="h-full bg-brand"
                             [style.width.%]="
                               lot.initialCredits
                                 ? ((lot.initialCredits - lot.remainingCredits) /

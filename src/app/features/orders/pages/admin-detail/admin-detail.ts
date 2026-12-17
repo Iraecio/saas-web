@@ -6,9 +6,7 @@ import { OrderAdminOrder } from '../../../../core/models/order-admin.model';
 import { OrderStatus } from '../../../../core/models/order.model';
 import { ORDER_STATUS_LABELS } from '../../order-status.util';
 import { OrderAdminService } from '../../services/order-admin';
-import {
-  LucideArrowLeft,
-} from '@lucide/angular';
+import { LucideArrowLeft } from '@lucide/angular';
 
 @Component({
   selector: 'app-order-admin-detail',
@@ -17,16 +15,14 @@ import {
   template: `
     <div class="page-root mx-auto max-w-7xl space-y-5 p-4 sm:p-6 lg:p-8">
       <nav aria-label="Breadcrumb">
-        <a
-          class="back-link"
-          routerLink="/admin/orders/manage"
+        <a class="back-link" routerLink="/admin/orders/manage"
           ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Gestão de pedidos</a
         >
       </nav>
       @if (loading()) {
         <div class="space-y-4" aria-busy="true" aria-label="Carregando pedido">
-          <div class="h-28 animate-pulse rounded-md bg-neutral-200 dark:bg-neutral-800"></div>
-          <div class="h-64 animate-pulse rounded-md bg-neutral-200 dark:bg-neutral-800"></div>
+          <div class="h-28 animate-pulse rounded-md bg-border/60"></div>
+          <div class="h-64 animate-pulse rounded-md bg-border/60"></div>
         </div>
       } @else if (error()) {
         <section class="card py-14 text-center" role="alert">
@@ -80,7 +76,7 @@ import {
           </article>
           <article class="card !p-4">
             <p class="text-xs text-muted">Prazo mais próximo</p>
-            <p class="mt-2 font-semibold" [class.text-red-700]="isOverdue(current)">
+            <p class="mt-2 font-semibold" [class.text-danger]="isOverdue(current)">
               {{ deadline(current) ? (deadline(current) | date: 'dd/MM/yyyy HH:mm') : 'Sem prazo' }}
             </p>
             @if (isOverdue(current)) {
@@ -123,9 +119,7 @@ import {
                     ><strong>{{ item.creditCost }} créditos</strong>
                   </div>
                 </div>
-                <dl
-                  class="mt-4 grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-3"
-                >
+                <dl class="mt-4 grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-3">
                   <div>
                     <dt class="text-xs text-muted">Revisões</dt>
                     <dd>{{ item.revisionCount }} de {{ item.maxRevisions }}</dd>

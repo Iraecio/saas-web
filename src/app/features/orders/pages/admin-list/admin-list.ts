@@ -23,9 +23,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
     <div class="page-root mx-auto max-w-[1600px] space-y-5 p-4 sm:p-6 lg:p-8">
       <header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-            Operações
-          </p>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-muted">Operações</p>
           <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Gestão de pedidos</h1>
           <p class="mt-1 max-w-2xl text-sm text-muted">
             Visão global dos pedidos, clientes, profissionais, valores e prazos.
@@ -185,7 +183,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
       @if (loading() && !page()) {
         <section class="space-y-3" aria-label="Carregando pedidos" aria-busy="true">
           @for (item of skeletons; track item) {
-            <div class="h-20 animate-pulse rounded-md bg-neutral-200 dark:bg-neutral-800"></div>
+            <div class="h-20 animate-pulse rounded-md bg-border/60"></div>
           }
         </section>
       } @else if (error()) {
@@ -199,9 +197,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
       } @else if (page()?.items?.length === 0) {
         <section class="card py-14 text-center">
           <h2 class="font-semibold">Nenhum pedido encontrado</h2>
-          <p class="mt-2 text-sm text-muted">
-            Ajuste a busca ou limpe os filtros selecionados.
-          </p>
+          <p class="mt-2 text-sm text-muted">Ajuste a busca ou limpe os filtros selecionados.</p>
           <button class="btn-secondary mt-5" type="button" (click)="clearFilters()">
             Limpar filtros
           </button>
@@ -210,13 +206,9 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
         @if (loading()) {
           <p class="text-xs text-muted" role="status">Atualizando resultados…</p>
         }
-        <section
-          class="hidden overflow-hidden rounded-md border border-border bg-surface lg:block"
-        >
+        <section class="hidden overflow-hidden rounded-md border border-border bg-surface lg:block">
           <table class="w-full text-left text-sm">
-            <thead
-              class="border-b border-border bg-surface-subtle text-xs text-muted"
-            >
+            <thead class="border-b border-border bg-surface-subtle text-xs text-muted">
               <tr>
                 <th class="w-12 px-4 py-3">
                   <input
@@ -270,7 +262,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
                   <td class="px-4 py-4">
                     <span
                       [class.font-semibold]="isOverdue(order)"
-                      [class.text-red-700]="isOverdue(order)"
+                      [class.text-danger]="isOverdue(order)"
                       >{{
                         deadline(order) ? (deadline(order) | date: 'dd/MM/yy') : 'Sem prazo'
                       }}</span
@@ -335,7 +327,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
                 </div>
                 <div>
                   <p class="text-xs text-muted">Prazo</p>
-                  <p [class.text-red-700]="isOverdue(order)">
+                  <p [class.text-danger]="isOverdue(order)">
                     {{ deadline(order) ? (deadline(order) | date: 'dd/MM/yy') : 'Sem prazo' }}
                     {{ isOverdue(order) ? '· Atrasado' : '' }}
                   </p>

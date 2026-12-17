@@ -23,16 +23,7 @@ import { User, UserPermission, UserRole } from '../../../../core/models/user.mod
 import { Reseller } from '../../../resellers/models/reseller.model';
 import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
 import { LucideArrowLeft, LucideArrowRight, LucideCheck, LucideCircleCheck } from '@lucide/angular';
-
-const ROLE_LABELS: Record<UserRole, string> = {
-  SUPER_ADMIN: 'Super Admin',
-  ADMIN: 'Administrador',
-  RESELLER: 'Revendedor',
-  RESELLER_MANAGER: 'Gerente de Revendedor',
-  VOICE_ACTOR: 'Locutor',
-  PRODUCER: 'Produtor',
-  CLIENT: 'Cliente',
-};
+import { ROLE_LABELS } from '../../../../core/models/user-role-presentation';
 
 const ROLE_COLORS: Record<UserRole, string> = {
   SUPER_ADMIN: 'text-danger',
@@ -119,7 +110,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
       @if (loading()) {
         <div class="flex items-center gap-2 text-sm text-muted">
           <div
-            class="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-neutral-600"
+            class="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-foreground"
           ></div>
           Carregando...
         </div>
@@ -134,7 +125,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
             class="px-4 pb-3 text-sm transition-colors"
             [class]="
               activeTab() === 'dados'
-                ? 'border-b-2 border-neutral-900 dark:border-white text-foreground font-semibold'
+                ? 'border-b-2 border-brand text-foreground font-semibold'
                 : 'text-muted hover:text-foreground'
             "
           >
@@ -448,9 +439,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
             </div>
 
             <!-- Conceder permissão customizada -->
-            <div
-              class="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-600 p-4"
-            >
+            <div class="rounded-xl border border-dashed border-border-strong p-4">
               <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-muted">
                 Permissão customizada
               </p>

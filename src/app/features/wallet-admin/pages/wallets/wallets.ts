@@ -18,7 +18,11 @@ import {
   AdminWalletSummary,
 } from '../../../../core/models/wallet-admin.model';
 import { WalletAdminQueryService } from '../../services/wallet-admin-query';
-import { walletRoleLabel, walletStatusLabel } from '../../services/wallet-admin.presentation';
+import {
+  WALLET_ROLE_LABELS,
+  walletRoleLabel,
+  walletStatusLabel,
+} from '../../services/wallet-admin.presentation';
 import { WalletAdminService } from '../../services/wallet-admin';
 import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
 
@@ -331,7 +335,7 @@ import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
     `
       :host {
         display: block;
-        color: var(--color-neutral-900);
+        color: var(--ui-foreground);
       }
       .wallet-shell {
         max-width: 90rem;
@@ -926,15 +930,7 @@ export class WalletsListPage implements OnInit {
   readonly selected = signal(new Set<string>());
   readonly liveMessage = signal('');
   readonly skeletonRows = Array.from({ length: 6 });
-  readonly roles = Object.entries({
-    SUPER_ADMIN: 'Superadmin',
-    ADMIN: 'Administrador',
-    RESELLER: 'Revendedor',
-    RESELLER_MANAGER: 'Gestor de revenda',
-    VOICE_ACTOR: 'Locutor',
-    PRODUCER: 'Produtor',
-    CLIENT: 'Cliente',
-  }).map(([value, label]) => ({ value, label }));
+  readonly roles = Object.entries(WALLET_ROLE_LABELS).map(([value, label]) => ({ value, label }));
   readonly filters = this.fb.group({
     search: [''],
     role: [''],

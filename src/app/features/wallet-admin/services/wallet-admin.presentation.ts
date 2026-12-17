@@ -1,14 +1,8 @@
+import { ROLE_LABELS } from '../../../core/models/user-role-presentation';
 import { AdminWalletRole, AdminWalletStatus } from '../../../core/models/wallet-admin.model';
 
-export const WALLET_ROLE_LABELS: Record<AdminWalletRole, string> = {
-  SUPER_ADMIN: 'Superadmin',
-  ADMIN: 'Administrador',
-  RESELLER: 'Revendedor',
-  RESELLER_MANAGER: 'Gestor de revenda',
-  VOICE_ACTOR: 'Locutor',
-  PRODUCER: 'Produtor',
-  CLIENT: 'Cliente',
-};
+/** Mesmo rótulo de papel usado no restante da interface. */
+export const WALLET_ROLE_LABELS: Record<AdminWalletRole, string> = ROLE_LABELS;
 
 export function walletRoleLabel(role: AdminWalletRole): string {
   return WALLET_ROLE_LABELS[role] ?? role;

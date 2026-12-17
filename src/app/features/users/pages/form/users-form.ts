@@ -2,9 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
-import {
-  LucideArrowLeft,
-} from '@lucide/angular';
+import { LucideArrowLeft } from '@lucide/angular';
 
 @Component({
   selector: 'app-users-form',
@@ -13,30 +11,26 @@ import {
   template: `
     <div class="p-6">
       <header class="mb-6">
-        <a routerLink=".." class="back-link"><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Voltar</a>
+        <a routerLink=".." class="back-link"
+          ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Voltar</a
+        >
         <h1 class="mt-2 text-3xl font-bold text-foreground">Novo usuário</h1>
       </header>
 
       <ui-card>
         <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
           <div>
-            <label class="mb-1 block text-sm font-medium text-foreground">
-              Nome
-            </label>
+            <label class="mb-1 block text-sm font-medium text-foreground"> Nome </label>
             <input type="text" class="form-input" formControlName="name" />
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-foreground">
-              Email
-            </label>
+            <label class="mb-1 block text-sm font-medium text-foreground"> Email </label>
             <input type="email" class="form-input" formControlName="email" />
           </div>
 
           <div>
-            <label class="mb-1 block text-sm font-medium text-foreground">
-              Função
-            </label>
+            <label class="mb-1 block text-sm font-medium text-foreground"> Função </label>
             <select class="form-input" formControlName="role">
               <option value="user">User</option>
               <option value="admin">Admin</option>
@@ -47,7 +41,7 @@ import {
             <div class="pt-2 border-t border-border">
               <a
                 [routerLink]="['..', userId(), 'permissions']"
-                class="inline-flex items-center gap-1.5 text-sm text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 transition-colors"
+                class="inline-flex items-center gap-1.5 text-sm text-brand hover:text-brand-hover transition-colors"
               >
                 <svg
                   class="w-4 h-4"

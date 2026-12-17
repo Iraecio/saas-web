@@ -12,21 +12,23 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { WalletService } from '../../services/wallet';
 import { CreditWithContext, CreditEvent, Dispute } from '../../../../core/models/wallet.model';
-import {
-  LucideArrowLeft,
-  LucideCircleCheck,
-} from '@lucide/angular';
+import { LucideArrowLeft, LucideCircleCheck } from '@lucide/angular';
 
 @Component({
   selector: 'app-credit-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ReactiveFormsModule, DatePipe, DecimalPipe, LucideArrowLeft, LucideCircleCheck],
+  imports: [
+    RouterLink,
+    ReactiveFormsModule,
+    DatePipe,
+    DecimalPipe,
+    LucideArrowLeft,
+    LucideCircleCheck,
+  ],
   template: `
     <div class="p-6 max-w-3xl mx-auto space-y-6">
       <header class="flex items-center gap-4">
-        <a
-          routerLink="../"
-          class="back-link"
+        <a routerLink="../" class="back-link"
           ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Voltar</a
         >
         <h1 class="text-3xl font-bold text-foreground">Detalhe do Crédito</h1>
@@ -40,9 +42,7 @@ import {
         </div>
       } @else if (credit()) {
         <!-- Info do crédito -->
-        <section
-          class="bg-surface rounded-xl border border-border p-6 grid grid-cols-2 gap-4"
-        >
+        <section class="bg-surface rounded-xl border border-border p-6 grid grid-cols-2 gap-4">
           <div>
             <p class="text-xs text-muted">Valor</p>
             <p class="text-2xl font-bold text-foreground">
@@ -85,22 +85,16 @@ import {
         </section>
 
         <!-- Linha do tempo de eventos -->
-        <section
-          class="bg-surface rounded-xl border border-border p-6"
-        >
-          <h2 class="text-lg font-semibold mb-4 text-foreground">
-            Histórico de Eventos
-          </h2>
+        <section class="bg-surface rounded-xl border border-border p-6">
+          <h2 class="text-lg font-semibold mb-4 text-foreground">Histórico de Eventos</h2>
           @if (credit()!.events.length === 0) {
             <p class="text-sm text-muted text-center py-4">Nenhum evento registrado.</p>
           } @else {
-            <div
-              class="relative pl-4 border-l-2 border-border space-y-4"
-            >
+            <div class="relative pl-4 border-l-2 border-border space-y-4">
               @for (event of credit()!.events; track event.id) {
                 <div class="relative">
                   <div
-                    class="absolute -left-[1.4rem] w-3 h-3 rounded-full bg-neutral-300 dark:bg-neutral-600 top-0.5"
+                    class="absolute -left-[1.4rem] w-3 h-3 rounded-full bg-border-strong top-0.5"
                   ></div>
                   <p class="text-sm font-medium text-foreground">
                     {{ event.eventType }}
@@ -109,9 +103,7 @@ import {
                     <p class="text-xs text-muted mt-0.5">{{ event.note }}</p>
                   }
                   @if (event.amount != null) {
-                    <p class="text-xs text-muted">
-                      Valor: {{ event.amount | number: '1.2-2' }}
-                    </p>
+                    <p class="text-xs text-muted">Valor: {{ event.amount | number: '1.2-2' }}</p>
                   }
                   <p class="text-xs text-muted mt-0.5">
                     {{ event.createdAt | date: 'dd/MM/yyyy HH:mm' }}
@@ -123,9 +115,7 @@ import {
         </section>
 
         <!-- Disputas -->
-        <section
-          class="bg-surface rounded-xl border border-border p-6 space-y-4"
-        >
+        <section class="bg-surface rounded-xl border border-border p-6 space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-lg font-semibold text-foreground">Disputas</h2>
             <button
@@ -143,9 +133,7 @@ import {
               class="space-y-3 p-4 bg-surface-subtle rounded-lg"
             >
               <div>
-                <label class="block text-sm font-medium text-foreground mb-1"
-                  >Motivo</label
-                >
+                <label class="block text-sm font-medium text-foreground mb-1">Motivo</label>
                 <textarea
                   formControlName="reason"
                   rows="3"
@@ -181,12 +169,8 @@ import {
             @for (dispute of credit()!.disputes; track dispute.id) {
               <div class="p-3 bg-surface-subtle rounded-lg text-sm space-y-1">
                 <div class="flex items-center justify-between">
-                  <span class="font-medium text-foreground">{{
-                    dispute.reason
-                  }}</span>
-                  <span
-                    class="text-xs px-2 py-0.5 rounded-full bg-danger-subtle text-danger"
-                  >
+                  <span class="font-medium text-foreground">{{ dispute.reason }}</span>
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-danger-subtle text-danger">
                     {{ dispute.status }}
                   </span>
                 </div>
@@ -200,9 +184,7 @@ import {
         </section>
 
         <!-- Solicitar reembolso -->
-        <section
-          class="bg-surface rounded-xl border border-border p-6 space-y-4"
-        >
+        <section class="bg-surface rounded-xl border border-border p-6 space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-lg font-semibold text-foreground">Reembolso</h2>
             <button
@@ -238,9 +220,13 @@ import {
               </div>
               @if (refundSuccess()) {
                 <p class="alert alert-success" role="status">
-<svg lucideCircleCheck class="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true"></svg>
-<span>Reembolso solicitado com sucesso.</span>
-</p>
+                  <svg
+                    lucideCircleCheck
+                    class="mt-0.5 size-4 shrink-0 text-success"
+                    aria-hidden="true"
+                  ></svg>
+                  <span>Reembolso solicitado com sucesso.</span>
+                </p>
               }
               @if (refundError()) {
                 <p class="text-sm text-danger">{{ refundError() }}</p>

@@ -720,7 +720,7 @@ export class OrderCreatePage {
       items: [
         {
           ref: 'service',
-          professionalId: professional.id,
+          professionalId: professional.userId,
           serviceId: service.id,
           briefingText: this.briefingText().trim(),
           briefingFileUrl,

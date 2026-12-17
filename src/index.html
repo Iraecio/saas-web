@@ -9,10 +9,21 @@
     />
     <meta name="theme-color" content="#0b1b3a" />
     <base href="/" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta property="og:site_name" content="123VOZ" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="64x64" />
     <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      /* Aplica o tema salvo antes da primeira pintura: sem flash de tema claro. */
+      try {
+        var theme = localStorage.getItem('theme');
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        if (theme === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <app-root></app-root>

@@ -41,15 +41,21 @@ import {
           </div>
 
           <form [formGroup]="form" (ngSubmit)="submit()" class="auth-stagger space-y-5" novalidate>
-            @if (clientChoice()) {
-              <fieldset class="space-y-2">
+            <!-- Space is held from the server render so the form does not jump when the policy arrives. -->
+            @if (clientChoice() !== false) {
+              <fieldset
+                class="space-y-2 transition-opacity duration-200"
+                [class.opacity-0]="clientChoice() === null"
+                [attr.inert]="clientChoice() === null ? '' : null"
+                [attr.aria-hidden]="clientChoice() === null ? 'true' : null"
+              >
                 <legend class="form-label">Como você quer usar a 123VOZ?</legend>
                 <label class="choice-option">
-                  <input type="radio" formControlName="intent" value="CLIENT" />
+                  <input type="radio" name="intent" formControlName="intent" value="CLIENT" />
                   Cliente — quero fazer pedidos
                 </label>
                 <label class="choice-option">
-                  <input type="radio" formControlName="intent" value="APPLICANT" />
+                  <input type="radio" name="intent" formControlName="intent" value="APPLICANT" />
                   Quero ser locutor, produtor ou revendedor
                 </label>
               </fieldset>
@@ -213,7 +219,8 @@ export class RegisterComponent {
     password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(72)]],
   });
 
-  readonly clientChoice = signal(false);
+  /** null while the registration policy loads, so the choice keeps its space. */
+  readonly clientChoice = signal<boolean | null>(null);
 
   constructor() {
     const api = inject(ApiService);

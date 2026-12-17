@@ -1,3 +1,4 @@
+import { ApiService } from '../../../../core/services/api';
 import { AccessPolicyService } from '../../../../core/services/access-policy';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
@@ -7,6 +8,8 @@ import { Router, RouterLink } from '@angular/router';
 import { AppStateService } from '../../../../core/services/app-state';
 import { CreateRoleRequestDto, RequestableRole } from '../../../../core/models/role-request.model';
 import { RoleRequestService } from '../../services/role-request';
+
+type RoleChoice = RequestableRole | 'CLIENT';
 
 const VOICE_STYLES = [
   { id: 'impacto', label: 'Impacto' },
@@ -34,7 +37,7 @@ const SPECIALTIES = [
           Solicitar mudança de papel
         </h1>
         <p class="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
-          Preencha os dados para solicitar atuação como Revendedor, Locutor ou Produtor.
+          Escolha como deseja usar a 123VOZ.
         </p>
       </header>
 
@@ -62,12 +65,12 @@ const SPECIALTIES = [
           <!-- Seleção de papel -->
           <div>
             <label class="block text-sm font-semibold text-neutral-900 dark:text-white mb-3">
-              Qual papel deseja solicitar?
+              Qual papel deseja assumir?
             </label>
-            <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               @for (option of roleOptions; track option.id) {
                 <label
-                  class="flex cursor-pointer flex-col rounded-lg border-2 p-4 transition"
+                  class="flex cursor-pointer flex-col rounded-lg border-2 p-4 transition focus-within:ring-2 focus-within:ring-brand"
                   [class.border-violet-500]="selectedRole() === option.id"
                   [class.border-neutral-200]="selectedRole() !== option.id"
                   [class.dark:border-neutral-700]="selectedRole() !== option.id"
@@ -90,22 +93,37 @@ const SPECIALTIES = [
             </div>
           </div>
 
-          <!-- Justificativa -->
-          <div>
-            <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
-              Justificativa <span class="text-red-500">*</span>
-            </label>
-            <textarea
-              formControlName="justification"
-              rows="4"
-              placeholder="Conte por que você quer atuar nesse papel (mínimo 20 caracteres)"
-              class="w-full rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-900 placeholder-neutral-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
-            ></textarea>
-            @if (form.get('justification')?.invalid && form.get('justification')?.touched) {
-              <p class="mt-1 text-xs text-red-500">Mínimo 20 caracteres.</p>
-            }
-          </div>
-
+          @if (selectedRole() === 'CLIENT') {
+            <p class="text-sm text-muted" role="status">
+              @if (clientAvailable() === null) {
+                Verificando disponibilidade…
+              } @else if (!clientAvailable()) {
+                O cadastro de clientes está indisponível no momento.
+                <button type="button" class="underline" (click)="checkAvailability()">
+                  Verificar novamente
+                </button>
+              } @else {
+                Ao ativar seu perfil, você será vinculado à revenda padrão e poderá fazer pedidos.
+                Não é necessário enviar justificativa nem aguardar aprovação.
+              }
+            </p>
+          } @else {
+            <!-- Justificativa -->
+            <div>
+              <label class="block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2">
+                Justificativa <span class="text-red-500">*</span>
+              </label>
+              <textarea
+                formControlName="justification"
+                rows="4"
+                placeholder="Conte por que você quer atuar nesse papel (mínimo 20 caracteres)"
+                class="w-full rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-900 placeholder-neutral-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-violet-500 dark:border-neutral-700 dark:bg-neutral-900 dark:text-white"
+              ></textarea>
+              @if (form.get('justification')?.invalid && form.get('justification')?.touched) {
+                <p class="mt-1 text-xs text-red-500">Mínimo 20 caracteres.</p>
+              }
+            </div>
+          }
           <!-- Campos para VOICE_ACTOR -->
           @if (selectedRole() === 'VOICE_ACTOR') {
             <fieldset
@@ -245,12 +263,23 @@ const SPECIALTIES = [
             >
               Cancelar
             </a>
-            @if (policy.blockedByPolicy('RoleRequestsController.create')) {
-              <p role="status">Sua conta não pode solicitar mudanças de papel.</p>
+            @if (blocked()) {
+              <p role="status">
+                {{
+                  policy.pending().includes('email')
+                    ? 'Confirme seu e-mail para continuar.'
+                    : 'Esta ação não está disponível para sua conta.'
+                }}
+              </p>
             }
             <button
               type="submit"
-              [disabled]="form.invalid || loading() || policy.blockedByPolicy('RoleRequestsController.create')"
+              [disabled]="
+                form.invalid ||
+                loading() ||
+                blocked() ||
+                (selectedRole() === 'CLIENT' && !clientAvailable())
+              "
               class="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               @if (loading()) {
@@ -259,7 +288,9 @@ const SPECIALTIES = [
                 ></span>
                 Enviando...
               } @else {
-                Enviar solicitação
+                {{
+                  selectedRole() === 'CLIENT' ? 'Ativar perfil de cliente' : 'Enviar solicitação'
+                }}
               }
             </button>
           </div>
@@ -282,7 +313,16 @@ export class RoleRequestFormComponent {
 
   protected readonly isEligible = this.appState.isProfessionalApplicant;
 
+  private readonly api = inject(ApiService);
+  protected readonly clientAvailable = signal<boolean | null>(null);
+
   protected readonly roleOptions = [
+    {
+      id: 'CLIENT' as const,
+      label: 'Cliente',
+      icon: '🛒',
+      description: 'Faça pedidos de locução e produção',
+    },
     {
       id: 'VOICE_ACTOR' as RequestableRole,
       label: 'Locutor',
@@ -307,7 +347,7 @@ export class RoleRequestFormComponent {
   protected readonly specialtiesList = SPECIALTIES;
 
   protected readonly form = this.fb.nonNullable.group({
-    requestedRole: ['VOICE_ACTOR' as RequestableRole, Validators.required],
+    requestedRole: ['VOICE_ACTOR' as RoleChoice, Validators.required],
     justification: [
       '',
       [Validators.required, Validators.minLength(20), Validators.maxLength(2000)],
@@ -317,13 +357,15 @@ export class RoleRequestFormComponent {
     specialty: [''],
   });
 
-  protected readonly selectedRole = signal<RequestableRole>('VOICE_ACTOR');
+  protected readonly selectedRole = signal<RoleChoice>('VOICE_ACTOR');
 
   constructor() {
     this.form.controls.requestedRole.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((role) => {
+        this.error.set(undefined);
         this.selectedRole.set(role);
+        if (role === 'CLIENT') this.checkAvailability();
         this.applyConditionalValidators(role);
       });
     this.applyConditionalValidators('VOICE_ACTOR');
@@ -335,7 +377,29 @@ export class RoleRequestFormComponent {
     );
   }
 
-  private applyConditionalValidators(role: RequestableRole): void {
+  protected checkAvailability() {
+    this.clientAvailable.set(null);
+    this.api
+      .get<{ clientChoice: boolean }>('/registration-policy/options')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => this.clientAvailable.set(result.clientChoice),
+        error: () => this.clientAvailable.set(false),
+      });
+  }
+
+  protected blocked() {
+    return this.policy.blockedByPolicy(
+      this.selectedRole() === 'CLIENT'
+        ? 'RegistrationPolicyController.activateClient'
+        : 'RoleRequestsController.create',
+    );
+  }
+
+  private applyConditionalValidators(role: RoleChoice): void {
+    const justification = this.form.controls.justification;
+    if (role === 'CLIENT') justification.disable();
+    else justification.enable();
     const company = this.form.controls.companyName;
     const specialty = this.form.controls.specialty;
 
@@ -355,15 +419,34 @@ export class RoleRequestFormComponent {
   }
 
   protected submit(): void {
-    if (this.policy.blockedByPolicy('RoleRequestsController.create')) return;
+    if (this.loading() || this.blocked() || !this.isEligible()) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
+    if (this.selectedRole() === 'CLIENT' && !this.clientAvailable()) return;
     this.loading.set(true);
     this.error.set(undefined);
 
     const value = this.form.getRawValue();
+    if (value.requestedRole === 'CLIENT') {
+      const user = this.appState.user()!;
+      this.api
+        .post<{ resellerId: string }>('/registration-policy/activate-client', {})
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: ({ resellerId }) => {
+            this.appState.setUser({ ...user, resellerId });
+            this.policy.refresh.next();
+            void this.router.navigate(['/admin/dashboard/client'], { replaceUrl: true });
+          },
+          error: (err: Error) => {
+            this.loading.set(false);
+            this.error.set(this.extractMessage(err));
+          },
+        });
+      return;
+    }
     const dto: CreateRoleRequestDto = {
       requestedRole: value.requestedRole,
       justification: value.justification,

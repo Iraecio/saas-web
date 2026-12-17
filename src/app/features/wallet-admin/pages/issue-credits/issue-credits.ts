@@ -11,11 +11,14 @@ import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WalletAdminService } from '../../services/wallet-admin';
 import { CreditType, CreditOriginType } from '../../../../core/models/wallet.model';
+import {
+  LucideCircleCheck,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-issue-credits',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, LucideCircleCheck],
   template: `
     <div class="p-6 max-w-2xl mx-auto space-y-6">
       <header>
@@ -129,7 +132,10 @@ import { CreditType, CreditOriginType } from '../../../../core/models/wallet.mod
           </div>
 
           @if (issueSuccess()) {
-            <p class="text-sm text-success">✓ Crédito emitido com sucesso.</p>
+            <p class="alert alert-success" role="status">
+<svg lucideCircleCheck class="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true"></svg>
+<span>Crédito emitido com sucesso.</span>
+</p>
           }
           @if (issueError()) {
             <p class="text-sm text-danger">{{ issueError() }}</p>
@@ -180,7 +186,10 @@ import { CreditType, CreditOriginType } from '../../../../core/models/wallet.mod
           </div>
 
           @if (cancelSuccess()) {
-            <p class="text-sm text-success">✓ Crédito cancelado.</p>
+            <p class="alert alert-success" role="status">
+<svg lucideCircleCheck class="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true"></svg>
+<span>Crédito cancelado.</span>
+</p>
           }
           @if (cancelError()) {
             <p class="text-sm text-danger">{{ cancelError() }}</p>

@@ -2,15 +2,18 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
+import {
+  LucideArrowLeft,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-users-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, UiCardComponent],
+  imports: [ReactiveFormsModule, RouterLink, UiCardComponent, LucideArrowLeft],
   template: `
     <div class="p-6">
       <header class="mb-6">
-        <a routerLink=".." class="text-sm text-primary-600 hover:underline">← Voltar</a>
+        <a routerLink=".." class="back-link"><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Voltar</a>
         <h1 class="mt-2 text-3xl font-bold text-foreground">Novo usuário</h1>
       </header>
 

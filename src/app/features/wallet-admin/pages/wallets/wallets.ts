@@ -20,16 +20,26 @@ import {
 import { WalletAdminQueryService } from '../../services/wallet-admin-query';
 import { walletRoleLabel, walletStatusLabel } from '../../services/wallet-admin.presentation';
 import { WalletAdminService } from '../../services/wallet-admin';
+import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
 
 @Component({
   selector: 'app-wallets-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, DecimalPipe, ReactiveFormsModule],
+  imports: [
+    RouterLink,
+    DatePipe,
+    DecimalPipe,
+    ReactiveFormsModule,
+    LucideArrowLeft,
+    LucideArrowRight,
+  ],
   template: `
     <div id="wallet-content" class="page-root wallet-shell">
       <header class="page-header">
         <div>
-          <a routerLink="/admin/wallet-admin" class="eyebrow">← Visão geral</a>
+          <a routerLink="/admin/wallet-admin" class="back-link"
+            ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Visão geral</a
+          >
           <h1>Carteiras</h1>
           <p>Consulte saldos, reservas e riscos de todos os perfis da plataforma.</p>
         </div>
@@ -246,8 +256,8 @@ import { WalletAdminService } from '../../services/wallet-admin';
                         [routerLink]="[wallet.userId]"
                         [queryParams]="{ walletId: wallet.walletId }"
                         aria-label="Abrir detalhes da carteira"
-                        >→</a
-                      >
+                        ><svg lucideArrowRight class="size-4" aria-hidden="true"></svg
+                      ></a>
                     </td>
                   </tr>
                 }
@@ -284,9 +294,12 @@ import { WalletAdminService } from '../../services/wallet-admin';
                   <span class="status-line"
                     ><i [class]="'status-dot ' + wallet.accountStatus.toLowerCase()"></i
                     >{{ statusLabel(wallet.accountStatus) }}</span
-                  ><a [routerLink]="[wallet.userId]" [queryParams]="{ walletId: wallet.walletId }"
-                    >Ver carteira →</a
-                  >
+                  ><a
+                    [routerLink]="[wallet.userId]"
+                    [queryParams]="{ walletId: wallet.walletId }"
+                    class="inline-flex items-center gap-1"
+                    >Ver carteira <svg lucideArrowRight class="size-4" aria-hidden="true"></svg
+                  ></a>
                 </div>
               </article>
             }

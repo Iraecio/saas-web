@@ -10,11 +10,14 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppStateService } from '../../../../core/services/app-state';
 import { ProfileService } from '../../services/my-profile';
+import {
+  LucideCircleCheck,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-client-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, LucideCircleCheck],
   template: `
     <div class="p-6 max-w-2xl mx-auto space-y-8">
       <header>
@@ -68,9 +71,10 @@ import { ProfileService } from '../../services/my-profile';
             </div>
 
             @if (saveSuccess()) {
-              <p class="text-sm text-success">
-                ✓ Perfil de cliente atualizado
-              </p>
+              <p class="alert alert-success" role="status">
+<svg lucideCircleCheck class="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true"></svg>
+<span>Perfil de cliente atualizado</span>
+</p>
             }
             @if (saveError()) {
               <p class="text-sm text-danger">{{ saveError() }}</p>

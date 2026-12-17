@@ -1,8 +1,26 @@
-import { LucideDynamicIcon, LucideShoppingCart, LucideMic, LucideBuilding2, LucideClapperboard } from '@lucide/angular';
+import {
+  LucideArrowLeft,
+  LucideBuilding2,
+  LucideClapperboard,
+  LucideDynamicIcon,
+  LucideMic,
+  LucidePaperclip,
+  LucideShoppingCart,
+  LucideTriangleAlert,
+} from '@lucide/angular';
+import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
+import { UiPageHeaderComponent } from '../../../../shared/ui/page-header/ui-page-header';
 import { ApiService } from '../../../../core/services/api';
 import { AccessPolicyService } from '../../../../core/services/access-policy';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -30,69 +48,65 @@ const SPECIALTIES = [
 @Component({
   selector: 'app-role-request-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideDynamicIcon, ReactiveFormsModule, RouterLink],
+  imports: [
+    LucideDynamicIcon,
+    ReactiveFormsModule,
+    RouterLink,
+    UiLoaderComponent,
+    UiPageHeaderComponent,
+  ],
   template: `
-    <div class="mx-auto max-w-3xl p-6 space-y-6">
-      <header>
-        <h1 class="text-3xl font-bold text-foreground">
-          Solicitar mudança de papel
-        </h1>
-        <p class="mt-1 text-sm text-muted">
-          Escolha como deseja usar a 123VOZ.
-        </p>
-      </header>
+    <div class="page-root mx-auto max-w-3xl space-y-6 p-6">
+      <ui-page-header
+        title="Solicitar mudança de papel"
+        description="Escolha como deseja usar a 123VOZ."
+      />
 
       @if (!isEligible()) {
-        <div
-          class="rounded-xl bg-danger-subtle p-6 ring-1 ring-danger/30"
-        >
-          <h2 class="text-lg font-semibold text-danger">Ação não disponível</h2>
-          <p class="mt-2 text-sm text-danger">
-            Apenas usuários cadastrados diretamente no SaaS podem solicitar mudança de papel.
-          </p>
-          <a
-            routerLink="/admin/role-requests/my"
-            class="mt-4 inline-block text-sm font-semibold text-danger hover:underline"
-          >
-            ← Minhas solicitações
-          </a>
+        <div class="alert alert-warning" role="status">
+          <svg
+            [lucideIcon]="icons.alert"
+            class="mt-0.5 size-4 shrink-0 text-warning"
+            aria-hidden="true"
+          ></svg>
+          <div>
+            <p class="font-semibold">Ação não disponível</p>
+            <p class="mt-1 text-muted">
+              Apenas usuários cadastrados diretamente no SaaS podem solicitar mudança de papel.
+            </p>
+            <a
+              routerLink="/admin/role-requests/my"
+              class="text-link mt-3 inline-flex items-center gap-1"
+            >
+              <svg [lucideIcon]="icons.back" class="size-4" aria-hidden="true"></svg>
+              Minhas solicitações
+            </a>
+          </div>
         </div>
       } @else {
-        <form
-          [formGroup]="form"
-          (ngSubmit)="submit()"
-          class="rounded-xl bg-surface p-6 shadow-sm ring-1 ring-border space-y-6"
-        >
-          <!-- Seleção de papel -->
-          <div>
-            <label class="block text-sm font-semibold text-foreground mb-3">
-              Qual papel deseja assumir?
-            </label>
+        <form [formGroup]="form" (ngSubmit)="submit()" class="card space-y-6" novalidate>
+          <fieldset>
+            <legend class="form-label mb-3">Qual papel deseja assumir?</legend>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               @for (option of roleOptions; track option.id) {
-                <label
-                  class="flex cursor-pointer flex-col rounded-lg border-2 p-4 transition focus-within:ring-2 focus-within:ring-brand"
-                  [class.border-violet-500]="selectedRole() === option.id"
-                  [class.border-neutral-200]="selectedRole() !== option.id"
-                  [class.dark:border-neutral-700]="selectedRole() !== option.id"
-                >
+                <label class="choice-option flex-col items-start gap-0 p-4">
                   <input
                     type="radio"
                     formControlName="requestedRole"
                     [value]="option.id"
                     class="sr-only"
                   />
-                  <svg [lucideIcon]="option.icon" class="size-6" aria-hidden="true"></svg>
-                  <span class="mt-2 font-semibold text-foreground">{{
-                    option.label
-                  }}</span>
-                  <span class="mt-1 text-xs text-muted">{{
-                    option.description
-                  }}</span>
+                  <svg
+                    [lucideIcon]="option.icon"
+                    class="size-5 text-brand"
+                    aria-hidden="true"
+                  ></svg>
+                  <span class="mt-2 font-semibold text-foreground">{{ option.label }}</span>
+                  <span class="mt-1 text-xs text-muted">{{ option.description }}</span>
                 </label>
               }
             </div>
-          </div>
+          </fieldset>
 
           @if (selectedRole() === 'CLIENT') {
             <p class="text-sm text-muted" role="status">
@@ -100,7 +114,7 @@ const SPECIALTIES = [
                 Verificando disponibilidade…
               } @else if (!clientAvailable()) {
                 O cadastro de clientes está indisponível no momento.
-                <button type="button" class="underline" (click)="checkAvailability()">
+                <button type="button" class="btn-link" (click)="checkAvailability()">
                   Verificar novamente
                 </button>
               } @else {
@@ -109,185 +123,147 @@ const SPECIALTIES = [
               }
             </p>
           } @else {
-            <!-- Justificativa -->
             <div>
-              <label class="block text-sm font-medium text-foreground mb-2">
-                Justificativa <span class="text-danger">*</span>
+              <label for="rr-justification" class="form-label">
+                Justificativa <span class="text-danger" aria-hidden="true">*</span>
               </label>
               <textarea
+                id="rr-justification"
                 formControlName="justification"
                 rows="4"
-                placeholder="Conte por que você quer atuar nesse papel (mínimo 20 caracteres)"
-                class="w-full rounded-lg border border-border bg-surface-subtle px-4 py-3 text-sm text-foreground placeholder-muted focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand"
+                required
+                aria-describedby="rr-justification-hint"
+                placeholder="Conte por que você quer atuar nesse papel"
+                class="form-input"
               ></textarea>
-              @if (form.get('justification')?.invalid && form.get('justification')?.touched) {
-                <p class="mt-1 text-xs text-danger">Mínimo 20 caracteres.</p>
+              @if (form.controls.justification.invalid && form.controls.justification.touched) {
+                <p id="rr-justification-hint" class="form-error">
+                  Escreva pelo menos 20 caracteres.
+                </p>
+              } @else {
+                <p id="rr-justification-hint" class="form-hint">Mínimo de 20 caracteres.</p>
               }
             </div>
           }
-          <!-- Campos para VOICE_ACTOR -->
-          @if (selectedRole() === 'VOICE_ACTOR') {
-            <fieldset
-              class="space-y-4 rounded-lg border border-border p-4"
-            >
-              <legend class="px-2 text-sm font-semibold text-brand">
-                Dados de locutor
-              </legend>
 
-              <div>
-                <label
-                  class="block text-sm font-medium text-foreground mb-2"
-                >
-                  Estilos de voz que domina
-                </label>
-                <div class="grid min-[26rem]:grid-cols-2 gap-2 sm:grid-cols-3">
+          @if (selectedRole() === 'VOICE_ACTOR') {
+            <fieldset class="space-y-4 border-t border-border pt-5">
+              <legend class="eyebrow">Dados de locutor</legend>
+
+              <fieldset>
+                <legend class="form-label">Estilos de voz que domina</legend>
+                <div class="grid gap-2 min-[26rem]:grid-cols-2 sm:grid-cols-3">
                   @for (style of voiceStylesList; track style.id) {
-                    <label
-                      class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm transition hover:border-brand/30"
-                    >
+                    <label class="choice-option">
                       <input
                         type="checkbox"
                         [checked]="voiceStyles().includes(style.id)"
                         (change)="toggleStyle(style.id)"
-                        class="h-4 w-4 rounded text-brand focus:ring-brand"
+                        class="size-4"
                       />
                       <span class="text-foreground">{{ style.label }}</span>
                     </label>
                   }
                 </div>
-              </div>
+              </fieldset>
 
               <div>
-                <label
-                  class="block text-sm font-medium text-foreground mb-2"
-                >
-                  Notas de portfólio
-                </label>
+                <label for="rr-portfolio" class="form-label">Notas de portfólio</label>
                 <textarea
+                  id="rr-portfolio"
                   formControlName="portfolioNotes"
                   rows="3"
-                  placeholder="Conte sobre sua experiência, clientes, formação..."
-                  class="w-full rounded-lg border border-border bg-surface-subtle px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand dark:text-white"
+                  placeholder="Experiência, clientes, formação…"
+                  class="form-input"
                 ></textarea>
               </div>
 
-              <div
-                class="rounded-lg bg-surface-subtle p-3 text-sm text-muted"
-              >
-                <button
-                  type="button"
-                  disabled
-                  class="cursor-not-allowed opacity-60 inline-flex items-center gap-2 rounded-lg bg-neutral-300 px-4 py-2 text-xs font-semibold text-foreground dark:bg-neutral-700"
-                >
-                  📎 Enviar arquivos de áudio
-                </button>
-                <span class="ml-2">Em breve</span>
-              </div>
+              <p class="flex items-center gap-2 text-sm text-muted">
+                <svg [lucideIcon]="icons.paperclip" class="size-4" aria-hidden="true"></svg>
+                Envio de amostras de áudio chega em breve.
+              </p>
             </fieldset>
           }
 
-          <!-- Campos para RESELLER -->
           @if (selectedRole() === 'RESELLER') {
-            <fieldset
-              class="space-y-4 rounded-lg border border-border p-4"
-            >
-              <legend class="px-2 text-sm font-semibold text-brand">
-                Dados de revendedor
-              </legend>
-
+            <fieldset class="space-y-4 border-t border-border pt-5">
+              <legend class="eyebrow">Dados de revendedor</legend>
               <div>
-                <label
-                  class="block text-sm font-medium text-foreground mb-2"
-                >
-                  Nome da empresa <span class="text-danger">*</span>
+                <label for="rr-company" class="form-label">
+                  Nome da empresa <span class="text-danger" aria-hidden="true">*</span>
                 </label>
                 <input
+                  id="rr-company"
                   type="text"
                   formControlName="companyName"
+                  required
+                  autocomplete="organization"
                   placeholder="Razão social ou nome fantasia"
-                  class="w-full rounded-lg border border-border bg-surface-subtle px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand dark:text-white"
+                  class="form-input"
                 />
-                @if (form.get('companyName')?.invalid && form.get('companyName')?.touched) {
-                  <p class="mt-1 text-xs text-danger">Nome da empresa é obrigatório.</p>
+                @if (form.controls.companyName.invalid && form.controls.companyName.touched) {
+                  <p class="form-error">Informe o nome da empresa.</p>
                 }
               </div>
             </fieldset>
           }
 
-          <!-- Campos para PRODUCER -->
           @if (selectedRole() === 'PRODUCER') {
-            <fieldset
-              class="space-y-4 rounded-lg border border-border p-4"
-            >
-              <legend class="px-2 text-sm font-semibold text-brand">
-                Dados de produtor
-              </legend>
-
+            <fieldset class="space-y-4 border-t border-border pt-5">
+              <legend class="eyebrow">Dados de produtor</legend>
               <div>
-                <label
-                  class="block text-sm font-medium text-foreground mb-2"
-                >
-                  Especialidade <span class="text-danger">*</span>
+                <label for="rr-specialty" class="form-label">
+                  Especialidade <span class="text-danger" aria-hidden="true">*</span>
                 </label>
-                <select
-                  formControlName="specialty"
-                  class="w-full rounded-lg border border-border bg-surface-subtle px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand dark:text-white"
-                >
-                  <option value="">Selecione...</option>
+                <select id="rr-specialty" formControlName="specialty" required class="form-input">
+                  <option value="">Selecione…</option>
                   @for (specialty of specialtiesList; track specialty.id) {
                     <option [value]="specialty.id">{{ specialty.label }}</option>
                   }
                 </select>
-                @if (form.get('specialty')?.invalid && form.get('specialty')?.touched) {
-                  <p class="mt-1 text-xs text-danger">Selecione a especialidade.</p>
+                @if (form.controls.specialty.invalid && form.controls.specialty.touched) {
+                  <p class="form-error">Selecione a especialidade.</p>
                 }
               </div>
             </fieldset>
           }
 
-          <!-- Erro -->
           @if (error()) {
-            <div
-              class="rounded-lg bg-danger-subtle p-3 text-sm text-danger ring-1 ring-danger/30"
-            >
-              ⚠️ {{ error() }}
-            </div>
+            <p class="alert alert-danger" role="alert">
+              <svg
+                [lucideIcon]="icons.alert"
+                class="mt-0.5 size-4 shrink-0 text-danger"
+                aria-hidden="true"
+              ></svg>
+              {{ error() }}
+            </p>
           }
 
-          <!-- Botões -->
+          @if (blocked()) {
+            <p class="text-sm text-muted" role="status">
+              {{
+                policy.pending().includes('email')
+                  ? 'Confirme seu e-mail para continuar.'
+                  : 'Esta ação não está disponível para sua conta.'
+              }}
+            </p>
+          }
+
           <div
-            class="flex flex-col-reverse items-stretch gap-3 pt-4 text-center sm:flex-row sm:flex-wrap sm:items-center sm:justify-end border-t border-border"
+            class="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-end"
           >
-            <a
-              routerLink="/admin/role-requests/my"
-              class="rounded-lg px-4 py-2 text-sm font-semibold text-muted hover:bg-surface-subtle"
-            >
-              Cancelar
-            </a>
-            @if (blocked()) {
-              <p role="status">
-                {{
-                  policy.pending().includes('email')
-                    ? 'Confirme seu e-mail para continuar.'
-                    : 'Esta ação não está disponível para sua conta.'
-                }}
-              </p>
-            }
+            <a routerLink="/admin/role-requests/my" class="btn-ghost">Cancelar</a>
             <button
               type="submit"
+              class="btn-primary"
               [disabled]="
-                form.invalid ||
-                loading() ||
-                blocked() ||
-                (selectedRole() === 'CLIENT' && !clientAvailable())
+                loading() || blocked() || (selectedRole() === 'CLIENT' && !clientAvailable())
               "
-              class="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground shadow transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+              [attr.aria-busy]="loading() || null"
             >
               @if (loading()) {
-                <span
-                  class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
-                ></span>
-                Enviando...
+                <ui-loader size="sm" />
+                Enviando…
               } @else {
                 {{
                   selectedRole() === 'CLIENT' ? 'Ativar perfil de cliente' : 'Enviar solicitação'
@@ -307,10 +283,16 @@ export class RoleRequestFormComponent {
   private readonly roleRequestService = inject(RoleRequestService);
   private readonly appState = inject(AppStateService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly loading = signal(false);
   protected readonly error = signal<string | undefined>(undefined);
   protected readonly voiceStyles = signal<string[]>([]);
+  protected readonly icons = {
+    alert: LucideTriangleAlert,
+    back: LucideArrowLeft,
+    paperclip: LucidePaperclip,
+  };
 
   protected readonly isEligible = this.appState.isProfessionalApplicant;
 
@@ -423,6 +405,7 @@ export class RoleRequestFormComponent {
     if (this.loading() || this.blocked() || !this.isEligible()) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      this.focusFirstInvalid();
       return;
     }
     if (this.selectedRole() === 'CLIENT' && !this.clientAvailable()) return;
@@ -470,6 +453,14 @@ export class RoleRequestFormComponent {
           this.error.set(this.extractMessage(err));
         },
       });
+  }
+
+  private focusFirstInvalid(): void {
+    queueMicrotask(() =>
+      this.host.nativeElement
+        .querySelector<HTMLElement>('.ng-invalid:not(form):not(fieldset)')
+        ?.focus(),
+    );
   }
 
   private extractMessage(err: HttpErrorResponse | Error): string {

@@ -8,313 +8,247 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { LucideCheck, LucideDynamicIcon, LucideX } from '@lucide/angular';
 import { RoleRequest, RoleRequestStatus } from '../../../../core/models/role-request.model';
+import { roleLabel } from '../../../../core/models/user-role-presentation';
+import { UserRole } from '../../../../core/models/user.model';
+import { NotificationService } from '../../../../core/services/notification';
+import { UiModalComponent } from '../../../../shared/ui/dialog/dialog';
+import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
+import { UiPageHeaderComponent } from '../../../../shared/ui/page-header/ui-page-header';
+import { UiStateComponent } from '../../../../shared/ui/state/ui-state';
+import { UiStatusComponent, UiTone } from '../../../../shared/ui/status/ui-status';
 import { RoleRequestService } from '../../services/role-request';
-
-const ROLE_LABEL: Record<string, string> = {
-  RESELLER: 'Revendedor',
-  VOICE_ACTOR: 'Locutor',
-  PRODUCER: 'Produtor',
-  CLIENT: 'Cliente',
-};
 
 @Component({
   selector: 'app-role-requests-admin',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule],
+  imports: [
+    FormsModule,
+    LucideDynamicIcon,
+    UiLoaderComponent,
+    UiModalComponent,
+    UiPageHeaderComponent,
+    UiStateComponent,
+    UiStatusComponent,
+  ],
   template: `
-    <div class="p-6 space-y-6">
-      <header>
-        <h1 class="text-3xl font-bold text-foreground">Solicitações de Papel</h1>
-        <p class="mt-1 text-sm text-muted">
-          Aprove ou rejeite pedidos de mudança de papel
-        </p>
-      </header>
+    <div class="page-root space-y-6 p-6">
+      <ui-page-header
+        title="Solicitações de papel"
+        description="Aprove ou rejeite pedidos de mudança de papel"
+      />
 
-      <!-- Filtros -->
-      <div class="flex gap-2 flex-wrap">
-        @for (filter of filters; track filter.value) {
+      <div class="segmented" role="group" aria-label="Filtrar por status">
+        @for (filter of filters; track filter.label) {
           <button
+            type="button"
+            class="segmented-item"
+            [attr.aria-pressed]="status() === filter.value"
             (click)="setStatus(filter.value)"
-            class="rounded-lg px-4 py-2 text-sm font-medium transition"
-            [class.bg-violet-600]="status() === filter.value"
-            [class.text-white]="status() === filter.value"
-            [class.bg-white]="status() !== filter.value"
-            [class.text-neutral-700]="status() !== filter.value"
-            [class.ring-1]="status() !== filter.value"
-            [class.ring-neutral-200]="status() !== filter.value"
-            [class.dark:bg-neutral-800]="status() !== filter.value"
-            [class.dark:text-neutral-300]="status() !== filter.value"
-            [class.dark:ring-neutral-700]="status() !== filter.value"
           >
             {{ filter.label }}
           </button>
         }
       </div>
 
-      @if (loading()) {
-        <div class="flex justify-center py-12">
-          <div
-            class="h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent"
-          ></div>
-        </div>
-      } @else if (requests().length === 0) {
-        <div
-          class="rounded-xl border-2 border-dashed border-border bg-surface p-12 text-center"
-        >
-          <div class="text-5xl">📭</div>
-          <h2 class="mt-4 text-lg font-semibold text-foreground">
-            Nenhuma solicitação {{ statusFilterLabel() }}
-          </h2>
-        </div>
-      } @else {
-        <div
-          class="overflow-hidden rounded-xl bg-surface shadow-sm ring-1 ring-border"
-        >
-          <table class="min-w-full divide-y divide-border">
-            <thead class="bg-surface-subtle">
-              <tr>
-                <th
-                  class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted"
-                >
-                  Usuário
-                </th>
-                <th
-                  class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted"
-                >
-                  Papel
-                </th>
-                <th
-                  class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted"
-                >
-                  Data
-                </th>
-                <th
-                  class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-muted"
-                >
-                  Status
-                </th>
-                <th
-                  class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-muted"
-                >
-                  Ações
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-border">
-              @for (req of requests(); track req.id) {
-                <tr class="hover:bg-surface-subtle">
-                  <td class="px-5 py-4 text-sm">
-                    <p class="font-medium text-foreground">
-                      {{ req.user?.name || req.user?.email }}
-                    </p>
-                    <p class="text-xs text-muted">{{ req.user?.email }}</p>
-                  </td>
-                  <td class="px-5 py-4 text-sm">
-                    <span
-                      class="rounded-md bg-brand-subtle px-2 py-1 text-xs font-medium text-brand"
-                    >
-                      {{ roleLabel(req.requestedRole) }}
-                    </span>
-                  </td>
-                  <td class="px-5 py-4 text-sm text-muted">
-                    {{ formatDate(req.createdAt) }}
-                  </td>
-                  <td class="px-5 py-4 text-sm">
-                    <span
-                      class="rounded-full px-3 py-1 text-xs font-semibold"
-                      [class]="statusBadgeClass(req.status)"
-                    >
-                      {{ statusLabel(req.status) }}
-                    </span>
-                  </td>
-                  <td class="px-5 py-4 text-right text-sm">
-                    <button
-                      (click)="openDetails(req)"
-                      class="rounded-lg bg-brand-subtle px-3 py-1.5 text-xs font-semibold text-brand hover:bg-brand-subtle transition"
-                    >
-                      Ver detalhes
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      }
-
-      <!-- Modal de detalhes -->
-      @if (selected(); as req) {
-        <div
-          class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          (click)="closeDetails()"
-        >
-          <div
-            class="w-full max-w-2xl rounded-xl bg-surface p-6 shadow-2xl max-h-[90vh] overflow-y-auto"
-            (click)="$event.stopPropagation()"
+      <section class="overflow-hidden rounded-xl border border-border bg-surface">
+        @if (loading()) {
+          <ui-state kind="loading" title="Carregando solicitações" />
+        } @else if (failed()) {
+          <ui-state
+            kind="error"
+            title="Não foi possível carregar as solicitações"
+            description="Verifique sua conexão e tente de novo."
           >
-            <div class="flex items-start justify-between">
-              <div>
-                <h2 class="text-xl font-bold text-foreground">
-                  Solicitação para {{ roleLabel(req.requestedRole) }}
-                </h2>
-                <p class="mt-1 text-sm text-muted">
-                  {{ req.user?.name || '' }} · {{ req.user?.email }}
-                </p>
-              </div>
-              <button
-                (click)="closeDetails()"
-                class="rounded-lg p-2 text-muted hover:bg-surface-subtle"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div class="mt-6 space-y-4">
-              <div>
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
-                  Justificativa
-                </h3>
-                <p class="mt-1 text-sm text-foreground">
-                  {{ req.justification }}
-                </p>
-              </div>
-
-              @if (req.portfolioNotes) {
-                <div>
-                  <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
-                    Notas de Portfólio
-                  </h3>
-                  <p class="mt-1 text-sm text-foreground">
-                    {{ req.portfolioNotes }}
-                  </p>
-                </div>
-              }
-
-              @if (req.voiceStyles && req.voiceStyles.length > 0) {
-                <div>
-                  <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
-                    Estilos de voz
-                  </h3>
-                  <div class="mt-2 flex flex-wrap gap-2">
-                    @for (style of req.voiceStyles; track style) {
-                      <span
-                        class="rounded-md bg-brand-subtle px-2 py-1 text-xs text-brand"
-                      >
-                        {{ style }}
-                      </span>
-                    }
-                  </div>
-                </div>
-              }
-
-              @if (req.companyName) {
-                <div>
-                  <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
-                    Empresa
-                  </h3>
-                  <p class="mt-1 text-sm text-foreground">
-                    {{ req.companyName }}
-                  </p>
-                </div>
-              }
-
-              @if (req.specialty) {
-                <div>
-                  <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
-                    Especialidade
-                  </h3>
-                  <p class="mt-1 text-sm text-foreground">
-                    {{ req.specialty }}
-                  </p>
-                </div>
-              }
-
-              <div class="border-t border-border pt-4">
-                <p class="text-xs text-muted">
-                  Criada em {{ formatDate(req.createdAt) }}
-                  @if (req.reviewedAt) {
-                    · Revisada em {{ formatDate(req.reviewedAt) }}
-                  }
-                </p>
-              </div>
-
-              @if (req.status === 'REJECTED' && req.rejectionReason) {
-                <div class="rounded-lg bg-danger-subtle p-3">
-                  <p class="text-sm text-danger">
-                    <strong>Motivo da rejeição:</strong> {{ req.rejectionReason }}
-                  </p>
-                </div>
-              }
-            </div>
-
-            @if (req.status === 'PENDING') {
-              <div class="mt-6 border-t border-border pt-6">
-                @if (showRejectForm()) {
-                  <div class="space-y-3">
-                    <label class="block text-sm font-medium text-foreground">
-                      Motivo da rejeição (opcional)
-                    </label>
-                    <textarea
-                      [(ngModel)]="rejectReason"
-                      rows="3"
-                      name="reason"
-                      placeholder="Explique brevemente o motivo..."
-                      class="w-full rounded-lg border border-border bg-surface-subtle px-4 py-3 text-sm focus:border-transparent focus:outline-none focus:ring-2 focus:ring-brand dark:text-white"
-                    ></textarea>
-                    <div class="flex justify-end gap-2">
-                      <button
-                        (click)="cancelReject()"
-                        class="rounded-lg px-4 py-2 text-sm font-semibold text-muted hover:bg-surface-subtle"
-                      >
-                        Cancelar
+            <button type="button" class="btn-secondary" (click)="fetch()">Tentar de novo</button>
+          </ui-state>
+        } @else if (requests().length === 0) {
+          <ui-state
+            [title]="'Nenhuma solicitação ' + statusFilterLabel()"
+            description="Novos pedidos aparecem aqui assim que forem enviados."
+          />
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-border">
+              <thead class="bg-surface-subtle">
+                <tr>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Usuário</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Papel</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Data</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Status</th>
+                  <th scope="col" class="px-4 py-3"><span class="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                @for (req of requests(); track req.id) {
+                  <tr class="hover:bg-surface-subtle">
+                    <td class="table-cell">
+                      <p class="font-medium">{{ req.user?.name || req.user?.email }}</p>
+                      @if (req.user?.name) {
+                        <p class="text-xs text-muted">{{ req.user?.email }}</p>
+                      }
+                    </td>
+                    <td class="table-cell">
+                      <span class="badge badge-brand">{{ roleLabel(req.requestedRole) }}</span>
+                    </td>
+                    <td class="table-cell whitespace-nowrap text-muted">
+                      {{ formatDate(req.createdAt) }}
+                    </td>
+                    <td class="table-cell">
+                      <ui-status [tone]="statusTone(req.status)">
+                        {{ statusLabel(req.status) }}
+                      </ui-status>
+                    </td>
+                    <td class="table-cell text-right">
+                      <button type="button" class="btn-ghost min-h-9" (click)="openDetails(req)">
+                        {{ req.status === 'PENDING' ? 'Analisar' : 'Ver detalhes' }}
                       </button>
-                      <button
-                        (click)="confirmReject(req)"
-                        [disabled]="actionLoading()"
-                        class="rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-surface hover:bg-danger-hover disabled:opacity-50"
-                      >
-                        Confirmar Rejeição
-                      </button>
-                    </div>
-                  </div>
-                } @else {
-                  @if (actionError()) {
-                    <div
-                      class="mb-3 rounded-lg bg-danger-subtle p-3 text-sm text-danger"
-                    >
-                      {{ actionError() }}
-                    </div>
-                  }
-                  <div class="flex justify-end gap-2">
-                    <button
-                      (click)="startReject()"
-                      class="rounded-lg bg-danger-subtle px-4 py-2 text-sm font-semibold text-danger hover:bg-danger-subtle"
-                    >
-                      ❌ Rejeitar
-                    </button>
-                    <button
-                      (click)="approve(req)"
-                      [disabled]="actionLoading()"
-                      class="rounded-lg bg-success px-4 py-2 text-sm font-semibold text-surface hover:bg-success disabled:opacity-50"
-                    >
-                      ✅ Aprovar
-                    </button>
-                  </div>
+                    </td>
+                  </tr>
                 }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <ui-modal
+        [open]="detailsOpen()"
+        [title]="
+          selected() ? 'Solicitação para ' + roleLabel(selected()!.requestedRole) : 'Solicitação'
+        "
+        size="lg"
+        (closed)="closeDetails()"
+      >
+        @if (selected(); as req) {
+          <p class="-mt-2 text-sm text-muted">
+            {{ req.user?.name ? req.user?.name + ' · ' : '' }}{{ req.user?.email }}
+          </p>
+
+          <dl class="mt-5 space-y-4">
+            <div>
+              <dt class="eyebrow">Justificativa</dt>
+              <dd class="mt-1 text-sm whitespace-pre-line">{{ req.justification }}</dd>
+            </div>
+            @if (req.portfolioNotes) {
+              <div>
+                <dt class="eyebrow">Notas de portfólio</dt>
+                <dd class="mt-1 text-sm whitespace-pre-line">{{ req.portfolioNotes }}</dd>
               </div>
             }
-          </div>
-        </div>
-      }
+            @if (req.voiceStyles && req.voiceStyles.length > 0) {
+              <div>
+                <dt class="eyebrow">Estilos de voz</dt>
+                <dd class="mt-2 flex flex-wrap gap-1.5">
+                  @for (style of req.voiceStyles; track style) {
+                    <span class="badge">{{ style }}</span>
+                  }
+                </dd>
+              </div>
+            }
+            @if (req.companyName) {
+              <div>
+                <dt class="eyebrow">Empresa</dt>
+                <dd class="mt-1 text-sm">{{ req.companyName }}</dd>
+              </div>
+            }
+            @if (req.specialty) {
+              <div>
+                <dt class="eyebrow">Especialidade</dt>
+                <dd class="mt-1 text-sm">{{ req.specialty }}</dd>
+              </div>
+            }
+          </dl>
+
+          <p class="mt-5 border-t border-border pt-4 text-xs text-muted tabular-nums">
+            Criada em {{ formatDate(req.createdAt) }}
+            @if (req.reviewedAt) {
+              · Revisada em {{ formatDate(req.reviewedAt) }}
+            }
+          </p>
+
+          @if (req.status === 'REJECTED' && req.rejectionReason) {
+            <p class="alert alert-danger mt-4 block">
+              <strong>Motivo da rejeição:</strong> {{ req.rejectionReason }}
+            </p>
+          }
+
+          @if (req.status === 'PENDING' && showRejectForm()) {
+            <div class="mt-5 border-t border-border pt-5">
+              <label for="reject-reason" class="form-label">Motivo da rejeição (opcional)</label>
+              <textarea
+                id="reject-reason"
+                [(ngModel)]="rejectReason"
+                rows="3"
+                name="reason"
+                placeholder="Explique brevemente o motivo. O usuário verá este texto."
+                class="form-input"
+              ></textarea>
+            </div>
+          }
+
+          @if (actionError()) {
+            <p class="alert alert-danger mt-4" role="alert">{{ actionError() }}</p>
+          }
+        }
+
+        @if (selected()?.status === 'PENDING') {
+          <footer uiModalFooter class="ui-dialog__footer">
+            @if (showRejectForm()) {
+              <button type="button" class="btn-ghost" (click)="cancelReject()">Voltar</button>
+              <button
+                type="button"
+                class="btn-danger"
+                [disabled]="actionLoading()"
+                [attr.aria-busy]="actionLoading() || null"
+                (click)="confirmReject(selected()!)"
+              >
+                @if (actionLoading()) {
+                  <ui-loader size="sm" />
+                }
+                Confirmar rejeição
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn-secondary"
+                [disabled]="actionLoading()"
+                (click)="startReject()"
+              >
+                <svg [lucideIcon]="icons.reject" class="size-4" aria-hidden="true"></svg>
+                Rejeitar
+              </button>
+              <button
+                type="button"
+                class="btn-primary"
+                [disabled]="actionLoading()"
+                [attr.aria-busy]="actionLoading() || null"
+                (click)="approve(selected()!)"
+              >
+                @if (actionLoading()) {
+                  <ui-loader size="sm" />
+                } @else {
+                  <svg [lucideIcon]="icons.approve" class="size-4" aria-hidden="true"></svg>
+                }
+                Aprovar
+              </button>
+            }
+          </footer>
+        }
+      </ui-modal>
     </div>
   `,
 })
 export class RoleRequestsAdminComponent implements OnInit {
   private readonly roleRequestService = inject(RoleRequestService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly notify = inject(NotificationService);
 
+  protected readonly icons = { approve: LucideCheck, reject: LucideX };
   protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
+  protected readonly detailsOpen = signal(false);
   protected readonly actionLoading = signal(false);
   protected readonly actionError = signal<string | undefined>(undefined);
   protected readonly requests = signal<RoleRequest[]>([]);
@@ -325,8 +259,8 @@ export class RoleRequestsAdminComponent implements OnInit {
 
   protected readonly filters: Array<{ label: string; value: RoleRequestStatus | undefined }> = [
     { label: 'Pendentes', value: 'PENDING' },
-    { label: 'Aprovados', value: 'APPROVED' },
-    { label: 'Rejeitados', value: 'REJECTED' },
+    { label: 'Aprovadas', value: 'APPROVED' },
+    { label: 'Rejeitadas', value: 'REJECTED' },
     { label: 'Todos', value: undefined },
   ];
 
@@ -339,7 +273,7 @@ export class RoleRequestsAdminComponent implements OnInit {
     if (current === 'PENDING') return 'pendente';
     if (current === 'APPROVED') return 'aprovada';
     if (current === 'REJECTED') return 'rejeitada';
-    return '';
+    return 'por aqui';
   }
 
   protected setStatus(status: RoleRequestStatus | undefined): void {
@@ -347,8 +281,9 @@ export class RoleRequestsAdminComponent implements OnInit {
     this.fetch();
   }
 
-  private fetch(): void {
+  protected fetch(): void {
     this.loading.set(true);
+    this.failed.set(false);
     this.roleRequestService
       .listAll({ status: this.status() })
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -357,7 +292,10 @@ export class RoleRequestsAdminComponent implements OnInit {
           this.requests.set(response.items);
           this.loading.set(false);
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.failed.set(true);
+          this.loading.set(false);
+        },
       });
   }
 
@@ -366,15 +304,16 @@ export class RoleRequestsAdminComponent implements OnInit {
     this.showRejectForm.set(false);
     this.rejectReason = '';
     this.actionError.set(undefined);
+    this.detailsOpen.set(true);
   }
 
+  /** O conteúdo continua montado até o fim da animação de saída; openDetails o reinicia. */
   protected closeDetails(): void {
-    this.selected.set(null);
-    this.showRejectForm.set(false);
-    this.rejectReason = '';
+    this.detailsOpen.set(false);
   }
 
   protected startReject(): void {
+    this.actionError.set(undefined);
     this.showRejectForm.set(true);
   }
 
@@ -393,11 +332,14 @@ export class RoleRequestsAdminComponent implements OnInit {
         next: () => {
           this.actionLoading.set(false);
           this.closeDetails();
+          this.notify.success(
+            `Solicitação aprovada. ${this.userName(req)} agora é ${this.roleLabel(req.requestedRole)}.`,
+          );
           this.fetch();
         },
         error: (err) => {
           this.actionLoading.set(false);
-          this.actionError.set(err?.error?.message ?? 'Erro ao aprovar');
+          this.actionError.set(err?.error?.message ?? 'Não foi possível aprovar. Tente de novo.');
         },
       });
   }
@@ -412,34 +354,36 @@ export class RoleRequestsAdminComponent implements OnInit {
         next: () => {
           this.actionLoading.set(false);
           this.closeDetails();
+          this.notify.success('Solicitação rejeitada.');
           this.fetch();
         },
         error: (err) => {
           this.actionLoading.set(false);
-          this.actionError.set(err?.error?.message ?? 'Erro ao rejeitar');
+          this.actionError.set(err?.error?.message ?? 'Não foi possível rejeitar. Tente de novo.');
         },
       });
   }
 
   protected roleLabel(role: string): string {
-    return ROLE_LABEL[role] ?? role;
+    return roleLabel(role as UserRole);
+  }
+
+  private userName(req: RoleRequest): string {
+    return req.user?.name || req.user?.email || 'O usuário';
   }
 
   protected statusLabel(status: string): string {
     if (status === 'PENDING') return 'Em análise';
-    if (status === 'APPROVED') return 'Aprovado';
-    if (status === 'REJECTED') return 'Rejeitado';
+    if (status === 'APPROVED') return 'Aprovada';
+    if (status === 'REJECTED') return 'Rejeitada';
     return status;
   }
 
-  protected statusBadgeClass(status: string): string {
-    if (status === 'PENDING')
-      return 'bg-warning-subtle text-warning';
-    if (status === 'APPROVED')
-      return 'bg-success-subtle text-success';
-    if (status === 'REJECTED')
-      return 'bg-danger-subtle text-danger';
-    return 'bg-surface-subtle text-foreground';
+  protected statusTone(status: string): UiTone {
+    if (status === 'PENDING') return 'warning';
+    if (status === 'APPROVED') return 'success';
+    if (status === 'REJECTED') return 'danger';
+    return 'neutral';
   }
 
   protected formatDate(date: string): string {

@@ -19,12 +19,34 @@ import {
   PlatformCreditPrice,
   PlatformPaymentMethod,
 } from '../../../../core/models/reseller-credit.model';
+import { UiModalComponent } from '../../../../shared/ui/dialog/dialog';
+import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
+import { UiStateComponent } from '../../../../shared/ui/state/ui-state';
 import { ResellerCreditService } from '../../services/reseller-credit';
+import {
+  LucideCheck,
+  LucideCoins,
+  LucideExternalLink,
+  LucideLandmark,
+  LucideQrCode,
+  type LucideIconInput,
+  LucideDynamicIcon,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-credit-purchases',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, CurrencyPipe, DatePipe],
+  imports: [
+    FormsModule,
+    CurrencyPipe,
+    DatePipe,
+    LucideCheck,
+    LucideDynamicIcon,
+    LucideExternalLink,
+    UiLoaderComponent,
+    UiModalComponent,
+    UiStateComponent,
+  ],
   template: `
     <div class="kuber-page space-y-8">
       <header
@@ -88,16 +110,12 @@ import { ResellerCreditService } from '../../services/reseller-credit';
       }
       @if (proofViewerLoading()) {
         <div
-          class="fixed inset-0 z-[70] flex items-center justify-center bg-black/60"
+          class="fixed inset-0 z-[70] grid place-items-center bg-[rgb(6_15_33/52%)]"
           role="status"
         >
-          <div
-            class="flex items-center gap-3 rounded-xl bg-surface p-5 text-sm font-medium text-foreground shadow-xl"
-          >
-            <span
-              class="h-5 w-5 animate-spin rounded-full border-2 border-primary-600 border-t-transparent"
-            ></span
-            >Abrindo comprovante original…
+          <div class="card flex items-center gap-3 text-sm font-medium">
+            <ui-loader size="sm" label="Abrindo comprovante original" />
+            Abrindo comprovante original…
           </div>
         </div>
       }
@@ -189,13 +207,14 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                       type="button"
                       class="flex w-full items-center gap-3 rounded-md border p-3 text-left transition active:translate-y-px"
                       [class]="methodCardClass(method.id)"
+                      [attr.aria-pressed]="selectedMethodId() === method.id"
                       (click)="selectedMethodId.set(method.id)"
                     >
                       <span
-                        class="grid size-9 shrink-0 place-items-center rounded-md bg-surface-subtle text-base"
+                        class="grid size-9 shrink-0 place-items-center rounded-md bg-surface-subtle text-muted"
                         aria-hidden="true"
                       >
-                        {{ paymentMethodIcon(method) }}
+                        <svg [lucideIcon]="paymentMethodIcon(method)" class="size-4"></svg>
                       </span>
                       <span class="min-w-0 flex-1">
                         <span class="block font-medium text-foreground">{{
@@ -213,8 +232,12 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                             : 'border-border-strong text-transparent'
                         "
                         aria-hidden="true"
-                        >✓</span
-                      >
+                        ><svg
+                          lucideCheck
+                          class="size-3"
+                          [class.invisible]="selectedMethodId() !== method.id"
+                        ></svg
+                      ></span>
                     </button>
                   } @empty {
                     <div
@@ -307,9 +330,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
         >
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 class="text-lg font-semibold text-foreground">
-                Acompanhar pagamento
-              </h2>
+              <h2 class="text-lg font-semibold text-foreground">Acompanhar pagamento</h2>
               <p class="mt-1 text-sm text-muted">
                 {{ payment.configuration.policy.displayName }} ·
                 {{ payment.amountCents / 100 | currency: payment.currency }}
@@ -343,9 +364,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                 <img class="h-56 w-56" [src]="qrCode" alt="QR Code para pagamento" />
               </div>
             }
-            <dl
-              class="mt-5 grid gap-3 rounded-lg bg-surface p-4 text-sm md:grid-cols-2"
-            >
+            <dl class="mt-5 grid gap-3 rounded-lg bg-surface p-4 text-sm md:grid-cols-2">
               @for (item of paymentInstructions(payment); track item.key) {
                 <div [class.md:col-span-2]="item.wide">
                   <dt class="text-muted">{{ item.label }}</dt>
@@ -382,13 +401,10 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                     }
                   </span>
                   <span class="min-w-0">
-                    <span
-                      class="block truncate text-sm font-medium text-foreground"
-                      >{{ sentProof.originalName }}</span
-                    >
-                    <span class="text-xs text-brand"
-                      >Clique para visualizar</span
-                    >
+                    <span class="block truncate text-sm font-medium text-foreground">{{
+                      sentProof.originalName
+                    }}</span>
+                    <span class="text-xs text-brand">Clique para visualizar</span>
                   </span>
                 </button>
               </div>
@@ -453,9 +469,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
 
           @if (payment.events.length) {
             <div class="mt-6 border-t border-success/30 pt-5">
-              <h3 class="text-sm font-semibold text-foreground">
-                Histórico da resolução
-              </h3>
+              <h3 class="text-sm font-semibold text-foreground">Histórico da resolução</h3>
               <ol class="mt-3 space-y-3">
                 @for (event of payment.events; track event.id ?? $index) {
                   <li class="flex gap-3 text-sm">
@@ -481,9 +495,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
             </div>
           }
           <div class="mt-6 border-t border-success/30 pt-5">
-            <h3 class="text-sm font-semibold text-foreground">
-              Conversa sobre o pagamento
-            </h3>
+            <h3 class="text-sm font-semibold text-foreground">Conversa sobre o pagamento</h3>
             <div class="mt-3 max-h-72 space-y-3 overflow-y-auto">
               @for (message of payment.messages ?? []; track message.id) {
                 <article
@@ -541,44 +553,37 @@ import { ResellerCreditService } from '../../services/reseller-credit';
         </section>
       }
 
-      @if (proofModalUrl(); as proofUrl) {
-        <div
-          class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-          (click)="closeProof()"
-        >
-          <div
-            class="flex h-[90vh] w-full max-w-5xl flex-col rounded-xl bg-surface p-4"
-            (click)="$event.stopPropagation()"
-          >
-            <div class="mb-3 flex items-center justify-between gap-3">
-              <p class="truncate font-semibold text-foreground">
-                {{ proofModalName() }}
-              </p>
-              <button type="button" class="btn-secondary" (click)="closeProof()">Fechar</button>
-            </div>
-            @if (proofModalMime().startsWith('image/')) {
-              <img
-                class="min-h-0 flex-1 object-contain"
-                [src]="proofUrl"
-                [alt]="proofModalName()"
-              />
-            } @else {
-              <iframe
-                class="min-h-0 flex-1 rounded border-0"
-                [src]="proofModalSafeUrl()"
-                title="Comprovante em PDF"
-              ></iframe>
-            }
-            <a
-              class="mt-3 text-center text-sm font-medium text-brand"
-              [href]="proofUrl"
-              target="_blank"
-              rel="noopener"
-              >Abrir arquivo original</a
-            >
-          </div>
-        </div>
-      }
+      <ui-modal
+        [open]="proofOpen()"
+        [title]="proofModalName() || 'Comprovante'"
+        size="xl"
+        (closed)="closeProof()"
+      >
+        @if (proofModalUrl(); as proofUrl) {
+          @if (proofModalMime().startsWith('image/')) {
+            <img
+              class="mx-auto max-h-[70vh] object-contain"
+              [src]="proofUrl"
+              [alt]="proofModalName()"
+            />
+          } @else {
+            <iframe
+              class="h-[70vh] w-full rounded-md border-0"
+              [src]="proofModalSafeUrl()"
+              title="Comprovante em PDF"
+            ></iframe>
+          }
+        }
+        <footer uiModalFooter class="ui-dialog__footer">
+          @if (proofModalUrl(); as proofUrl) {
+            <a class="btn-ghost" [href]="proofUrl" target="_blank" rel="noopener">
+              <svg lucideExternalLink class="size-4" aria-hidden="true"></svg>
+              Abrir arquivo original
+            </a>
+          }
+          <button type="button" class="btn-secondary" (click)="closeProof()">Fechar</button>
+        </footer>
+      </ui-modal>
 
       <section class="space-y-4" aria-labelledby="purchase-history-title">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -708,14 +713,12 @@ import { ResellerCreditService } from '../../services/reseller-credit';
             }
           </div>
         } @else if (!loading()) {
-          <div
-            class="rounded-lg border border-dashed border-border-strong bg-surface p-10 text-center"
-          >
-            <div class="text-3xl" aria-hidden="true">🪙</div>
-            <p class="mt-3 font-semibold">Nenhuma compra realizada</p>
-            <p class="mt-1 text-sm text-muted">
-              Escolha uma quantidade acima para fazer sua primeira compra.
-            </p>
+          <div class="rounded-lg border border-dashed border-border-strong bg-surface">
+            <ui-state
+              [icon]="icons.coins"
+              title="Nenhuma compra realizada"
+              description="Escolha uma quantidade acima para fazer sua primeira compra."
+            />
           </div>
         }
       </section>
@@ -726,6 +729,7 @@ export class CreditPurchasesPage {
   private readonly service = inject(ResellerCreditService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly icons = { coins: LucideCoins };
 
   readonly methods = signal<PlatformPaymentMethod[]>([]);
   readonly purchases = signal<CreditPurchase[]>([]);
@@ -737,6 +741,7 @@ export class CreditPurchasesPage {
   readonly messageDraft = signal('');
   readonly replying = signal(false);
   readonly proofThumbnailUrl = signal<string | null>(null);
+  readonly proofOpen = signal(false);
   readonly proofModalUrl = signal<string | null>(null);
   readonly proofModalSafeUrl = signal<SafeResourceUrl | null>(null);
   readonly proofModalName = signal('');
@@ -886,6 +891,7 @@ export class CreditPurchasesPage {
           this.proofModalName.set(proof.originalName);
           this.proofModalMime.set(proof.mimeType);
           this.proofViewerLoading.set(false);
+          this.proofOpen.set(true);
         },
         error: (error: Error) => {
           this.error.set(error.message);
@@ -894,10 +900,11 @@ export class CreditPurchasesPage {
       });
   }
 
+  /** O arquivo continua montado durante a animação de saída; o próximo openProof o troca. */
   closeProof(): void {
-    this.proofModalUrl.set(null);
-    this.proofModalSafeUrl.set(null);
+    this.proofOpen.set(false);
   }
+
   sendMessage(): void {
     const transaction = this.transaction();
     const message = this.messageDraft().trim();
@@ -956,10 +963,10 @@ export class CreditPurchasesPage {
     return method.name;
   }
 
-  paymentMethodIcon(method: PlatformPaymentMethod): string {
-    if (method.policy.methodType === 'PIX') return '⌁';
-    if (method.policy.providerCode === 'BANK_TRANSFER_MANUAL') return '↔';
-    return '↗';
+  paymentMethodIcon(method: PlatformPaymentMethod): LucideIconInput {
+    if (method.policy.methodType === 'PIX') return LucideQrCode;
+    if (method.policy.providerCode === 'BANK_TRANSFER_MANUAL') return LucideLandmark;
+    return LucideExternalLink;
   }
 
   methodCardClass(methodId: string): string {

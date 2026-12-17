@@ -21,6 +21,8 @@ import { AuthService } from '../../../../core/services/auth';
 import { AppStateService } from '../../../../core/services/app-state';
 import { User, UserPermission, UserRole } from '../../../../core/models/user.model';
 import { Reseller } from '../../../resellers/models/reseller.model';
+import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
+import { LucideArrowLeft, LucideArrowRight, LucideCheck, LucideCircleCheck } from '@lucide/angular';
 
 const ROLE_LABELS: Record<UserRole, string> = {
   SUPER_ADMIN: 'Super Admin',
@@ -73,17 +75,24 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
 @Component({
   selector: 'app-user-edit',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, UiCardComponent, DatePipe],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    UiCardComponent,
+    UiLoaderComponent,
+    DatePipe,
+    LucideArrowLeft,
+    LucideArrowRight,
+    LucideCheck,
+    LucideCircleCheck,
+  ],
   template: `
     <div class="p-6" [class.max-w-2xl]="activeTab() === 'dados'">
       <!-- Cabeçalho -->
       <header class="mb-6">
-        <a
-          routerLink="/admin/users"
-          class="text-sm text-muted hover:text-foreground"
+        <a routerLink="/admin/users" class="back-link"
+          ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Voltar para usuários</a
         >
-          ← Voltar para usuários
-        </a>
         <div class="mt-3 flex items-center gap-3">
           <div
             class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-subtle text-sm font-bold text-brand"
@@ -102,9 +111,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
       </header>
 
       @if (loadError()) {
-        <div
-          class="rounded-lg border border-danger/30 bg-danger-subtle p-4 text-sm text-danger"
-        >
+        <div class="rounded-lg border border-danger/30 bg-danger-subtle p-4 text-sm text-danger">
           {{ loadError() }}
         </div>
       }
@@ -141,8 +148,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
             <ui-card title="Informações básicas">
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label
-                    class="mb-1 block text-sm font-medium text-foreground"
+                  <label class="mb-1 block text-sm font-medium text-foreground"
                     >Nome completo</label
                   >
                   <input
@@ -156,10 +162,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                   }
                 </div>
                 <div>
-                  <label
-                    class="mb-1 block text-sm font-medium text-foreground"
-                    >Email</label
-                  >
+                  <label class="mb-1 block text-sm font-medium text-foreground">Email</label>
                   <input
                     type="email"
                     formControlName="email"
@@ -176,10 +179,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
             <ui-card title="Acesso e papel">
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label
-                    class="mb-1 block text-sm font-medium text-foreground"
-                    >Papel</label
-                  >
+                  <label class="mb-1 block text-sm font-medium text-foreground">Papel</label>
                   <select formControlName="role" class="form-input w-full">
                     @for (entry of roleOptions; track entry.value) {
                       <option [value]="entry.value">{{ entry.label }}</option>
@@ -187,10 +187,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                   </select>
                 </div>
                 <div>
-                  <label
-                    class="mb-1 block text-sm font-medium text-foreground"
-                    >Status</label
-                  >
+                  <label class="mb-1 block text-sm font-medium text-foreground">Status</label>
                   <select formControlName="isActive" class="form-input w-full">
                     <option value="true">Ativo</option>
                     <option value="false">Inativo</option>
@@ -202,9 +199,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
             @if (showResellerField()) {
               <ui-card title="Vínculo com revendedor">
                 <div>
-                  <label
-                    class="mb-1 block text-sm font-medium text-foreground"
-                  >
+                  <label class="mb-1 block text-sm font-medium text-foreground">
                     Revendedor responsável
                   </label>
                   <select formControlName="resellerId" class="form-input w-full">
@@ -235,7 +230,8 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                     @if (resetLinkSending()) {
                       Enviando...
                     } @else if (resetLinkSent()) {
-                      ✓ Link enviado
+                      <svg lucideCheck class="size-4" aria-hidden="true"></svg>
+                      Link enviado
                     } @else {
                       Enviar link de redefinição
                     }
@@ -288,16 +284,17 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
               </div>
             }
             @if (saveSuccess()) {
-              <div
-                class="rounded-lg border border-success/30 bg-success-subtle px-4 py-3 text-sm text-success"
-              >
-                ✓ Usuário atualizado com sucesso
-              </div>
+              <p class="alert alert-success" role="status">
+                <svg
+                  lucideCircleCheck
+                  class="mt-0.5 size-4 shrink-0 text-success"
+                  aria-hidden="true"
+                ></svg>
+                <span>Usuário atualizado com sucesso</span>
+              </p>
             }
 
-            <div
-              class="flex items-center justify-between border-t border-border pt-4"
-            >
+            <div class="flex items-center justify-between border-t border-border pt-4">
               <a routerLink="/admin/users" class="btn-secondary">Cancelar</a>
               <button type="submit" class="btn-primary" [disabled]="form.invalid || saving()">
                 {{ saving() ? 'Salvando...' : 'Salvar alterações' }}
@@ -312,18 +309,12 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
             <!-- Transfer list -->
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_auto_1fr]">
               <!-- Coluna esquerda: disponíveis -->
-              <div
-                class="flex flex-col rounded-xl border border-border overflow-hidden"
-              >
+              <div class="flex flex-col rounded-xl border border-border overflow-hidden">
                 <div
                   class="flex items-center justify-between border-b border-border bg-surface-subtle px-4 py-3"
                 >
-                  <span class="text-sm font-semibold text-foreground"
-                    >Disponíveis</span
-                  >
-                  <span class="text-xs text-muted"
-                    >{{ availablePerms().length }} permissões</span
-                  >
+                  <span class="text-sm font-semibold text-foreground">Disponíveis</span>
+                  <span class="text-xs text-muted">{{ availablePerms().length }} permissões</span>
                 </div>
                 <div
                   class="flex-1 overflow-y-auto divide-y divide-border min-h-[200px] max-h-[360px]"
@@ -343,9 +334,7 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                         [checked]="selectedAvailable().has(perm)"
                         (change)="toggleAvailable(perm)"
                       />
-                      <span class="font-mono text-xs text-foreground">{{
-                        perm
-                      }}</span>
+                      <span class="font-mono text-xs text-foreground">{{ perm }}</span>
                     </label>
                   }
                 </div>
@@ -354,12 +343,15 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                     type="button"
                     (click)="grantSelected()"
                     [disabled]="selectedAvailable().size === 0 || permBusy()"
-                    class="w-full rounded-lg border border-neutral-300 bg-surface px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-600"
+                    class="btn-secondary w-full"
+                    [attr.aria-busy]="permBusy() || null"
                   >
                     @if (permBusy()) {
-                      Processando...
+                      <ui-loader size="sm" />
+                      Processando…
                     } @else {
-                      Conceder selecionadas →
+                      Conceder selecionadas
+                      <svg lucideArrowRight class="size-4" aria-hidden="true"></svg>
                     }
                   </button>
                 </div>
@@ -398,26 +390,18 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
               </div>
 
               <!-- Coluna direita: concedidas -->
-              <div
-                class="flex flex-col rounded-xl border border-border overflow-hidden"
-              >
+              <div class="flex flex-col rounded-xl border border-border overflow-hidden">
                 <div
                   class="flex items-center justify-between border-b border-border bg-surface-subtle px-4 py-3"
                 >
-                  <span class="text-sm font-semibold text-foreground"
-                    >Concedidas</span
-                  >
-                  <span class="text-xs text-muted"
-                    >{{ grantedPerms().length }} permissões</span
-                  >
+                  <span class="text-sm font-semibold text-foreground">Concedidas</span>
+                  <span class="text-xs text-muted">{{ grantedPerms().length }} permissões</span>
                 </div>
                 <div
                   class="flex-1 overflow-y-auto divide-y divide-border min-h-[200px] max-h-[360px]"
                 >
                   @if (grantedPerms().length === 0) {
-                    <p class="p-6 text-center text-sm text-muted">
-                      Nenhuma permissão concedida
-                    </p>
+                    <p class="p-6 text-center text-sm text-muted">Nenhuma permissão concedida</p>
                   }
                   @for (perm of grantedPerms(); track perm.permissionName) {
                     <label
@@ -448,12 +432,15 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                     type="button"
                     (click)="revokeSelected()"
                     [disabled]="selectedGranted().size === 0 || permBusy()"
-                    class="w-full rounded-lg border border-danger/30 bg-surface px-3 py-2 text-xs font-semibold text-danger transition-colors hover:bg-danger-subtle disabled:cursor-not-allowed disabled:opacity-40"
+                    class="btn-secondary w-full text-danger"
+                    [attr.aria-busy]="permBusy() || null"
                   >
                     @if (permBusy()) {
-                      Processando...
+                      <ui-loader size="sm" />
+                      Processando…
                     } @else {
-                      ← Revogar selecionadas
+                      <svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>
+                      Revogar selecionadas
                     }
                   </button>
                 </div>
@@ -494,11 +481,14 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
               </div>
             }
             @if (permSuccess()) {
-              <div
-                class="rounded-lg border border-success/30 bg-success-subtle px-4 py-3 text-sm text-success"
-              >
-                ✓ {{ permSuccess() }}
-              </div>
+              <p class="alert alert-success" role="status">
+                <svg
+                  lucideCircleCheck
+                  class="mt-0.5 size-4 shrink-0 text-success"
+                  aria-hidden="true"
+                ></svg>
+                <span>{{ permSuccess() }}</span>
+              </p>
             }
           </div>
         }

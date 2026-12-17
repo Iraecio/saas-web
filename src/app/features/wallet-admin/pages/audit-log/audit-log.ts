@@ -10,11 +10,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, SlicePipe } from '@angular/common';
 import { WalletAdminService } from '../../services/wallet-admin';
 import { WalletAuditLogEntry } from '../../../../core/models/wallet.model';
+import {
+  LucideChevronLeft,
+  LucideChevronRight,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-audit-log',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, SlicePipe],
+  imports: [DatePipe, SlicePipe, LucideChevronLeft, LucideChevronRight],
   template: `
     <div class="p-6 max-w-5xl mx-auto space-y-6">
       <header>
@@ -134,7 +138,8 @@ import { WalletAuditLogEntry } from '../../../../core/models/wallet.model';
               [disabled]="currentPage() === 1"
               class="text-sm px-3 py-1.5 rounded-lg border border-border disabled:opacity-40 hover:bg-surface-subtle transition-colors"
             >
-              ← Anterior
+              <svg lucideChevronLeft class="size-4" aria-hidden="true"></svg>
+              Anterior
             </button>
             <span class="text-sm text-muted">Página {{ currentPage() }}</span>
             <button
@@ -142,7 +147,8 @@ import { WalletAuditLogEntry } from '../../../../core/models/wallet.model';
               [disabled]="entries().length < pageSize"
               class="text-sm px-3 py-1.5 rounded-lg border border-border disabled:opacity-40 hover:bg-surface-subtle transition-colors"
             >
-              Próxima →
+              Próxima
+              <svg lucideChevronRight class="size-4" aria-hidden="true"></svg>
             </button>
           </div>
         }

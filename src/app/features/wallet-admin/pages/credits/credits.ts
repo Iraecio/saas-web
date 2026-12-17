@@ -8,163 +8,189 @@ import {
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DatePipe, DecimalPipe, SlicePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, SlicePipe } from '@angular/common';
+import { LucideChevronLeft, LucideChevronRight, LucideSearch } from '@lucide/angular';
+import {
+  CREDIT_ORIGIN_LABELS,
+  CREDIT_STATUS_LABELS,
+  CREDIT_TYPE_LABELS,
+  creditOriginLabel,
+  creditStatusLabel,
+  creditStatusTone,
+  creditTypeLabel,
+} from '../../../../core/models/credit-presentation';
+import { Credit } from '../../../../core/models/wallet.model';
+import { UiPageHeaderComponent } from '../../../../shared/ui/page-header/ui-page-header';
+import { UiStateComponent } from '../../../../shared/ui/state/ui-state';
+import { UiStatusComponent } from '../../../../shared/ui/status/ui-status';
 import { WalletAdminService } from '../../services/wallet-admin';
-import { Credit, CreditStatus } from '../../../../core/models/wallet.model';
 
 @Component({
   selector: 'app-credits-search',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, DecimalPipe, SlicePipe],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    SlicePipe,
+    LucideChevronLeft,
+    LucideChevronRight,
+    LucideSearch,
+    UiPageHeaderComponent,
+    UiStateComponent,
+    UiStatusComponent,
+  ],
   template: `
-    <div class="p-6 max-w-6xl mx-auto space-y-6">
-      <header>
-        <h1 class="text-3xl font-bold text-foreground">Busca de Créditos</h1>
-        <p class="mt-1 text-sm text-muted">Filtre e explore créditos de todos os usuários</p>
-      </header>
+    <div class="page-root mx-auto max-w-6xl space-y-6 p-6">
+      <ui-page-header
+        title="Busca de créditos"
+        description="Filtre e explore créditos de todos os usuários"
+      />
 
-      <!-- Filtros -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <input
-          type="text"
-          [value]="filters.userId"
-          (input)="onInput($event, 'userId')"
-          placeholder="User ID"
-          class="form-input text-sm"
-        />
-        <select
-          [value]="filters.status"
-          (change)="onSelect($event, 'status')"
-          class="form-input text-sm"
-        >
-          <option value="">Todos os status</option>
-          <option value="AVAILABLE">Disponível</option>
-          <option value="FROZEN">Congelado</option>
-          <option value="SPENT">Gasto</option>
-          <option value="CANCELLED">Cancelado</option>
-          <option value="REFUNDED">Reembolsado</option>
-          <option value="EXPIRED">Expirado</option>
-        </select>
-        <select
-          [value]="filters.type"
-          (change)="onSelect($event, 'type')"
-          class="form-input text-sm"
-        >
-          <option value="">Todos os tipos</option>
-          <option value="PAID">Pago</option>
-          <option value="PROMOTIONAL">Promocional</option>
-          <option value="EARNED">Ganho</option>
-          <option value="BONUS">Bônus</option>
-        </select>
-        <select
-          [value]="filters.originType"
-          (change)="onSelect($event, 'originType')"
-          class="form-input text-sm"
-        >
-          <option value="">Todas as origens</option>
-          <option value="PURCHASE">Compra</option>
-          <option value="SERVICE_PAYMENT">Serviço</option>
-          <option value="ADJUSTMENT">Ajuste</option>
-          <option value="PROMOTION">Promoção</option>
-          <option value="BONUS">Bônus</option>
-        </select>
-      </div>
-      <button
-        (click)="search()"
-        class="px-4 py-2 text-sm rounded-lg font-medium hover:opacity-90 transition-opacity bg-brand text-brand-foreground hover:bg-brand-hover"
+      <form
+        class="card grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_auto] lg:items-end"
+        (submit)="$event.preventDefault(); search()"
       >
-        Buscar
-      </button>
+        <div>
+          <label for="cs-user" class="form-label">ID do usuário</label>
+          <input
+            id="cs-user"
+            type="text"
+            [value]="filters.userId"
+            (input)="onInput($event, 'userId')"
+            placeholder="Todos"
+            spellcheck="false"
+            class="form-input font-mono"
+          />
+        </div>
+        <div>
+          <label for="cs-status" class="form-label">Status</label>
+          <select
+            id="cs-status"
+            [value]="filters.status"
+            (change)="onSelect($event, 'status')"
+            class="form-input"
+          >
+            <option value="">Todos</option>
+            @for (option of statusOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="cs-type" class="form-label">Tipo</label>
+          <select
+            id="cs-type"
+            [value]="filters.type"
+            (change)="onSelect($event, 'type')"
+            class="form-input"
+          >
+            <option value="">Todos</option>
+            @for (option of typeOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="cs-origin" class="form-label">Origem</label>
+          <select
+            id="cs-origin"
+            [value]="filters.originType"
+            (change)="onSelect($event, 'originType')"
+            class="form-input"
+          >
+            <option value="">Todas</option>
+            @for (option of originOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+        <button type="submit" class="btn-primary" [disabled]="loading()">
+          <svg lucideSearch class="size-4" aria-hidden="true"></svg>
+          Buscar
+        </button>
+      </form>
 
-      <!-- Resultados -->
       <section
-        class="bg-surface rounded-xl border border-border overflow-hidden"
+        class="overflow-hidden rounded-xl border border-border bg-surface"
+        [attr.aria-busy]="loading() || null"
       >
         @if (loading()) {
-          <div class="flex justify-center py-12">
-            <div
-              class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
-            ></div>
-          </div>
+          <ui-state kind="loading" title="Buscando créditos" />
+        } @else if (failed()) {
+          <ui-state kind="error" title="Não foi possível buscar os créditos">
+            <button type="button" class="btn-secondary" (click)="reload()">Tentar de novo</button>
+          </ui-state>
         } @else if (credits().length === 0) {
-          <p class="text-sm text-muted text-center py-12">Nenhum crédito encontrado.</p>
+          <ui-state
+            title="Nenhum crédito encontrado"
+            description="Ajuste os filtros e busque de novo."
+          />
         } @else {
-          <table class="w-full text-sm">
-            <thead
-              class="bg-surface-subtle border-b border-border"
-            >
-              <tr>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  ID
-                </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Valor
-                </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Tipo
-                </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Origem
-                </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Status
-                </th>
-                <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Criado em
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-border">
-              @for (credit of credits(); track credit.id) {
-                <tr class="hover:bg-surface-subtle">
-                  <td class="px-4 py-3 font-mono text-xs text-muted">
-                    {{ credit.id | slice: 0 : 8 }}…
-                  </td>
-                  <td class="px-4 py-3 font-semibold text-foreground">
-                    {{ credit.valueCents / 100 | number: '1.2-2' }}
-                  </td>
-                  <td class="px-4 py-3 text-foreground">
-                    {{ credit.type }}
-                  </td>
-                  <td class="px-4 py-3 text-foreground">
-                    {{ credit.originType }}
-                  </td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="text-xs px-2 py-0.5 rounded-full font-medium"
-                      [class]="statusBadge(credit.status)"
-                    >
-                      {{ credit.status }}
-                    </span>
-                  </td>
-                  <td class="px-4 py-3 text-muted text-xs">
-                    {{ credit.issuedAt | date: 'dd/MM/yyyy' }}
-                  </td>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead class="bg-surface-subtle">
+                <tr>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">ID</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-right">Valor</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Tipo</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Origem</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Status</th>
+                  <th scope="col" class="eyebrow px-4 py-3 text-left">Emitido em</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody class="divide-y divide-border">
+                @for (credit of credits(); track credit.id) {
+                  <tr class="hover:bg-surface-subtle">
+                    <td class="table-cell font-mono text-xs text-muted" [title]="credit.id">
+                      {{ credit.id | slice: 0 : 8 }}…
+                    </td>
+                    <td class="table-cell text-right font-semibold">
+                      {{ credit.valueCents / 100 | currency: 'BRL' }}
+                    </td>
+                    <td class="table-cell">{{ typeLabel(credit.type) }}</td>
+                    <td class="table-cell">{{ originLabel(credit.originType) }}</td>
+                    <td class="table-cell">
+                      <ui-status [tone]="statusTone(credit.status)">{{
+                        statusLabel(credit.status)
+                      }}</ui-status>
+                    </td>
+                    <td class="table-cell text-xs text-muted">
+                      {{ credit.issuedAt | date: 'dd/MM/yyyy' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
 
-          <!-- Paginação -->
-          <div
-            class="flex items-center justify-between px-4 py-4 border-t border-border"
+        @if (!loading() && !failed() && (credits().length > 0 || currentPage() > 1)) {
+          <nav
+            class="flex items-center justify-between border-t border-border px-4 py-3"
+            aria-label="Paginação"
           >
             <button
-              (click)="prevPage()"
+              type="button"
+              class="btn-ghost"
               [disabled]="currentPage() === 1"
-              class="text-sm px-3 py-1.5 rounded-lg border border-border disabled:opacity-40 hover:bg-surface-subtle transition-colors"
+              (click)="prevPage()"
             >
-              ← Anterior
+              <svg lucideChevronLeft class="size-4" aria-hidden="true"></svg>
+              Anterior
             </button>
-            <span class="text-sm text-muted">Página {{ currentPage() }}</span>
+            <span class="text-sm text-muted tabular-nums" aria-live="polite"
+              >Página {{ currentPage() }}</span
+            >
             <button
-              (click)="nextPage()"
+              type="button"
+              class="btn-ghost"
               [disabled]="credits().length < pageSize"
-              class="text-sm px-3 py-1.5 rounded-lg border border-border disabled:opacity-40 hover:bg-surface-subtle transition-colors"
+              (click)="nextPage()"
             >
-              Próxima →
+              Próxima
+              <svg lucideChevronRight class="size-4" aria-hidden="true"></svg>
             </button>
-          </div>
+          </nav>
         }
       </section>
     </div>
@@ -177,8 +203,17 @@ export class CreditsSearchPage implements OnInit {
 
   readonly credits = signal<Credit[]>([]);
   readonly loading = signal(false);
+  readonly failed = signal(false);
   readonly currentPage = signal(1);
   readonly pageSize = 20;
+
+  protected readonly statusOptions = options(CREDIT_STATUS_LABELS);
+  protected readonly typeOptions = options(CREDIT_TYPE_LABELS);
+  protected readonly originOptions = options(CREDIT_ORIGIN_LABELS);
+  protected readonly statusLabel = creditStatusLabel;
+  protected readonly statusTone = creditStatusTone;
+  protected readonly typeLabel = creditTypeLabel;
+  protected readonly originLabel = creditOriginLabel;
 
   filters: { userId: string; status: string; type: string; originType: string } = {
     userId: '',
@@ -206,6 +241,10 @@ export class CreditsSearchPage implements OnInit {
     this.loadCredits();
   }
 
+  protected reload(): void {
+    this.loadCredits();
+  }
+
   nextPage(): void {
     this.currentPage.update((p) => p + 1);
     this.loadCredits();
@@ -219,6 +258,7 @@ export class CreditsSearchPage implements OnInit {
 
   private loadCredits(): void {
     this.loading.set(true);
+    this.failed.set(false);
     this.walletAdminService
       .searchCredits({
         userId: this.filters.userId || undefined,
@@ -234,19 +274,14 @@ export class CreditsSearchPage implements OnInit {
           this.credits.set(c);
           this.loading.set(false);
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.failed.set(true);
+          this.loading.set(false);
+        },
       });
   }
+}
 
-  statusBadge(status: CreditStatus): string {
-    const map: Record<CreditStatus, string> = {
-      AVAILABLE: 'bg-success-subtle text-success',
-      FROZEN: 'bg-brand-subtle text-brand',
-      SPENT: 'bg-surface-subtle text-muted',
-      CANCELLED: 'bg-danger-subtle text-danger',
-      REFUNDED: 'bg-warning-subtle text-warning',
-      EXPIRED: 'bg-surface-subtle text-muted',
-    };
-    return map[status] ?? 'bg-surface-subtle text-foreground';
-  }
+function options(labels: Record<string, string>): { value: string; label: string }[] {
+  return Object.entries(labels).map(([value, label]) => ({ value, label }));
 }

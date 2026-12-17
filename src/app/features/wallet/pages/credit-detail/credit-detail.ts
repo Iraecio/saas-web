@@ -12,18 +12,22 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { WalletService } from '../../services/wallet';
 import { CreditWithContext, CreditEvent, Dispute } from '../../../../core/models/wallet.model';
+import {
+  LucideArrowLeft,
+  LucideCircleCheck,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-credit-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ReactiveFormsModule, DatePipe, DecimalPipe],
+  imports: [RouterLink, ReactiveFormsModule, DatePipe, DecimalPipe, LucideArrowLeft, LucideCircleCheck],
   template: `
     <div class="p-6 max-w-3xl mx-auto space-y-6">
       <header class="flex items-center gap-4">
         <a
           routerLink="../"
-          class="text-muted hover:text-foreground transition-colors"
-          >← Voltar</a
+          class="back-link"
+          ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Voltar</a
         >
         <h1 class="text-3xl font-bold text-foreground">Detalhe do Crédito</h1>
       </header>
@@ -233,9 +237,10 @@ import { CreditWithContext, CreditEvent, Dispute } from '../../../../core/models
                 <input type="text" formControlName="note" class="form-input w-full text-sm" />
               </div>
               @if (refundSuccess()) {
-                <p class="text-sm text-success">
-                  ✓ Reembolso solicitado com sucesso.
-                </p>
+                <p class="alert alert-success" role="status">
+<svg lucideCircleCheck class="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true"></svg>
+<span>Reembolso solicitado com sucesso.</span>
+</p>
               }
               @if (refundError()) {
                 <p class="text-sm text-danger">{{ refundError() }}</p>

@@ -13,12 +13,15 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminWalletDetail } from '../../../../core/models/wallet-admin.model';
 import { WalletAdminService } from '../../services/wallet-admin';
 import { walletRoleLabel, walletStatusLabel } from '../../services/wallet-admin.presentation';
+import {
+  LucideArrowRight,
+} from '@lucide/angular';
 
 type DetailSection = 'overview' | 'credits' | 'pending' | 'audit';
 @Component({
   selector: 'app-wallet-detail-admin',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, DecimalPipe, SlicePipe],
+  imports: [RouterLink, DatePipe, DecimalPipe, SlicePipe, LucideArrowRight],
   template: ` <div class="page-root detail-shell">
     <nav class="breadcrumb" aria-label="Navegação estrutural">
       <a routerLink="../../wallets" [queryParams]="returnQuery()">Carteiras</a><span>/</span
@@ -86,7 +89,7 @@ type DetailSection = 'overview' | 'credits' | 'pending' | 'audit';
             <strong>Esta carteira apresenta divergência</strong>
             <p>Revise a conciliação antes de realizar uma correção financeira.</p>
           </div>
-          <a routerLink="/admin/wallet-admin/reconciliation">Abrir conciliação →</a>
+          <a class="inline-flex items-center gap-1" routerLink="/admin/wallet-admin/reconciliation">Abrir conciliação <svg lucideArrowRight class="size-4" aria-hidden="true"></svg></a>
         </aside>
       }
       <nav class="tabs" aria-label="Seções da carteira">

@@ -11,11 +11,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, SlicePipe } from '@angular/common';
 import { WalletService } from '../../services/wallet';
 import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.model';
+import {
+  LucideArrowLeft,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-refunds-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, SlicePipe],
+  imports: [RouterLink, DatePipe, SlicePipe, LucideArrowLeft],
   template: `
     <div class="p-6 max-w-4xl mx-auto space-y-6">
       <header class="flex items-center justify-between">
@@ -25,8 +28,8 @@ import { RefundRequest, RefundStatus } from '../../../../core/models/wallet.mode
         </div>
         <a
           routerLink="../"
-          class="text-sm text-muted hover:text-foreground transition-colors"
-          >← Voltar</a
+          class="back-link"
+          ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Voltar</a
         >
       </header>
 

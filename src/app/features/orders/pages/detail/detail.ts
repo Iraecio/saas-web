@@ -24,25 +24,21 @@ import { OrderTimelineComponent } from '../../components/order-timeline/order-ti
 import { buildActionContext } from '../../components/order-actions/order-actions.logic';
 import { DeliverDto, Order, OrderStatusHistoryEntry } from '../../../../core/models/order.model';
 import { OrderPronunciation } from '../../../../core/models/pronunciation.model';
+import {
+  LucideArrowLeft,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-order-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    RouterLink,
-    DatePipe,
-    DecimalPipe,
-    OrderActionsComponent,
-    AudioDeliveryComponent,
-    OrderTimelineComponent,
-  ],
+  imports: [RouterLink, DatePipe, DecimalPipe, OrderActionsComponent, AudioDeliveryComponent, OrderTimelineComponent, LucideArrowLeft],
   template: `
     <div class="p-6 max-w-3xl mx-auto space-y-6">
       <header class="flex items-center justify-between">
         <a
           routerLink="/admin/orders"
-          class="text-sm text-brand hover:underline"
-          >← Pedidos</a
+          class="back-link"
+          ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Pedidos</a
         >
       </header>
 

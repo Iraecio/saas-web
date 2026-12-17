@@ -408,8 +408,33 @@
     }
   }
 
+  /* Link de volta no topo da página · área de toque de 44px */
+  .back-link {
+    @apply -ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-sm px-1 text-sm font-medium text-muted hover:text-foreground;
+    transition: color var(--ui-dur-hover) ease;
+  }
+
   .btn-link {
     @apply inline-flex items-center gap-1 rounded-sm font-semibold text-brand underline-offset-4 hover:underline;
+  }
+
+  /* Filtro segmentado · botões com aria-pressed; rola na horizontal em telas estreitas */
+  .segmented {
+    @apply inline-flex max-w-full gap-1 overflow-x-auto rounded-md bg-surface-subtle p-1;
+    box-shadow: inset 0 0 0 1px var(--ui-border);
+    scrollbar-width: none;
+  }
+
+  .segmented-item {
+    @apply inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-sm px-3 text-sm font-medium whitespace-nowrap text-muted hover:text-foreground;
+    transition:
+      background-color var(--ui-dur-hover) ease,
+      color var(--ui-dur-hover) ease;
+  }
+
+  .segmented-item[aria-pressed='true'] {
+    @apply bg-surface text-foreground;
+    box-shadow: var(--ui-shadow-sm);
   }
 
   /* Superfícies */
@@ -801,6 +826,31 @@
 .choice-option:has(:checked) {
   background: var(--ui-brand-subtle);
   box-shadow: inset 0 0 0 1.5px var(--ui-primary);
+}
+
+/* O input fica visualmente escondido; o foco do teclado aparece no bloco inteiro. */
+.choice-option:has(.sr-only:focus-visible) {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .choice-option:not(:has(:checked)):hover {
+    box-shadow: inset 0 0 0 1px var(--ui-border-strong);
+  }
+}
+
+/* Área de soltar arquivos: a borda acende enquanto um arquivo está sobre ela. */
+.dropzone {
+  border-color: var(--ui-border-strong);
+  transition:
+    border-color var(--ui-dur-hover) ease,
+    background-color var(--ui-dur-hover) ease;
+}
+
+.dropzone.is-over {
+  border-color: var(--ui-primary);
+  background: var(--ui-brand-subtle);
 }
 
 /* Link em texto corrido: cor de ação, sublinhado só no hover de mouse. */

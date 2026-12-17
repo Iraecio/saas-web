@@ -12,11 +12,14 @@ import { RouterLink } from '@angular/router';
 import { AdminWalletOverview } from '../../../../core/models/wallet-admin.model';
 import { WalletAdminService } from '../../services/wallet-admin';
 import { walletRoleLabel } from '../../services/wallet-admin.presentation';
+import {
+  LucideArrowRight,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-wallet-overview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, LucideArrowRight],
   template: `
     <div class="page-root overview-shell">
       <header>
@@ -48,17 +51,17 @@ import { walletRoleLabel } from '../../services/wallet-admin.presentation';
             <span>Saldo disponível na plataforma</span
             ><strong>{{ data.availableCredits | number }}</strong>
             <p>créditos distribuídos em {{ data.wallets | number }} carteiras</p>
-            <a routerLink="wallets">Explorar composição →</a>
+            <a class="inline-flex items-center gap-1" routerLink="wallets">Explorar composição <svg lucideArrowRight class="size-4" aria-hidden="true"></svg></a>
           </article>
           <article>
             <span>Em reserva</span><strong>{{ data.frozenCredits | number }}</strong>
             <p>Créditos comprometidos em operações</p>
-            <a routerLink="wallets" [queryParams]="{ hasReservations: true }">Ver reservas →</a>
+            <a class="inline-flex items-center gap-1" routerLink="wallets" [queryParams]="{ hasReservations: true }">Ver reservas <svg lucideArrowRight class="size-4" aria-hidden="true"></svg></a>
           </article>
           <article [class.warning]="data.discrepancies">
             <span>Divergências</span><strong>{{ data.discrepancies | number }}</strong>
             <p>Carteiras que pedem reconciliação</p>
-            <a routerLink="wallets" [queryParams]="{ hasDiscrepancy: true }">Revisar agora →</a>
+            <a class="inline-flex items-center gap-1" routerLink="wallets" [queryParams]="{ hasDiscrepancy: true }">Revisar agora <svg lucideArrowRight class="size-4" aria-hidden="true"></svg></a>
           </article>
         </section>
         <section class="lower-grid">

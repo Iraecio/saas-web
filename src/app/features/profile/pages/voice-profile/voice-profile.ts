@@ -11,11 +11,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppStateService } from '../../../../core/services/app-state';
 import { ProfileService } from '../../services/my-profile';
 import { VoiceProfile } from '../../../../core/models/profile.model';
+import {
+  LucideCircleCheck,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-voice-profile',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, LucideCircleCheck],
   template: `
     <div class="p-6 max-w-2xl mx-auto space-y-8">
       <header>
@@ -85,9 +88,10 @@ import { VoiceProfile } from '../../../../core/models/profile.model';
             </div>
 
             @if (saveSuccess()) {
-              <p class="text-sm text-success">
-                ✓ Perfil de locutor atualizado
-              </p>
+              <p class="alert alert-success" role="status">
+<svg lucideCircleCheck class="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true"></svg>
+<span>Perfil de locutor atualizado</span>
+</p>
             }
             @if (saveError()) {
               <p class="text-sm text-danger">{{ saveError() }}</p>

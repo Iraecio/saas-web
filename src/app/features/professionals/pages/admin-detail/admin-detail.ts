@@ -9,19 +9,22 @@ import { NotificationService } from '../../../../core/services/notification';
 import { ImpersonationService } from '../../../../core/services/impersonation';
 import { ProfessionalAdminService } from '../../services/professional-admin';
 import { ProfessionalService } from '../../services/professional';
+import {
+  LucideArrowLeft,
+} from '@lucide/angular';
 
 type Section = 'overview' | 'profile' | 'services' | 'orders' | 'wallet' | 'audit';
 
 @Component({
   selector: 'app-professional-admin-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, CurrencyPipe, DatePipe, FormsModule],
+  imports: [RouterLink, CurrencyPipe, DatePipe, FormsModule, LucideArrowLeft],
   template: `
     <div class="page-root mx-auto max-w-[1320px] space-y-6 p-4 sm:p-6 lg:p-8">
       <a
         routerLink=".."
-        class="inline-flex min-h-11 items-center text-sm font-semibold text-muted hover:text-foreground"
-        >← Voltar para profissionais</a
+        class="back-link"
+        ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Voltar para profissionais</a
       >
 
       @if (loading()) {

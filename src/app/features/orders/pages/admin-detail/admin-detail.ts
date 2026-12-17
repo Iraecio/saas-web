@@ -6,18 +6,21 @@ import { OrderAdminOrder } from '../../../../core/models/order-admin.model';
 import { OrderStatus } from '../../../../core/models/order.model';
 import { ORDER_STATUS_LABELS } from '../../order-status.util';
 import { OrderAdminService } from '../../services/order-admin';
+import {
+  LucideArrowLeft,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-order-admin-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, LucideArrowLeft],
   template: `
     <div class="page-root mx-auto max-w-7xl space-y-5 p-4 sm:p-6 lg:p-8">
       <nav aria-label="Breadcrumb">
         <a
-          class="text-sm text-muted underline-offset-4 hover:underline"
+          class="back-link"
           routerLink="/admin/orders/manage"
-          >← Gestão de pedidos</a
+          ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Gestão de pedidos</a
         >
       </nav>
       @if (loading()) {

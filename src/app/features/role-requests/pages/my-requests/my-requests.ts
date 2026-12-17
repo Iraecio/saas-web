@@ -9,108 +9,89 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { LucideDynamicIcon, LucidePlus, LucideUserCog } from '@lucide/angular';
 import { RoleRequest } from '../../../../core/models/role-request.model';
+import { roleLabel } from '../../../../core/models/user-role-presentation';
+import { UserRole } from '../../../../core/models/user.model';
+import { UiPageHeaderComponent } from '../../../../shared/ui/page-header/ui-page-header';
+import { UiStateComponent } from '../../../../shared/ui/state/ui-state';
+import { UiStatusComponent, UiTone } from '../../../../shared/ui/status/ui-status';
 import { RoleRequestService } from '../../services/role-request';
-
-const ROLE_LABEL: Record<string, string> = {
-  RESELLER: 'Revendedor',
-  VOICE_ACTOR: 'Locutor',
-  PRODUCER: 'Produtor',
-  CLIENT: 'Cliente',
-};
 
 @Component({
   selector: 'app-my-requests',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [
+    RouterLink,
+    LucideDynamicIcon,
+    UiPageHeaderComponent,
+    UiStateComponent,
+    UiStatusComponent,
+  ],
   template: `
-    <div class="mx-auto max-w-4xl p-6 space-y-6">
-      <header class="flex items-center justify-between">
-        <div>
-          <h1 class="text-3xl font-bold text-foreground">Minhas Solicitações</h1>
-          <p class="mt-1 text-sm text-muted">
-            Histórico de pedidos de mudança de papel
-          </p>
-        </div>
-        @if (!hasPending()) {
-          <a
-            routerLink="/admin/role-requests/new"
-            class="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-brand-foreground shadow transition hover:bg-brand-hover"
-          >
-            🎯 Nova Solicitação
+    <div class="page-root mx-auto max-w-4xl space-y-6 p-6">
+      <ui-page-header
+        title="Minhas solicitações"
+        description="Histórico de pedidos de mudança de papel"
+      >
+        @if (!loading() && !hasPending() && requests().length > 0) {
+          <a uiPageActions routerLink="/admin/role-requests/new" class="btn-primary">
+            <svg [lucideIcon]="icons.plus" class="size-4" aria-hidden="true"></svg>
+            Nova solicitação
           </a>
         }
-      </header>
+      </ui-page-header>
 
       @if (loading()) {
-        <div class="flex justify-center py-12">
-          <div
-            class="h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent"
-          ></div>
-        </div>
-      } @else if (requests().length === 0) {
-        <div
-          class="rounded-xl border-2 border-dashed border-border bg-surface p-12 text-center"
+        <ui-state kind="loading" title="Carregando solicitações" />
+      } @else if (failed()) {
+        <ui-state
+          kind="error"
+          title="Não foi possível carregar suas solicitações"
+          description="Verifique sua conexão e tente de novo."
         >
-          <div class="text-5xl">📋</div>
-          <h2 class="mt-4 text-lg font-semibold text-foreground">
-            Você ainda não fez nenhuma solicitação
-          </h2>
-          <p class="mt-2 text-sm text-muted">
-            Solicite mudança de papel para atuar como Revendedor, Locutor ou Produtor.
-          </p>
-          <a
-            routerLink="/admin/role-requests/new"
-            class="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-brand-foreground shadow transition hover:bg-brand-hover"
+          <button type="button" class="btn-secondary" (click)="load()">Tentar de novo</button>
+        </ui-state>
+      } @else if (requests().length === 0) {
+        <div class="rounded-xl border border-dashed border-border-strong bg-surface">
+          <ui-state
+            [icon]="icons.userCog"
+            title="Você ainda não fez nenhuma solicitação"
+            description="Peça para atuar como Revendedor, Locutor ou Produtor. Um administrador analisa o pedido."
           >
-            Criar primeira solicitação
-          </a>
+            <a routerLink="/admin/role-requests/new" class="btn-primary">
+              Criar primeira solicitação
+            </a>
+          </ui-state>
         </div>
       } @else {
-        <ul class="space-y-3">
+        <ul
+          class="divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface"
+        >
           @for (req of requests(); track req.id) {
-            <li
-              class="rounded-xl bg-surface p-5 shadow-sm ring-1 ring-border"
-            >
-              <div class="flex items-start justify-between gap-4">
-                <div class="flex items-start gap-4">
-                  <div
-                    class="flex h-12 w-12 items-center justify-center rounded-xl text-2xl"
-                    [class]="statusBgClass(req.status)"
-                  >
-                    {{ statusIcon(req.status) }}
-                  </div>
-                  <div>
-                    <h3 class="text-base font-semibold text-foreground">
-                      {{ roleLabel(req.requestedRole) }}
-                    </h3>
-                    <p class="mt-0.5 text-xs text-muted">
-                      Criada em {{ formatDate(req.createdAt) }}
-                      @if (req.reviewedAt) {
-                        · Revisada em {{ formatDate(req.reviewedAt) }}
-                      }
-                    </p>
-                    @if (req.justification) {
-                      <p class="mt-2 line-clamp-2 text-sm text-muted">
-                        "{{ req.justification }}"
-                      </p>
-                    }
-                    @if (req.status === 'REJECTED' && req.rejectionReason) {
-                      <p
-                        class="mt-2 rounded-lg bg-danger-subtle p-2 text-sm text-danger"
-                      >
-                        <strong>Motivo da rejeição:</strong> {{ req.rejectionReason }}
-                      </p>
-                    }
-                  </div>
-                </div>
-                <span
-                  class="rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap"
-                  [class]="statusBadgeClass(req.status)"
-                >
-                  {{ statusLabel(req.status) }}
-                </span>
+            <li class="flex flex-col gap-3 p-5 sm:flex-row sm:items-start sm:justify-between">
+              <div class="min-w-0">
+                <h2 class="text-base font-semibold text-foreground">
+                  {{ roleLabel(req.requestedRole) }}
+                </h2>
+                <p class="mt-0.5 text-xs text-muted tabular-nums">
+                  Criada em {{ formatDate(req.createdAt) }}
+                  @if (req.reviewedAt) {
+                    · Revisada em {{ formatDate(req.reviewedAt) }}
+                  }
+                </p>
+                @if (req.justification) {
+                  <p class="mt-2 line-clamp-2 text-sm text-muted">“{{ req.justification }}”</p>
+                }
+                @if (req.status === 'REJECTED' && req.rejectionReason) {
+                  <p class="alert alert-danger mt-3 block">
+                    <strong>Motivo da rejeição:</strong> {{ req.rejectionReason }}
+                  </p>
+                }
               </div>
+              <ui-status class="self-start" [tone]="statusTone(req.status)">
+                {{ statusLabel(req.status) }}
+              </ui-status>
             </li>
           }
         </ul>
@@ -122,7 +103,9 @@ export class MyRequestsComponent implements OnInit {
   private readonly roleRequestService = inject(RoleRequestService);
   private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly icons = { plus: LucidePlus, userCog: LucideUserCog };
   protected readonly loading = signal(true);
+  protected readonly failed = signal(false);
   protected readonly requests = signal<RoleRequest[]>([]);
 
   protected readonly hasPending = computed(() =>
@@ -130,6 +113,12 @@ export class MyRequestsComponent implements OnInit {
   );
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.failed.set(false);
     this.roleRequestService
       .listMine()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -138,43 +127,29 @@ export class MyRequestsComponent implements OnInit {
           this.requests.set(requests);
           this.loading.set(false);
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.failed.set(true);
+          this.loading.set(false);
+        },
       });
   }
 
   protected roleLabel(role: string): string {
-    return ROLE_LABEL[role] ?? role;
+    return roleLabel(role as UserRole);
   }
 
   protected statusLabel(status: string): string {
     if (status === 'PENDING') return 'Em análise';
-    if (status === 'APPROVED') return 'Aprovado';
-    if (status === 'REJECTED') return 'Rejeitado';
+    if (status === 'APPROVED') return 'Aprovada';
+    if (status === 'REJECTED') return 'Rejeitada';
     return status;
   }
 
-  protected statusIcon(status: string): string {
-    if (status === 'PENDING') return '⏳';
-    if (status === 'APPROVED') return '✅';
-    if (status === 'REJECTED') return '❌';
-    return '📋';
-  }
-
-  protected statusBadgeClass(status: string): string {
-    if (status === 'PENDING')
-      return 'bg-warning-subtle text-warning';
-    if (status === 'APPROVED')
-      return 'bg-success-subtle text-success';
-    if (status === 'REJECTED')
-      return 'bg-danger-subtle text-danger';
-    return 'bg-surface-subtle text-foreground';
-  }
-
-  protected statusBgClass(status: string): string {
-    if (status === 'PENDING') return 'bg-warning-subtle';
-    if (status === 'APPROVED') return 'bg-success-subtle';
-    if (status === 'REJECTED') return 'bg-danger-subtle';
-    return 'bg-surface-subtle';
+  protected statusTone(status: string): UiTone {
+    if (status === 'PENDING') return 'warning';
+    if (status === 'APPROVED') return 'success';
+    if (status === 'REJECTED') return 'danger';
+    return 'neutral';
   }
 
   protected formatDate(date: string): string {

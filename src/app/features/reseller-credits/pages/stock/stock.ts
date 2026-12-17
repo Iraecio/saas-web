@@ -7,16 +7,24 @@ import {
   StockMovement,
   StockMovementType,
 } from '../../../../core/models/reseller-credit.model';
+import { UiModalComponent } from '../../../../shared/ui/dialog/dialog';
 import { ResellerCreditService } from '../../services/reseller-credit';
+import { LucideArrowDownLeft, LucideArrowUpRight } from '@lucide/angular';
 
 @Component({
   selector: 'app-credit-stock',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, CurrencyPipe, DatePipe, DecimalPipe],
+  imports: [
+    FormsModule,
+    CurrencyPipe,
+    DatePipe,
+    DecimalPipe,
+    UiModalComponent,
+    LucideArrowDownLeft,
+    LucideArrowUpRight,
+  ],
   template: `
-    <div
-      class="min-h-full space-y-6 bg-surface-subtle p-4 text-foreground sm:p-6"
-    >
+    <div class="min-h-full space-y-6 bg-surface-subtle p-4 text-foreground sm:p-6">
       <header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p class="text-xs font-semibold uppercase tracking-wider text-primary-600">
@@ -72,18 +80,12 @@ import { ResellerCreditService } from '../../services/reseller-credit';
         </div>
       } @else if (data(); as view) {
         <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <article
-            class="rounded-xl border border-success/30 bg-success-subtle p-5"
-          >
-            <span class="text-xs font-medium text-success"
-              >Disponível para venda</span
-            >
+          <article class="rounded-xl border border-success/30 bg-success-subtle p-5">
+            <span class="text-xs font-medium text-success">Disponível para venda</span>
             <strong class="mt-2 block text-3xl">{{
               view.summary.totalAvailable | number: '1.0-0'
             }}</strong>
-            <span class="text-xs text-success"
-              >créditos livres</span
-            >
+            <span class="text-xs text-success">créditos livres</span>
           </article>
           <article class="card p-5">
             <span class="text-xs text-muted">Estoque físico</span
@@ -92,16 +94,12 @@ import { ResellerCreditService } from '../../services/reseller-credit';
             }}</strong
             ><span class="text-xs text-muted">em todos os lotes</span>
           </article>
-          <article
-            class="rounded-xl border border-warning/30 bg-warning-subtle p-5"
-          >
+          <article class="rounded-xl border border-warning/30 bg-warning-subtle p-5">
             <span class="text-xs text-warning">Reservado</span
             ><strong class="mt-2 block text-3xl">{{
               view.summary.reservedCredits | number: '1.0-0'
             }}</strong
-            ><span class="text-xs text-warning"
-              >aguardando pagamento</span
-            >
+            ><span class="text-xs text-warning">aguardando pagamento</span>
           </article>
           <article class="card p-5">
             <span class="text-xs text-muted">Margem acumulada</span
@@ -122,7 +120,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                 >{{ view.summary.totalReceived | number: '1.0-0' }} créditos</strong
               >
             </div>
-            <span class="text-2xl" aria-hidden="true">↓</span>
+            <svg lucideArrowDownLeft class="size-5 text-success" aria-hidden="true"></svg>
           </div>
           <div class="card flex items-center justify-between p-4">
             <div>
@@ -131,13 +129,11 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                 >{{ view.summary.totalSold | number: '1.0-0' }} créditos</strong
               >
             </div>
-            <span class="text-2xl" aria-hidden="true">↑</span>
+            <svg lucideArrowUpRight class="size-5 text-brand" aria-hidden="true"></svg>
           </div>
         </section>
 
-        <section
-          class="overflow-hidden rounded-xl border border-border bg-surface"
-        >
+        <section class="overflow-hidden rounded-xl border border-border bg-surface">
           <div class="flex border-b border-border">
             <button
               type="button"
@@ -162,9 +158,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
           </div>
 
           @if (tab() === 'history') {
-            <div
-              class="grid gap-3 border-b border-border p-4 md:grid-cols-2 xl:grid-cols-5"
-            >
+            <div class="grid gap-3 border-b border-border p-4 md:grid-cols-2 xl:grid-cols-5">
               <label class="text-xs text-muted xl:col-span-2"
                 >Buscar
                 <input
@@ -223,16 +217,12 @@ import { ResellerCreditService } from '../../services/reseller-credit';
             @if (view.movements.items.length === 0) {
               <div class="p-12 text-center">
                 <p class="font-semibold">Nenhuma movimentação encontrada</p>
-                <p class="mt-1 text-sm text-muted">
-                  Ajuste os filtros para ampliar a consulta.
-                </p>
+                <p class="mt-1 text-sm text-muted">Ajuste os filtros para ampliar a consulta.</p>
               </div>
             } @else {
               <div class="hidden overflow-x-auto md:block">
                 <table class="w-full min-w-[62rem] text-sm">
-                  <thead
-                    class="bg-surface-subtle text-left text-xs uppercase text-muted"
-                  >
+                  <thead class="bg-surface-subtle text-left text-xs uppercase text-muted">
                     <tr>
                       <th class="p-4">Data</th>
                       <th class="p-4">Movimento</th>
@@ -289,7 +279,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                           <button
                             class="text-sm font-semibold text-primary-600 hover:underline"
                             type="button"
-                            (click)="selected.set(movement)"
+                            (click)="openDetail(movement)"
                           >
                             Ver detalhes
                           </button>
@@ -304,7 +294,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
                   <button
                     type="button"
                     class="block w-full p-4 text-left"
-                    (click)="selected.set(movement)"
+                    (click)="openDetail(movement)"
                   >
                     <div class="flex items-start justify-between gap-3">
                       <div>
@@ -365,9 +355,7 @@ import { ResellerCreditService } from '../../services/reseller-credit';
           } @else {
             <div class="overflow-x-auto">
               <table class="w-full min-w-[50rem] text-sm">
-                <thead
-                  class="bg-surface-subtle text-left text-xs uppercase text-muted"
-                >
+                <thead class="bg-surface-subtle text-left text-xs uppercase text-muted">
                   <tr>
                     <th class="p-4">Lote / origem</th>
                     <th class="p-4">Criado em</th>
@@ -422,133 +410,115 @@ import { ResellerCreditService } from '../../services/reseller-credit';
       }
     </div>
 
-    @if (selected(); as movement) {
-      <div
-        class="fixed inset-0 z-50 flex items-end justify-end bg-black/50 sm:items-stretch"
-        (click)="selected.set(null)"
-      >
-        <aside
-          class="max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-surface p-5 shadow-2xl sm:max-h-none sm:max-w-lg sm:rounded-none"
-          (click)="$event.stopPropagation()"
-        >
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <p class="text-xs font-semibold uppercase text-primary-600">
-                Detalhes da movimentação
-              </p>
-              <h2 class="mt-1 text-xl font-bold">{{ movement.title }}</h2>
-            </div>
-            <button
-              class="rounded-lg p-2 hover:bg-surface-subtle"
-              type="button"
-              aria-label="Fechar"
-              (click)="selected.set(null)"
-            >
-              ✕
-            </button>
+    <ui-modal
+      [open]="detailOpen()"
+      [title]="selected()?.title || 'Movimentação'"
+      description="Detalhes da movimentação"
+      size="lg"
+      (closed)="detailOpen.set(false)"
+    >
+      @if (selected(); as movement) {
+        <dl class="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <dt class="text-muted">Tipo</dt>
+            <dd class="mt-1 font-semibold">{{ movementLabel(movement.type) }}</dd>
           </div>
-          <dl class="mt-6 grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <dt class="text-muted">Tipo</dt>
-              <dd class="mt-1 font-semibold">{{ movementLabel(movement.type) }}</dd>
-            </div>
-            <div>
-              <dt class="text-muted">Créditos</dt>
-              <dd class="mt-1 text-lg font-bold">{{ movement.credits | number }}</dd>
-            </div>
-            <div>
-              <dt class="text-muted">Data</dt>
-              <dd class="mt-1">{{ movement.occurredAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
-            </div>
-            <div>
-              <dt class="text-muted">Status</dt>
-              <dd class="mt-1">{{ movement.status || '—' }}</dd>
-            </div>
-          </dl>
-          <section class="mt-6 rounded-xl bg-surface-subtle p-4">
-            <h3 class="font-semibold">Referência</h3>
-            <p class="mt-2 text-xs text-muted">
-              {{ movement.referenceType || 'Movimentação' }}
-            </p>
-            <p class="break-all font-mono text-xs">{{ movement.referenceId || '—' }}</p>
-            @if (movement.lotId) {
-              <p class="mt-3 text-xs text-muted">Lote</p>
-              <p class="break-all font-mono text-xs">{{ movement.lotId }}</p>
-            }
+          <div>
+            <dt class="text-muted">Créditos</dt>
+            <dd class="mt-1 text-lg font-bold">{{ movement.credits | number }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted">Data</dt>
+            <dd class="mt-1">{{ movement.occurredAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted">Status</dt>
+            <dd class="mt-1">{{ movement.status || '—' }}</dd>
+          </div>
+        </dl>
+        <section class="mt-6 rounded-xl bg-surface-subtle p-4">
+          <h3 class="font-semibold">Referência</h3>
+          <p class="mt-2 text-xs text-muted">
+            {{ movement.referenceType || 'Movimentação' }}
+          </p>
+          <p class="break-all font-mono text-xs">{{ movement.referenceId || '—' }}</p>
+          @if (movement.lotId) {
+            <p class="mt-3 text-xs text-muted">Lote</p>
+            <p class="break-all font-mono text-xs">{{ movement.lotId }}</p>
+          }
+        </section>
+        @if (movement.person) {
+          <section class="mt-4 rounded-xl border border-border p-4">
+            <h3 class="font-semibold">Pessoa relacionada</h3>
+            <p class="mt-2">{{ movement.person.name || 'Sem nome informado' }}</p>
+            <p class="text-sm text-muted">{{ movement.person.email }}</p>
           </section>
-          @if (movement.person) {
-            <section class="mt-4 rounded-xl border border-border p-4">
-              <h3 class="font-semibold">Pessoa relacionada</h3>
-              <p class="mt-2">{{ movement.person.name || 'Sem nome informado' }}</p>
-              <p class="text-sm text-muted">{{ movement.person.email }}</p>
-            </section>
-          }
-          @if (movement.financial; as financial) {
-            <section class="mt-4 rounded-xl border border-border p-4">
-              <h3 class="font-semibold">Valores financeiros</h3>
-              <dl class="mt-3 grid grid-cols-2 gap-3 text-sm">
+        }
+        @if (movement.financial; as financial) {
+          <section class="mt-4 rounded-xl border border-border p-4">
+            <h3 class="font-semibold">Valores financeiros</h3>
+            <dl class="mt-3 grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <dt class="text-muted">Valor unitário</dt>
+                <dd>{{ financial.unitCents / 100 | currency: 'BRL' }}</dd>
+              </div>
+              <div>
+                <dt class="text-muted">Total</dt>
+                <dd>{{ financial.totalCents / 100 | currency: 'BRL' }}</dd>
+              </div>
+              @if (financial.costCents !== undefined) {
                 <div>
-                  <dt class="text-muted">Valor unitário</dt>
-                  <dd>{{ financial.unitCents / 100 | currency: 'BRL' }}</dd>
-                </div>
-                <div>
-                  <dt class="text-muted">Total</dt>
-                  <dd>{{ financial.totalCents / 100 | currency: 'BRL' }}</dd>
-                </div>
-                @if (financial.costCents !== undefined) {
-                  <div>
-                    <dt class="text-muted">Custo</dt>
-                    <dd>{{ financial.costCents / 100 | currency: 'BRL' }}</dd>
-                  </div>
-                }
-                @if (financial.marginCents !== undefined) {
-                  <div>
-                    <dt class="text-muted">Margem</dt>
-                    <dd>{{ financial.marginCents / 100 | currency: 'BRL' }}</dd>
-                  </div>
-                }
-              </dl>
-            </section>
-          }
-          @if (movement.payment; as payment) {
-            <section class="mt-4 rounded-xl border border-border p-4">
-              <h3 class="font-semibold">Pagamento</h3>
-              <dl class="mt-3 grid grid-cols-2 gap-3 text-sm">
-                <div>
-                  <dt class="text-muted">Meio</dt>
-                  <dd>{{ payment.method }}</dd>
-                </div>
-                <div>
-                  <dt class="text-muted">Status</dt>
-                  <dd>{{ paymentStatus(payment.status) }}</dd>
-                </div>
-                <div>
-                  <dt class="text-muted">Valor</dt>
-                  <dd>{{ payment.amountCents / 100 | currency: 'BRL' }}</dd>
-                </div>
-                <div>
-                  <dt class="text-muted">Pago em</dt>
-                  <dd>{{ payment.paidAt ? (payment.paidAt | date: 'dd/MM/yyyy HH:mm') : '—' }}</dd>
-                </div>
-              </dl>
-              <p class="mt-3 text-xs text-muted">Transação</p>
-              <p class="break-all font-mono text-xs">{{ payment.transactionId }}</p>
-              @if (payment.proofs?.length) {
-                <div class="mt-4 border-t border-border pt-3">
-                  <p class="text-xs font-semibold uppercase text-muted">Comprovantes</p>
-                  @for (proof of payment.proofs; track proof.id) {
-                    <p class="mt-2 text-sm">
-                      {{ proof.originalName }}
-                      <span class="text-xs text-muted">({{ proof.status }})</span>
-                    </p>
-                  }
+                  <dt class="text-muted">Custo</dt>
+                  <dd>{{ financial.costCents / 100 | currency: 'BRL' }}</dd>
                 </div>
               }
-            </section>
-          }
-        </aside>
-      </div>
-    }
+              @if (financial.marginCents !== undefined) {
+                <div>
+                  <dt class="text-muted">Margem</dt>
+                  <dd>{{ financial.marginCents / 100 | currency: 'BRL' }}</dd>
+                </div>
+              }
+            </dl>
+          </section>
+        }
+        @if (movement.payment; as payment) {
+          <section class="mt-4 rounded-xl border border-border p-4">
+            <h3 class="font-semibold">Pagamento</h3>
+            <dl class="mt-3 grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <dt class="text-muted">Meio</dt>
+                <dd>{{ payment.method }}</dd>
+              </div>
+              <div>
+                <dt class="text-muted">Status</dt>
+                <dd>{{ paymentStatus(payment.status) }}</dd>
+              </div>
+              <div>
+                <dt class="text-muted">Valor</dt>
+                <dd>{{ payment.amountCents / 100 | currency: 'BRL' }}</dd>
+              </div>
+              <div>
+                <dt class="text-muted">Pago em</dt>
+                <dd>{{ payment.paidAt ? (payment.paidAt | date: 'dd/MM/yyyy HH:mm') : '—' }}</dd>
+              </div>
+            </dl>
+            <p class="mt-3 text-xs text-muted">Transação</p>
+            <p class="break-all font-mono text-xs">{{ payment.transactionId }}</p>
+            @if (payment.proofs?.length) {
+              <div class="mt-4 border-t border-border pt-3">
+                <p class="text-xs font-semibold uppercase text-muted">Comprovantes</p>
+                @for (proof of payment.proofs; track proof.id) {
+                  <p class="mt-2 text-sm">
+                    {{ proof.originalName }}
+                    <span class="text-xs text-muted">({{ proof.status }})</span>
+                  </p>
+                }
+              </div>
+            }
+          </section>
+        }
+      }
+    </ui-modal>
   `,
 })
 export class CreditStockPage {
@@ -560,6 +530,12 @@ export class CreditStockPage {
   readonly page = signal(1);
   readonly tab = signal<'history' | 'lots'>('history');
   readonly selected = signal<StockMovement | null>(null);
+  readonly detailOpen = signal(false);
+
+  protected openDetail(movement: StockMovement): void {
+    this.selected.set(movement);
+    this.detailOpen.set(true);
+  }
   search = '';
   type: StockMovementType | '' = '';
   startDate = '';

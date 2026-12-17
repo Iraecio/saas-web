@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppStateService } from '../../../../core/services/app-state';
@@ -39,7 +39,6 @@ import { UiStatusComponent, UiTone } from '../../../../shared/ui/status/ui-statu
   imports: [
     RouterLink,
     DatePipe,
-    DecimalPipe,
     LucideDynamicIcon,
     UiMetricStripComponent,
     UiPageHeaderComponent,

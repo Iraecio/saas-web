@@ -4,11 +4,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AppStateService } from '../../../../core/services/app-state';
 import { AuthService } from '../../../../core/services/auth';
 import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
+import {
+  LucideCircleCheck,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-settings-appearance',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, UiCardComponent],
+  imports: [ReactiveFormsModule, UiCardComponent, LucideCircleCheck],
   template: `
     <div class="p-6 space-y-6">
       <!-- Aparência -->
@@ -89,11 +92,10 @@ import { UiCardComponent } from '../../../../shared/ui/card/ui-card';
             </div>
           }
           @if (pwdSuccess()) {
-            <div
-              class="rounded-lg border border-success/30 bg-success-subtle px-3 py-2 text-sm text-success"
-            >
-              ✓ Senha alterada. Faça login novamente.
-            </div>
+            <p class="alert alert-success" role="status">
+<svg lucideCircleCheck class="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true"></svg>
+<span>Senha alterada. Faça login novamente.</span>
+</p>
           }
 
           <div class="flex justify-end">

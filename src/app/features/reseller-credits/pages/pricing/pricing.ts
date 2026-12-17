@@ -29,6 +29,7 @@ import {
   marginFor,
   parseMoneyToCents,
 } from '../../services/reseller-pricing.presentation';
+import { LucideRefreshCw } from '@lucide/angular';
 
 interface PendingConfirmation {
   title: string;
@@ -41,7 +42,7 @@ interface PendingConfirmation {
 @Component({
   selector: 'app-reseller-pricing',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, CurrencyPipe, DecimalPipe, DatePipe],
+  imports: [ReactiveFormsModule, CurrencyPipe, DecimalPipe, DatePipe, LucideRefreshCw],
   styles: [
     `
       :host {
@@ -272,15 +273,11 @@ interface PendingConfirmation {
         class="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between"
       >
         <div>
-          <p class="text-sm font-medium text-muted">
-            Créditos de revenda
-          </p>
+          <p class="text-sm font-medium text-muted">Créditos de revenda</p>
           <h1 class="mt-1 text-3xl font-black tracking-[-0.045em] text-balance sm:text-4xl">
             Preços e pacotes
           </h1>
-          <p
-            class="mt-2 max-w-2xl text-sm leading-6 text-muted sm:text-base"
-          >
+          <p class="mt-2 max-w-2xl text-sm leading-6 text-muted sm:text-base">
             Controle seu preço por crédito, margem e ofertas disponíveis para novas vendas.
           </p>
         </div>
@@ -290,33 +287,29 @@ interface PendingConfirmation {
           (click)="reload()"
           [disabled]="loading()"
         >
-          <span aria-hidden="true" [class.animate-spin]="loading()">↻</span>
+          <svg
+            lucideRefreshCw
+            class="size-4"
+            [class.animate-spin]="loading()"
+            aria-hidden="true"
+          ></svg>
           {{ loading() ? 'Atualizando dados…' : 'Atualizar dados' }}
         </button>
       </header>
 
       @if (!online()) {
-        <div
-          role="alert"
-          class="notice border-l-warning p-4 text-sm text-foreground"
-        >
+        <div role="alert" class="notice border-l-warning p-4 text-sm text-foreground">
           <b>Você está offline.</b> O rascunho continua nesta página, mas as alterações ficam
           bloqueadas até a conexão voltar.
         </div>
       }
       @if (message()) {
-        <div
-          aria-live="polite"
-          class="notice border-l-success p-4 text-sm text-foreground"
-        >
+        <div aria-live="polite" class="notice border-l-success p-4 text-sm text-foreground">
           {{ message() }}
         </div>
       }
       @if (error()) {
-        <div
-          role="alert"
-          class="notice border-l-danger p-4 text-sm text-foreground"
-        >
+        <div role="alert" class="notice border-l-danger p-4 text-sm text-foreground">
           <b>Não foi possível concluir.</b> {{ error() }}
           <button class="ml-2 underline" (click)="reload()">Tentar novamente</button>
         </div>
@@ -338,9 +331,7 @@ interface PendingConfirmation {
         >
           <article class="panel metric-card">
             <div class="flex items-center gap-2">
-              <p class="text-xs font-semibold text-muted sm:text-sm">
-                Custo por crédito
-              </p>
+              <p class="text-xs font-semibold text-muted sm:text-sm">Custo por crédito</p>
               <button
                 type="button"
                 class="icon-button tooltip"
@@ -356,21 +347,15 @@ interface PendingConfirmation {
             ><small class="text-muted">Definido pela plataforma</small>
           </article>
           <article class="panel metric-card">
-            <p class="text-xs font-semibold text-muted sm:text-sm">
-              Preço ao cliente
-            </p>
+            <p class="text-xs font-semibold text-muted sm:text-sm">Preço ao cliente</p>
             <strong class="metric-value mt-5 block text-xl sm:text-2xl">{{
               (data.config?.unitPriceCents ?? 0) / 100 | currency: 'BRL'
             }}</strong
-            ><small class="text-muted"
-              >Aplicado às próximas vendas</small
-            >
+            ><small class="text-muted">Aplicado às próximas vendas</small>
           </article>
           <article class="panel metric-card">
             <div class="flex items-center gap-2">
-              <p class="text-xs font-semibold text-muted sm:text-sm">
-                Margem unitária
-              </p>
+              <p class="text-xs font-semibold text-muted sm:text-sm">Margem unitária</p>
               <button
                 type="button"
                 class="icon-button tooltip"
@@ -389,9 +374,7 @@ interface PendingConfirmation {
             >
           </article>
           <article class="panel metric-card">
-            <p class="text-xs font-semibold text-muted sm:text-sm">
-              Canal de venda
-            </p>
+            <p class="text-xs font-semibold text-muted sm:text-sm">Canal de venda</p>
             <strong class="mt-5 flex items-center gap-2 text-xl"
               ><span
                 class="status-dot"
@@ -399,9 +382,7 @@ interface PendingConfirmation {
                 [class.text-neutral-400]="!data.config?.allowDirectPurchase"
               ></span
               >{{ data.config?.allowDirectPurchase ? 'Ativo' : 'Suspenso' }}</strong
-            ><small class="text-muted"
-              >{{ data.activePackageCount }} pacotes ativos</small
-            >
+            ><small class="text-muted">{{ data.activePackageCount }} pacotes ativos</small>
           </article>
         </section>
       }
@@ -414,9 +395,7 @@ interface PendingConfirmation {
         >
           <div>
             <h2 class="text-xl font-bold">Preço unitário</h2>
-            <p class="mt-1 text-sm text-muted">
-              O novo valor não altera vendas já realizadas.
-            </p>
+            <p class="mt-1 text-sm text-muted">O novo valor não altera vendas já realizadas.</p>
           </div>
           <label class="block"
             ><span class="mb-1 block font-semibold">Preço ao cliente (R$)</span
@@ -436,8 +415,7 @@ interface PendingConfirmation {
               Informe um valor válido maior que zero.
             </p>
           }
-          <label
-            class="flex min-h-12 items-start gap-3 rounded-xl border border-border p-3"
+          <label class="flex min-h-12 items-start gap-3 rounded-xl border border-border p-3"
             ><input
               class="mt-1 size-5"
               type="checkbox"
@@ -475,9 +453,7 @@ interface PendingConfirmation {
         </form>
 
         <aside class="panel p-5 sm:p-6 lg:sticky lg:top-6">
-          <p class="text-sm font-medium text-muted">
-            Antes de publicar
-          </p>
+          <p class="text-sm font-medium text-muted">Antes de publicar</p>
           <h2 class="mt-1 text-xl font-bold tracking-tight">Uma mudança segura em 3 passos</h2>
           <ol class="mt-5 space-y-5 text-sm">
             <li class="grid grid-cols-[2rem_1fr] gap-3">
@@ -505,8 +481,7 @@ interface PendingConfirmation {
                 class="grid size-8 place-items-center rounded-lg bg-neutral-200 text-xs font-bold dark:bg-neutral-700"
                 >3</span
               ><span
-                ><b>Confirme a publicação</b><br /><span
-                  class="text-muted"
+                ><b>Confirme a publicação</b><br /><span class="text-muted"
                   >Somente novas vendas recebem o novo preço.</span
                 ></span
               >
@@ -520,9 +495,7 @@ interface PendingConfirmation {
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-xl font-bold">Pacotes de créditos</h2>
-              <p class="mt-1 text-sm text-muted">
-                Ofertas com preço total próprio.
-              </p>
+              <p class="mt-1 text-sm text-muted">Ofertas com preço total próprio.</p>
             </div>
             <button
               class="button primary inline-flex items-center gap-2"
@@ -587,9 +560,7 @@ interface PendingConfirmation {
         @if (!packages().length && !loading()) {
           <div class="p-10 text-center">
             <h3 class="font-bold">Nenhum pacote encontrado</h3>
-            <p class="mt-1 text-muted">
-              Crie o primeiro pacote ou ajuste os filtros.
-            </p>
+            <p class="mt-1 text-muted">Crie o primeiro pacote ou ajuste os filtros.</p>
           </div>
         }
         @if (selected().length) {
@@ -620,9 +591,7 @@ interface PendingConfirmation {
             </thead>
             <tbody>
               @for (p of packages(); track p.id) {
-                <tr
-                  class="border-t border-border transition-colors hover:bg-surface-subtle"
-                >
+                <tr class="border-t border-border transition-colors hover:bg-surface-subtle">
                   <td class="p-4">
                     <input
                       type="checkbox"
@@ -658,9 +627,7 @@ interface PendingConfirmation {
         </div>
         <div class="grid gap-3 p-4 md:hidden">
           @for (p of packages(); track p.id) {
-            <article
-              class="rounded-xl border border-border bg-surface-subtle p-4"
-            >
+            <article class="rounded-xl border border-border bg-surface-subtle p-4">
               <div class="flex justify-between gap-3">
                 <div>
                   <h3 class="font-bold">{{ p.name || 'Pacote ' + p.creditAmount }}</h3>
@@ -686,9 +653,7 @@ interface PendingConfirmation {
           }
         </div>
         @if (packageMeta().totalPages > 1) {
-          <footer
-            class="flex items-center justify-between border-t border-border p-4"
-          >
+          <footer class="flex items-center justify-between border-t border-border p-4">
             <button
               class="button secondary"
               [disabled]="query().page <= 1"
@@ -786,9 +751,7 @@ interface PendingConfirmation {
         >
           <div class="flex items-start justify-between gap-4">
             <div>
-              <p class="text-sm font-medium text-muted">
-                Confirme a ação
-              </p>
+              <p class="text-sm font-medium text-muted">Confirme a ação</p>
               <h2 id="action-dialog-title" class="mt-1 text-2xl font-black tracking-tight">
                 {{ confirmation.title }}
               </h2>
@@ -802,10 +765,7 @@ interface PendingConfirmation {
               ×
             </button>
           </div>
-          <p
-            id="action-dialog-description"
-            class="mt-4 text-sm leading-6 text-muted"
-          >
+          <p id="action-dialog-description" class="mt-4 text-sm leading-6 text-muted">
             {{ confirmation.description }}
           </p>
           <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

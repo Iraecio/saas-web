@@ -12,18 +12,22 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { UserService } from '../../services/user';
 import { UserPermission } from '../../../../core/models/user.model';
+import {
+  LucideArrowLeft,
+  LucideCircleCheck,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-user-permissions',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, DatePipe],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, LucideArrowLeft, LucideCircleCheck],
   template: `
     <div class="p-6 max-w-3xl mx-auto space-y-6">
       <header class="flex items-center gap-4">
         <a
           [routerLink]="['../../', userId()]"
-          class="text-muted hover:text-white transition-colors"
-          >← Voltar</a
+          class="back-link"
+          ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Voltar</a
         >
         <div>
           <h1 class="text-3xl font-bold text-foreground">Permissões do usuário</h1>
@@ -105,9 +109,10 @@ import { UserPermission } from '../../../../core/models/user.model';
             <p class="text-sm text-danger">{{ grantError() }}</p>
           }
           @if (grantSuccess()) {
-            <p class="text-sm text-success">
-              ✓ Permissão concedida com sucesso
-            </p>
+            <p class="alert alert-success" role="status">
+<svg lucideCircleCheck class="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true"></svg>
+<span>Permissão concedida com sucesso</span>
+</p>
           }
 
           <div class="flex justify-end">

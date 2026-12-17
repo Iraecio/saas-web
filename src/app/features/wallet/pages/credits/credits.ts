@@ -5,122 +5,150 @@ import {
   OnInit,
   inject,
   signal,
-  computed,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { WalletService } from '../../services/wallet';
-import { Credit, CreditStatus, CreditType } from '../../../../core/models/wallet.model';
-import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
+import { Credit, CreditStatus } from '../../../../core/models/wallet.model';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { LucideArrowLeft, LucideDynamicIcon } from '@lucide/angular';
+import {
+  CREDIT_STATUS_LABELS,
+  CREDIT_TYPE_LABELS,
+  creditOriginLabel,
+  creditStatusLabel,
+  creditStatusTone,
+  creditTypeIcon,
+  creditTypeLabel,
+} from '../../../../core/models/credit-presentation';
+import { UiLoaderComponent } from '../../../../shared/ui/loader/ui-loader';
+import { UiPageHeaderComponent } from '../../../../shared/ui/page-header/ui-page-header';
+import { UiStateComponent } from '../../../../shared/ui/state/ui-state';
+import { UiStatusComponent } from '../../../../shared/ui/status/ui-status';
 
 @Component({
   selector: 'app-credits-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, DatePipe, DecimalPipe, TitleCasePipe],
+  imports: [
+    RouterLink,
+    CurrencyPipe,
+    DatePipe,
+    LucideArrowLeft,
+    LucideDynamicIcon,
+    UiLoaderComponent,
+    UiPageHeaderComponent,
+    UiStateComponent,
+    UiStatusComponent,
+  ],
   template: `
-    <div class="p-6 max-w-4xl mx-auto space-y-6">
-      <header class="flex items-center justify-between">
-        <div>
-          <h1 class="text-3xl font-bold text-foreground">Créditos</h1>
-          <p class="mt-1 text-sm text-muted">Histórico de créditos da sua carteira</p>
-        </div>
-        <a
-          routerLink="../"
-          class="text-sm text-muted hover:text-foreground transition-colors"
-          >← Voltar</a
-        >
-      </header>
+    <div class="page-root mx-auto max-w-4xl space-y-6 p-6">
+      <a routerLink="../" class="back-link">
+        <svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Carteira
+      </a>
+      <ui-page-header title="Créditos" description="Histórico de créditos da sua carteira" />
 
-      <!-- Filtros -->
-      <div class="flex gap-3 flex-wrap">
+      <div class="flex flex-wrap gap-3">
+        <label class="sr-only" for="credits-status">Status</label>
         <select
+          id="credits-status"
           [value]="statusFilter()"
           (change)="onStatusChange($event)"
-          class="form-input text-sm py-1.5 px-3 w-auto"
+          class="form-input w-auto"
         >
           <option value="">Todos os status</option>
-          <option value="AVAILABLE">Disponível</option>
-          <option value="FROZEN">Congelado</option>
-          <option value="SPENT">Gasto</option>
-          <option value="CANCELLED">Cancelado</option>
-          <option value="REFUNDED">Reembolsado</option>
-          <option value="EXPIRED">Expirado</option>
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
         </select>
 
+        <label class="sr-only" for="credits-type">Tipo</label>
         <select
+          id="credits-type"
           [value]="typeFilter()"
           (change)="onTypeChange($event)"
-          class="form-input text-sm py-1.5 px-3 w-auto"
+          class="form-input w-auto"
         >
           <option value="">Todos os tipos</option>
-          <option value="PAID">Pago</option>
-          <option value="PROMOTIONAL">Promocional</option>
-          <option value="EARNED">Ganho</option>
-          <option value="BONUS">Bônus</option>
+          @for (option of typeOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
         </select>
       </div>
 
-      <!-- Lista -->
-      <section
-        class="bg-surface rounded-xl border border-border overflow-hidden"
-      >
+      <section class="overflow-hidden rounded-xl border border-border bg-surface">
         @if (loading()) {
-          <div class="flex justify-center py-12">
-            <div
-              class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
-            ></div>
-          </div>
+          <ui-state kind="loading" title="Carregando créditos" />
+        } @else if (failed()) {
+          <ui-state kind="error" title="Não foi possível carregar os créditos">
+            <button type="button" class="btn-secondary" (click)="reload()">Tentar de novo</button>
+          </ui-state>
         } @else if (credits().length === 0) {
-          <p class="text-muted text-sm text-center py-12">Nenhum crédito encontrado.</p>
+          <ui-state
+            title="Nenhum crédito encontrado"
+            [description]="
+              statusFilter() || typeFilter()
+                ? 'Nenhum crédito corresponde aos filtros escolhidos.'
+                : 'Os créditos comprados ou recebidos aparecem aqui.'
+            "
+          />
         } @else {
-          <div class="divide-y divide-border">
+          <ul class="divide-y divide-border">
             @for (credit of credits(); track credit.id) {
-              <a
-                [routerLink]="[credit.id]"
-                class="flex items-center justify-between px-6 py-4 hover:bg-surface-subtle transition-colors"
-              >
-                <div class="flex items-center gap-4">
-                  <div
-                    class="w-10 h-10 rounded-full flex items-center justify-center text-lg"
-                    [class]="creditIconBg(credit.status)"
-                  >
-                    {{ creditIcon(credit.type) }}
-                  </div>
-                  <div>
-                    <p class="text-sm font-medium text-foreground">
-                      {{ credit.type | titlecase }} · {{ credit.originType | titlecase }}
-                    </p>
-                    <p class="text-xs text-muted mt-0.5">
-                      {{ credit.issuedAt | date: 'dd/MM/yyyy' }}
-                      @if (credit.expiresAt) {
-                        · Expira {{ credit.expiresAt | date: 'dd/MM/yyyy' }}
-                      }
-                    </p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-3">
-                  <span class="text-sm font-semibold" [class]="amountClass(credit.status)">
-                    {{ credit.valueCents / 100 | number: '1.2-2' }}
+              <li>
+                <a
+                  [routerLink]="[credit.id]"
+                  class="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-surface-subtle"
+                >
+                  <span class="flex min-w-0 items-center gap-4">
+                    <span
+                      class="grid size-10 shrink-0 place-items-center rounded-full bg-surface-subtle text-muted"
+                      aria-hidden="true"
+                    >
+                      <svg [lucideIcon]="typeIcon(credit.type)" class="size-4"></svg>
+                    </span>
+                    <span class="min-w-0">
+                      <span class="block text-sm font-medium text-foreground">
+                        {{ typeLabel(credit.type) }} · {{ originLabel(credit.originType) }}
+                      </span>
+                      <span class="mt-0.5 block text-xs text-muted tabular-nums">
+                        {{ credit.issuedAt | date: 'dd/MM/yyyy' }}
+                        @if (credit.expiresAt) {
+                          · Expira em {{ credit.expiresAt | date: 'dd/MM/yyyy' }}
+                        }
+                      </span>
+                    </span>
                   </span>
-                  <span
-                    class="text-xs px-2 py-0.5 rounded-full font-medium"
-                    [class]="statusBadgeClass(credit.status)"
-                  >
-                    {{ statusLabel(credit.status) }}
+                  <span class="flex shrink-0 items-center gap-3">
+                    <span
+                      class="text-sm font-semibold tabular-nums"
+                      [class.text-muted]="isInactive(credit.status)"
+                    >
+                      {{ credit.valueCents / 100 | currency: 'BRL' }}
+                    </span>
+                    <ui-status [tone]="statusTone(credit.status)">
+                      {{ statusLabel(credit.status) }}
+                    </ui-status>
                   </span>
-                </div>
-              </a>
+                </a>
+              </li>
             }
-          </div>
+          </ul>
 
           @if (hasMore()) {
-            <div class="px-6 py-4 border-t border-border text-center">
+            <div class="border-t border-border px-5 py-4 text-center">
               <button
-                (click)="loadMore()"
+                type="button"
+                class="btn-secondary"
                 [disabled]="loadingMore()"
-                class="px-4 py-2 text-sm bg-surface-subtle text-foreground rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-700 disabled:opacity-50 transition-colors"
+                [attr.aria-busy]="loadingMore() || null"
+                (click)="loadMore()"
               >
-                {{ loadingMore() ? 'Carregando...' : 'Carregar mais' }}
+                @if (loadingMore()) {
+                  <ui-loader size="sm" />
+                  Carregando…
+                } @else {
+                  Carregar mais
+                }
               </button>
             </div>
           }
@@ -135,13 +163,32 @@ export class CreditsListPage implements OnInit {
 
   readonly credits = signal<Credit[]>([]);
   readonly loading = signal(true);
+  readonly failed = signal(false);
   readonly loadingMore = signal(false);
   readonly hasMore = signal(false);
   readonly nextCursor = signal<string | undefined>(undefined);
   readonly statusFilter = signal('');
   readonly typeFilter = signal('');
 
+  protected readonly statusOptions = Object.entries(CREDIT_STATUS_LABELS).map(([value, label]) => ({
+    value,
+    label,
+  }));
+  protected readonly typeOptions = Object.entries(CREDIT_TYPE_LABELS).map(([value, label]) => ({
+    value,
+    label,
+  }));
+  protected readonly statusLabel = creditStatusLabel;
+  protected readonly statusTone = creditStatusTone;
+  protected readonly typeLabel = creditTypeLabel;
+  protected readonly typeIcon = creditTypeIcon;
+  protected readonly originLabel = creditOriginLabel;
+
   ngOnInit(): void {
+    this.loadCredits(true);
+  }
+
+  protected reload(): void {
     this.loadCredits(true);
   }
 
@@ -179,6 +226,7 @@ export class CreditsListPage implements OnInit {
   private loadCredits(reset: boolean): void {
     if (reset) {
       this.loading.set(true);
+      this.failed.set(false);
       this.credits.set([]);
       this.nextCursor.set(undefined);
     }
@@ -195,60 +243,14 @@ export class CreditsListPage implements OnInit {
           this.nextCursor.set(res.nextCursor ?? undefined);
           this.loading.set(false);
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.failed.set(true);
+          this.loading.set(false);
+        },
       });
   }
 
-  creditIcon(type: CreditType): string {
-    const map: Record<CreditType, string> = {
-      PAID: '💳',
-      PROMOTIONAL: '🎁',
-      EARNED: '⭐',
-      BONUS: '🎉',
-    };
-    return map[type] ?? '💰';
-  }
-
-  creditIconBg(status: CreditStatus): string {
-    const map: Record<CreditStatus, string> = {
-      AVAILABLE: 'bg-success-subtle',
-      FROZEN: 'bg-brand-subtle',
-      SPENT: 'bg-surface-subtle',
-      CANCELLED: 'bg-danger-subtle',
-      REFUNDED: 'bg-warning-subtle',
-      EXPIRED: 'bg-surface-subtle',
-    };
-    return map[status] ?? 'bg-surface-subtle';
-  }
-
-  amountClass(status: CreditStatus): string {
-    if (status === 'AVAILABLE') return 'text-success';
-    if (status === 'SPENT' || status === 'EXPIRED' || status === 'CANCELLED')
-      return 'text-muted';
-    return 'text-foreground';
-  }
-
-  statusBadgeClass(status: CreditStatus): string {
-    const map: Record<CreditStatus, string> = {
-      AVAILABLE: 'bg-success-subtle text-success',
-      FROZEN: 'bg-brand-subtle text-brand',
-      SPENT: 'bg-surface-subtle text-muted',
-      CANCELLED: 'bg-danger-subtle text-danger',
-      REFUNDED: 'bg-warning-subtle text-warning',
-      EXPIRED: 'bg-surface-subtle text-muted',
-    };
-    return map[status] ?? 'bg-surface-subtle text-foreground';
-  }
-
-  statusLabel(status: CreditStatus): string {
-    const map: Record<CreditStatus, string> = {
-      AVAILABLE: 'Disponível',
-      FROZEN: 'Congelado',
-      SPENT: 'Gasto',
-      CANCELLED: 'Cancelado',
-      REFUNDED: 'Reembolsado',
-      EXPIRED: 'Expirado',
-    };
-    return map[status] ?? status;
+  protected isInactive(status: CreditStatus): boolean {
+    return status === 'SPENT' || status === 'EXPIRED' || status === 'CANCELLED';
   }
 }

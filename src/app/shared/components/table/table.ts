@@ -1,4 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  LucideArrowDown,
+  LucideArrowUp,
+} from '@lucide/angular';
 
 export interface TableColumn {
   key: string;
@@ -12,6 +16,7 @@ type Row = Record<string, unknown>;
 
 @Component({
   selector: 'app-table',
+  imports: [LucideArrowDown, LucideArrowUp],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -22,20 +27,42 @@ type Row = Record<string, unknown>;
           <tr>
             @for (col of columns(); track col.key) {
               <th
-                class="table-cell select-none text-left text-xs font-semibold tracking-wide text-muted"
+                scope="col"
+                class="table-cell text-left text-xs font-semibold tracking-wide text-muted"
                 [style.width]="col.width ?? null"
-                [class.cursor-pointer]="col.sortable"
-                (click)="col.sortable && toggleSort(col.key)"
+                [attr.aria-sort]="
+                  col.sortable
+                    ? sortKey() === col.key
+                      ? sortDir() === 'asc'
+                        ? 'ascending'
+                        : 'descending'
+                      : 'none'
+                    : null
+                "
               >
-                {{ col.label }}
-                @if (col.sortable && sortKey() === col.key) {
-                  <span class="ml-1 text-xs">{{ sortDir() === 'asc' ? '↑' : '↓' }}</span>
+                @if (col.sortable) {
+                  <button
+                    type="button"
+                    class="-mx-1 inline-flex items-center gap-1 rounded-sm px-1 hover:text-foreground"
+                    (click)="toggleSort(col.key)"
+                  >
+                    {{ col.label }}
+                    @if (sortKey() === col.key) {
+                      @if (sortDir() === 'asc') {
+                        <svg lucideArrowUp class="size-3.5" aria-hidden="true"></svg>
+                      } @else {
+                        <svg lucideArrowDown class="size-3.5" aria-hidden="true"></svg>
+                      }
+                    }
+                  </button>
+                } @else {
+                  {{ col.label }}
                 }
               </th>
             }
             @if (showActions()) {
-              <th class="table-cell text-right text-xs font-semibold tracking-wide text-muted">
-                Ações
+              <th scope="col" class="table-cell text-right">
+                <span class="sr-only">Ações</span>
               </th>
             }
           </tr>
@@ -53,13 +80,15 @@ type Row = Record<string, unknown>;
               @if (showActions()) {
                 <td class="table-cell text-right">
                   <button
-                    class="mr-4 text-sm font-medium text-brand underline-offset-2 hover:underline"
+                    type="button"
+                    class="btn-link mr-4 text-sm"
                     (click)="rowEdit.emit(row)"
                   >
                     Editar
                   </button>
                   <button
-                    class="text-sm font-medium text-danger underline-offset-2 hover:underline"
+                    type="button"
+                    class="btn-link text-sm text-danger"
                     (click)="rowDelete.emit(row)"
                   >
                     Excluir

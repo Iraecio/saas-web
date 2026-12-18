@@ -10,5 +10,3 @@ export interface Reseller {
   createdAt: string;
   updatedAt?: string;
 }
-
-export interface ResellerListItem extends Reseller {}

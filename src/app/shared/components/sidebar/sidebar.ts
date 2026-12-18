@@ -3,7 +3,6 @@ import {
   LucideDynamicIcon,
   LucideLayoutDashboard,
   LucideUsers,
-  LucideBriefcase,
   LucideWallet,
   LucideUserPlus,
   LucidePackage,
@@ -38,7 +37,6 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
   SUPER_ADMIN: [
     { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
     { icon: LucideUsers, label: 'Usuários', route: '/admin/users' },
-    { icon: LucideBriefcase, label: 'Revendedores', route: '/admin/resellers' },
     { icon: LucideWallet, label: 'Carteiras', route: '/admin/wallet-admin' },
     { icon: LucideUserPlus, label: 'Solicitações de Papel', route: '/admin/role-requests' },
     { icon: LucidePackage, label: 'Gestão de Pedidos', route: '/admin/orders/manage' },
@@ -64,7 +62,6 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
       label: 'Compras de Créditos',
       route: '/admin/reseller-credits/admin-purchases',
     },
-    { icon: LucideBriefcase, label: 'Revendedores', route: '/admin/resellers' },
     { icon: LucideChartLine, label: 'Relatórios', route: '/admin/reports' },
   ],
   RESELLER: [

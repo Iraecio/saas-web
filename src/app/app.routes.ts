@@ -44,11 +44,6 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'resellers',
-        loadChildren: () =>
-          import('./features/resellers/resellers.routes').then((m) => m.RESELLERS_ROUTES),
-      },
-      {
         path: 'profile',
         loadChildren: () =>
           import('./features/profile/profile.routes').then((m) => m.PROFILE_ROUTES),

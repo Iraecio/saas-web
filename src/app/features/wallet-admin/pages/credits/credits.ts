@@ -3,9 +3,11 @@ import {
   Component,
   DestroyRef,
   OnInit,
+  input,
   inject,
   signal,
 } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CurrencyPipe, DatePipe, SlicePipe } from '@angular/common';
@@ -40,28 +42,34 @@ import { WalletAdminService } from '../../services/wallet-admin';
     UiStatusComponent,
   ],
   template: `
-    <div class="page-root mx-auto max-w-6xl space-y-6 p-6">
-      <ui-page-header
-        title="Busca de créditos"
-        description="Filtre e explore créditos de todos os usuários"
-      />
-
+    <div class="space-y-5">
+      @if (!ownerId()) {
+        <ui-page-header
+          title="Busca de créditos"
+          description="Filtre e explore créditos de todos os usuários"
+        />
+      }
       <form
-        class="card grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_auto] lg:items-end"
+        class="card grid gap-4 sm:grid-cols-2 lg:items-end"
+        [class]="
+          ownerId() ? 'lg:grid-cols-[1fr_1fr_1fr_auto]' : 'lg:grid-cols-[1.4fr_1fr_1fr_1fr_auto]'
+        "
         (submit)="$event.preventDefault(); search()"
       >
-        <div>
-          <label for="cs-user" class="form-label">ID do usuário</label>
-          <input
-            id="cs-user"
-            type="text"
-            [value]="filters.userId"
-            (input)="onInput($event, 'userId')"
-            placeholder="Todos"
-            spellcheck="false"
-            class="form-input font-mono"
-          />
-        </div>
+        @if (!ownerId()) {
+          <div>
+            <label for="cs-user" class="form-label">ID do usuário</label>
+            <input
+              id="cs-user"
+              type="text"
+              [value]="filters.userId"
+              (input)="onInput($event, 'userId')"
+              placeholder="Todos"
+              spellcheck="false"
+              class="form-input font-mono"
+            />
+          </div>
+        }
         <div>
           <label for="cs-status" class="form-label">Status</label>
           <select
@@ -181,12 +189,7 @@ import { WalletAdminService } from '../../services/wallet-admin';
             <span class="text-sm text-muted tabular-nums" aria-live="polite"
               >Página {{ currentPage() }}</span
             >
-            <button
-              type="button"
-              class="btn-ghost"
-              [disabled]="credits().length < pageSize"
-              (click)="nextPage()"
-            >
+            <button type="button" class="btn-ghost" [disabled]="!hasMore()" (click)="nextPage()">
               Próxima
               <svg lucideChevronRight class="size-4" aria-hidden="true"></svg>
             </button>
@@ -201,11 +204,14 @@ export class CreditsSearchPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly ownerId = input<string>();
   readonly credits = signal<Credit[]>([]);
   readonly loading = signal(false);
   readonly failed = signal(false);
   readonly currentPage = signal(1);
   readonly pageSize = 20;
+  readonly hasMore = signal(false);
+  private request?: Subscription;
 
   protected readonly statusOptions = options(CREDIT_STATUS_LABELS);
   protected readonly typeOptions = options(CREDIT_TYPE_LABELS);
@@ -259,9 +265,10 @@ export class CreditsSearchPage implements OnInit {
   private loadCredits(): void {
     this.loading.set(true);
     this.failed.set(false);
-    this.walletAdminService
+    this.request?.unsubscribe();
+    this.request = this.walletAdminService
       .searchCredits({
-        userId: this.filters.userId || undefined,
+        userId: this.ownerId() || this.filters.userId || undefined,
         status: this.filters.status || undefined,
         type: this.filters.type || undefined,
         originType: this.filters.originType || undefined,
@@ -270,8 +277,13 @@ export class CreditsSearchPage implements OnInit {
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (c) => {
-          this.credits.set(c);
+        next: ({ items, total }) => {
+          this.credits.set(items);
+          this.hasMore.set(
+            total == null
+              ? items.length === this.pageSize
+              : this.currentPage() * this.pageSize < total,
+          );
           this.loading.set(false);
         },
         error: () => {

@@ -158,6 +158,7 @@ export interface CancelCreditDto {
 export interface ReconciliationResult {
   id: string;
   walletId: string;
+  status?: string;
   isBalanced: boolean;
   discrepancy?: number | null;
   createdAt: string;
@@ -171,6 +172,7 @@ export interface WalletAnalytics {
 }
 
 export interface WalletAuditLogEntry {
+  performedAt?: string;
   id: string;
   walletId?: string;
   creditId?: string;

@@ -3,7 +3,6 @@ import {
   LucideDynamicIcon,
   LucideLayoutDashboard,
   LucideUsers,
-  LucideWallet,
   LucideUserPlus,
   LucidePackage,
   LucideList,
@@ -37,7 +36,6 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
   SUPER_ADMIN: [
     { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
     { icon: LucideUsers, label: 'Usuários', route: '/admin/users' },
-    { icon: LucideWallet, label: 'Carteiras', route: '/admin/wallet-admin' },
     { icon: LucideUserPlus, label: 'Solicitações de Papel', route: '/admin/role-requests' },
     { icon: LucidePackage, label: 'Gestão de Pedidos', route: '/admin/orders/manage' },
     { icon: LucideList, label: 'Catálogo', route: '/admin/services' },
@@ -138,7 +136,9 @@ const APPLICANT_MENU: MenuItem[] = [
             [attr.title]="open() ? null : item.label"
             (click)="navigate.emit()"
             routerLinkActive="sidebar-item-active"
-            [routerLinkActiveOptions]="{ exact: item.route !== '/admin/finance' }"
+            [routerLinkActiveOptions]="{
+              exact: !['/admin/finance', '/admin/users'].includes(item.route),
+            }"
             class="sidebar-item min-h-11"
           >
             <svg [lucideIcon]="item.icon" class="size-5 shrink-0" aria-hidden="true"></svg>

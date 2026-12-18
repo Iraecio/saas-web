@@ -1,3 +1,4 @@
+import { WalletDetailAdminPage } from '../../../wallet-admin/pages/wallet-detail/wallet-detail';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -35,6 +36,7 @@ import { ProfessionalPanel } from './professional-panel';
     UiLoaderComponent,
     AccessPolicyPage,
     ProfessionalPanel,
+    WalletDetailAdminPage,
   ],
   templateUrl: './member.html',
 })
@@ -48,7 +50,9 @@ export class MemberPage {
   private readonly destroyRef = inject(DestroyRef);
   readonly policy = inject(AccessPolicyService);
   readonly state = inject(AppStateService);
-  readonly platform = computed(() => this.state.userRole() === 'SUPER_ADMIN');
+  readonly platform = computed(
+    () => (this.inspection.effectiveRole() ?? this.state.userRole()) === 'SUPER_ADMIN',
+  );
   readonly owner = computed(
     () => this.state.userRole() === 'RESELLER' && this.detail()?.user.role !== 'RESELLER_MANAGER',
   );
@@ -106,7 +110,7 @@ export class MemberPage {
     if (id === 'audit') this.reload.next();
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { section: id },
+      queryParams: { section: id, walletSection: null, issue: null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });

@@ -1,3 +1,5 @@
+import { WalletsListPage } from '../../../wallet-admin/pages/wallets/wallets';
+import { ImpersonationService } from '../../../../core/services/impersonation';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -20,6 +22,7 @@ import { Directory, verificationLabels } from './models';
     DatePipe,
     RouterLink,
     ProfessionalsListPage,
+    WalletsListPage,
     RegisterProfessional,
     UiLoaderComponent,
     LucideChevronRight,
@@ -32,7 +35,9 @@ export class DirectoryPage {
   private readonly api = inject(ApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly role = inject(AppStateService).userRole;
+  private readonly state = inject(AppStateService);
+  private readonly inspection = inject(ImpersonationService);
+  private readonly role = computed(() => this.inspection.effectiveRole() ?? this.state.userRole());
   readonly policy = inject(AccessPolicyService);
   readonly platform = computed(() => this.role() === 'SUPER_ADMIN');
   readonly tabs = computed(() => [
@@ -41,6 +46,7 @@ export class DirectoryPage {
     { id: 'professionals', label: 'Profissionais' },
     ...(this.platform() ? [{ id: 'resellers', label: 'Revendas' }] : []),
     ...(this.role() !== 'RESELLER_MANAGER' ? [{ id: 'team', label: 'Equipe' }] : []),
+    ...(this.platform() ? [{ id: 'wallets', label: 'Carteiras' }] : []),
     ...(!this.platform() ? [{ id: 'catalog', label: 'Catálogo profissional' }] : []),
   ]);
   readonly labels = ROLE_LABELS;
@@ -105,7 +111,7 @@ export class DirectoryPage {
           this.result.set(null);
           this.error.set('');
           this.loading.set(false);
-          if (this.tab() === 'catalog') return EMPTY;
+          if (['catalog', 'wallets'].includes(this.tab())) return EMPTY;
           this.loading.set(true);
           const { tab, ...filters } = values;
           return this.api.get<Directory>('/user-directory', { ...filters, group: tab }).pipe(

@@ -1,0 +1,154 @@
+<div class="space-y-5">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-lg font-semibold">Carteira de créditos</h2>
+      @if (wallet(); as w) {
+        <p class="text-sm text-muted">
+          {{ w.accountStatus === 'ARCHIVED' ? 'Arquivada · ' : '' }}Atualizada em
+          {{ w.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
+        </p>
+      }
+    </div>
+    @if (canIssue()) {
+      <button class="btn-primary" (click)="issuing.set(true)">Emitir créditos</button>
+    }
+  </header>
+  @if (loading()) {
+    <ui-loader label="Carregando carteira" />
+  } @else if (error()) {
+    <div role="alert" class="alert alert-danger">
+      {{ error() }}<button class="btn-secondary" (click)="load()">Tentar novamente</button>
+    </div>
+  } @else if (wallet(); as w) {
+    <ui-metric-strip [metrics]="metrics()" />
+    @if (w.hasDiscrepancy) {
+      <div class="alert alert-warning">
+        Há uma divergência de saldo nesta carteira.
+        <a
+          class="underline"
+          routerLink="/admin/finance/credits/reconciliation"
+          [queryParams]="{ walletId: w.walletId }"
+          >Abrir conciliação</a
+        >
+      </div>
+    }
+    <nav aria-label="Seções da carteira" class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      @for (tab of tabs; track tab.id) {
+        <button
+          type="button"
+          class="rounded-md px-3 py-2 text-sm font-medium hover:bg-surface-subtle"
+          [class]="section() === tab.id ? 'bg-brand-subtle text-brand' : 'text-muted'"
+          [attr.aria-current]="section() === tab.id ? 'page' : null"
+          (click)="select(tab.id)"
+        >
+          {{ tab.label }}
+        </button>
+      }
+    </nav>
+    @switch (section()) {
+      @case ('credits') {
+        <app-credits-search [ownerId]="user().id" />
+      }
+      @case ('pending') {
+        <div class="grid gap-5 text-sm md:grid-cols-2">
+          <section>
+            <h3 class="mb-3 font-semibold">Últimos estornos</h3>
+            @for (item of w.refunds; track item.id) {
+              <p class="flex flex-wrap justify-between gap-2 border-t border-border py-3">
+                <span>{{ item.reason }}</span
+                ><strong>{{ refundLabels[item.status] || item.status }}</strong>
+              </p>
+            } @empty {
+              <p class="text-muted">Nenhum estorno registrado.</p>
+            }
+          </section>
+          <section>
+            <h3 class="mb-3 font-semibold">Últimas disputas</h3>
+            @for (item of w.disputes; track item.id) {
+              <p class="flex flex-wrap justify-between gap-2 border-t border-border py-3">
+                <span>{{ item.reason }}</span
+                ><strong>{{ disputeLabels[item.status] || item.status }}</strong>
+              </p>
+            } @empty {
+              <p class="text-muted">Nenhuma disputa registrada.</p>
+            }
+          </section>
+        </div>
+      }
+      @case ('audit') {
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="font-semibold">Atividade recente</h3>
+          <a
+            class="text-sm text-brand"
+            routerLink="/admin/finance/credits/audit"
+            [queryParams]="{ walletId: w.walletId }"
+            >Consultar auditoria completa</a
+          >
+        </div>
+        <ol class="divide-y divide-border text-sm">
+          @for (entry of w.audit; track entry.id) {
+            <li class="flex flex-wrap justify-between gap-2 py-3">
+              <div>
+                <strong>{{ actions[entry.action] || entry.action }}</strong>
+                <p class="break-all text-xs text-muted">Responsável: {{ entry.performedBy }}</p>
+              </div>
+              <time>{{ entry.performedAt || entry.createdAt | date: 'dd/MM/yyyy HH:mm' }}</time>
+            </li>
+          } @empty {
+            <li class="text-muted">Nenhuma atividade registrada.</li>
+          }
+        </ol>
+      }
+      @default {
+        <dl class="grid grid-cols-2 gap-5 border-t border-border pt-5 text-sm lg:grid-cols-4">
+          <div>
+            <dt class="text-muted">Expiram em 7 dias</dt>
+            <dd class="font-semibold">{{ w.expiringCredits }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted">Expirados</dt>
+            <dd class="font-semibold">{{ w.expiredCredits }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted">Estornados</dt>
+            <dd class="font-semibold">{{ w.totalRefunded }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted">Criada em</dt>
+            <dd class="font-semibold">{{ w.createdAt | date: 'dd/MM/yyyy' }}</dd>
+          </div>
+        </dl>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <div>
+            <p class="text-xs text-muted">ID da carteira</p>
+            <code class="break-all text-xs">{{ w.walletId }}</code>
+          </div>
+          <div>
+            <p class="text-xs text-muted">Revenda</p>
+            <span class="break-all text-sm">{{
+              w.resellerName || w.resellerId || 'Plataforma'
+            }}</span>
+          </div>
+          <button class="btn-secondary" (click)="copyId(w.walletId)">
+            {{ copied() ? 'ID copiado' : 'Copiar ID' }}
+          </button>
+        </div>
+      }
+    }
+  } @else {
+    <p class="text-sm text-muted">
+      Sem carteira ativa. A primeira emissão cria a carteira desta conta.
+    </p>
+  }
+</div>
+<ui-modal
+  [open]="issuing()"
+  title="Emitir créditos"
+  size="lg"
+  [dismissible]="!issuer()?.busy()"
+  (closed)="closeIssue()"
+>
+  @if (issuing() && canIssue()) {
+    <app-issue-credits [recipient]="user()" (issued)="onIssued()" />
+  }
+</ui-modal>

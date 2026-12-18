@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,6 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, SlicePipe } from '@angular/common';
+import { WALLET_AUDIT_ACTIONS } from '../../services/wallet-admin.presentation';
 import { WalletAdminService } from '../../services/wallet-admin';
 import { WalletAuditLogEntry } from '../../../../core/models/wallet.model';
 import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
@@ -17,40 +19,41 @@ import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, SlicePipe, LucideChevronLeft, LucideChevronRight],
   template: `
-    <div class="p-6 max-w-5xl mx-auto space-y-6">
+    <div class="mt-6 space-y-5">
       <header>
-        <h1 class="text-3xl font-bold text-foreground">Log de Auditoria</h1>
-        <p class="mt-1 text-sm text-muted">
-          Rastreio de todas as operações realizadas na plataforma
-        </p>
+        <h2 class="text-lg font-semibold">Auditoria de créditos</h2>
+        <p class="mt-1 text-sm text-muted">Consulte operações por carteira, crédito ou ação.</p>
       </header>
 
       <!-- Filtros -->
-      <div class="grid grid-cols-3 gap-3">
+      <div class="grid sm:grid-cols-3 gap-3">
         <input
-          aria-label="Wallet ID"
+          aria-label="ID da carteira"
           type="text"
           [value]="filters.walletId"
           (input)="onInput($event, 'walletId')"
-          placeholder="Wallet ID"
+          placeholder="ID da carteira"
           class="form-input text-sm"
         />
         <input
-          aria-label="Credit ID"
+          aria-label="ID do crédito"
           type="text"
           [value]="filters.creditId"
           (input)="onInput($event, 'creditId')"
-          placeholder="Credit ID"
+          placeholder="ID do crédito"
           class="form-input text-sm"
         />
-        <input
+        <select
           aria-label="Ação"
-          type="text"
           [value]="filters.action"
-          (input)="onInput($event, 'action')"
-          placeholder="Ação (ex: ISSUE, CANCEL...)"
+          (change)="onInput($event, 'action')"
           class="form-input text-sm"
-        />
+        >
+          <option value="">Todas as ações</option>
+          @for (action of actionOptions; track action[0]) {
+            <option [value]="action[0]">{{ action[1] }}</option>
+          }
+        </select>
       </div>
       <button
         (click)="search()"
@@ -60,13 +63,17 @@ import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
       </button>
 
       <!-- Tabela -->
-      <section class="bg-surface rounded-xl border border-border overflow-hidden">
+      <section class="bg-surface rounded-xl border border-border overflow-x-auto">
         @if (loading()) {
           <div class="flex justify-center py-12">
             <div
               class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
             ></div>
           </div>
+        } @else if (failed()) {
+          <p role="alert" class="p-4 text-danger">
+            Não foi possível consultar a auditoria. Tente buscar novamente.
+          </p>
         } @else if (entries().length === 0) {
           <p class="text-sm text-muted text-center py-12">Nenhuma entrada encontrada.</p>
         } @else {
@@ -78,10 +85,10 @@ import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
                   Realizado por
                 </th>
                 <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Wallet ID
+                  ID da carteira
                 </th>
                 <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
-                  Credit ID
+                  ID do crédito
                 </th>
                 <th class="text-left px-4 py-3 text-xs font-medium text-muted uppercase">
                   Data/Hora
@@ -95,7 +102,7 @@ import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
                     <span
                       class="text-xs px-2 py-0.5 rounded-md bg-surface-subtle font-mono font-medium text-foreground"
                     >
-                      {{ entry.action }}
+                      {{ actions[entry.action] || entry.action }}
                     </span>
                   </td>
                   <td class="px-4 py-3 font-mono text-xs text-muted">
@@ -116,7 +123,7 @@ import { LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
                     }
                   </td>
                   <td class="px-4 py-3 text-muted text-xs">
-                    {{ entry.createdAt | date: 'dd/MM/yyyy HH:mm:ss' }}
+                    {{ entry.performedAt || entry.createdAt | date: 'dd/MM/yyyy HH:mm:ss' }}
                   </td>
                 </tr>
               }
@@ -152,13 +159,16 @@ export class AuditLogPage implements OnInit {
   private readonly walletAdminService = inject(WalletAdminService);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly actions = WALLET_AUDIT_ACTIONS;
+  readonly actionOptions = Object.entries(this.actions);
+  readonly failed = signal(false);
   readonly entries = signal<WalletAuditLogEntry[]>([]);
   readonly loading = signal(false);
   readonly currentPage = signal(1);
   readonly pageSize = 50;
 
   filters: { walletId: string; creditId: string; action: string } = {
-    walletId: '',
+    walletId: inject(ActivatedRoute).snapshot.queryParamMap.get('walletId') || '',
     creditId: '',
     action: '',
   };
@@ -188,6 +198,7 @@ export class AuditLogPage implements OnInit {
   }
 
   private loadEntries(): void {
+    this.failed.set(false);
     this.loading.set(true);
     this.walletAdminService
       .getAuditLog({
@@ -203,7 +214,10 @@ export class AuditLogPage implements OnInit {
           this.entries.set(e);
           this.loading.set(false);
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.failed.set(true);
+          this.loading.set(false);
+        },
       });
   }
 }

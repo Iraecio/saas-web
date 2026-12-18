@@ -166,7 +166,7 @@ export class AdminDashboardComponent implements OnInit {
     }));
   });
 
-  /** /admin/wallet-admin só aceita SUPER_ADMIN; o ADMIN consulta pedidos pela própria lista. */
+  /** A gestão de créditos só aceita SUPER_ADMIN; o ADMIN consulta pedidos pela própria lista. */
   protected readonly shortcuts = computed(() => {
     const superAdmin = this.appState.userRole() === 'SUPER_ADMIN';
     return [
@@ -177,7 +177,7 @@ export class AdminDashboardComponent implements OnInit {
         label: 'Pedidos',
       },
       ...(superAdmin
-        ? [{ route: '/admin/wallet-admin', icon: LucideWallet, label: 'Carteiras' }]
+        ? [{ route: '/admin/finance/credits', icon: LucideWallet, label: 'Créditos' }]
         : []),
     ];
   });

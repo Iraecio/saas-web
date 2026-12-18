@@ -11,7 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Subscription } from 'rxjs';
 import {
   AdminWalletPage,
   AdminWalletQuery,
@@ -24,36 +24,23 @@ import {
   walletStatusLabel,
 } from '../../services/wallet-admin.presentation';
 import { WalletAdminService } from '../../services/wallet-admin';
-import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
+import { LucideArrowRight } from '@lucide/angular';
 
 @Component({
   selector: 'app-wallets-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    RouterLink,
-    DatePipe,
-    DecimalPipe,
-    ReactiveFormsModule,
-    LucideArrowLeft,
-    LucideArrowRight,
-  ],
+  imports: [RouterLink, DatePipe, DecimalPipe, ReactiveFormsModule, LucideArrowRight],
   template: `
-    <div id="wallet-content" class="page-root wallet-shell">
+    <div id="wallet-content" class="wallet-shell !p-0">
       <header class="page-header">
         <div>
-          <a routerLink="/admin/wallet-admin" class="back-link"
-            ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Visão geral</a
-          >
-          <h1>Carteiras</h1>
+          <h2 class="text-xl font-semibold">Carteiras</h2>
           <p>Consulte saldos, reservas e riscos de todos os perfis da plataforma.</p>
         </div>
         <div class="header-actions">
           <button type="button" class="secondary-button" (click)="downloadExport()">
             Exportar consulta
           </button>
-          <a routerLink="/admin/wallet-admin/issue-credits" class="primary-button"
-            >Emitir créditos</a
-          >
         </div>
       </header>
 
@@ -214,8 +201,9 @@ import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
                         <span class="avatar">{{ initials(wallet.ownerName) }}</span>
                         <div>
                           <a
-                            [routerLink]="[wallet.userId]"
-                            [queryParams]="{ walletId: wallet.walletId }"
+                            [routerLink]="['/admin/users', wallet.userId]"
+                            queryParamsHandling="merge"
+                            [queryParams]="{ section: 'wallet' }"
                             >{{ wallet.ownerName }}</a
                           ><small>{{ wallet.ownerEmail }}</small>
                         </div>
@@ -257,8 +245,9 @@ import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
                     <td>
                       <a
                         class="detail-link"
-                        [routerLink]="[wallet.userId]"
-                        [queryParams]="{ walletId: wallet.walletId }"
+                        [routerLink]="['/admin/users', wallet.userId]"
+                        queryParamsHandling="merge"
+                        [queryParams]="{ section: 'wallet' }"
                         aria-label="Abrir detalhes da carteira"
                         ><svg lucideArrowRight class="size-4" aria-hidden="true"></svg
                       ></a>
@@ -277,8 +266,9 @@ import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
                     <span class="avatar">{{ initials(wallet.ownerName) }}</span>
                     <div>
                       <a
-                        [routerLink]="[wallet.userId]"
-                        [queryParams]="{ walletId: wallet.walletId }"
+                        [routerLink]="['/admin/users', wallet.userId]"
+                        queryParamsHandling="merge"
+                        [queryParams]="{ section: 'wallet' }"
                         >{{ wallet.ownerName }}</a
                       ><small>{{ roleLabel(wallet.role) }}</small>
                     </div>
@@ -299,8 +289,9 @@ import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
                     ><i [class]="'status-dot ' + wallet.accountStatus.toLowerCase()"></i
                     >{{ statusLabel(wallet.accountStatus) }}</span
                   ><a
-                    [routerLink]="[wallet.userId]"
-                    [queryParams]="{ walletId: wallet.walletId }"
+                    [routerLink]="['/admin/users', wallet.userId]"
+                    queryParamsHandling="merge"
+                    [queryParams]="{ section: 'wallet' }"
                     class="inline-flex items-center gap-1"
                     >Ver carteira <svg lucideArrowRight class="size-4" aria-hidden="true"></svg
                   ></a>
@@ -942,17 +933,14 @@ export class WalletsListPage implements OnInit {
     sort: ['lastMovementAt'],
   });
   private query!: AdminWalletQuery;
-  readonly activeFilterCount = computed(
-    () =>
-      [
-        this.filters.value.role,
-        this.filters.value.status,
-        this.filters.value.balanceMin,
-        this.filters.value.balanceMax,
-        this.filters.value.hasReservations,
-        this.filters.value.hasDiscrepancy,
-      ].filter(Boolean).length,
-  );
+  private request?: Subscription;
+  activeFilterCount(): number {
+    const { role, status, balanceMin, balanceMax, hasReservations, hasDiscrepancy } =
+      this.filters.getRawValue();
+    return [role, status, balanceMin, balanceMax, hasReservations, hasDiscrepancy].filter(
+      (v) => v !== null && v !== '' && v !== false,
+    ).length;
+  }
   readonly allVisibleSelected = computed(
     () =>
       !!this.page()?.items.length &&
@@ -968,6 +956,9 @@ export class WalletsListPage implements OnInit {
       },
       { emitEvent: false },
     );
+    this.filters.controls.sort.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.applyFilters());
     this.filters.controls.search.valueChanges
       .pipe(debounceTime(350), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.applyFilters());
@@ -977,6 +968,7 @@ export class WalletsListPage implements OnInit {
     const v = this.filters.getRawValue();
     this.query = {
       ...this.query,
+      direction: v.sort === 'owner' ? 'asc' : 'desc',
       search: v.search || '',
       role: (v.role || '') as any,
       status: (v.status || '') as any,
@@ -990,16 +982,19 @@ export class WalletsListPage implements OnInit {
     this.navigateAndLoad();
   }
   clearFilters(): void {
-    this.filters.reset({
-      search: '',
-      role: '',
-      status: '',
-      balanceMin: null,
-      balanceMax: null,
-      hasReservations: false,
-      hasDiscrepancy: false,
-      sort: 'lastMovementAt',
-    });
+    this.filters.reset(
+      {
+        search: '',
+        role: '',
+        status: '',
+        balanceMin: null,
+        balanceMax: null,
+        hasReservations: false,
+        hasDiscrepancy: false,
+        sort: 'lastMovementAt',
+      },
+      { emitEvent: false },
+    );
     this.query = this.queryService.fromParams({});
     this.navigateAndLoad();
   }
@@ -1011,7 +1006,7 @@ export class WalletsListPage implements OnInit {
     this.router
       .navigate([], {
         relativeTo: this.route,
-        queryParams: this.queryService.toParams(this.query),
+        queryParams: { tab: 'wallets', ...this.queryService.toParams(this.query) },
         replaceUrl: true,
       })
       .then(() => this.load());
@@ -1019,7 +1014,8 @@ export class WalletsListPage implements OnInit {
   load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.service
+    this.request?.unsubscribe();
+    this.request = this.service
       .listWallets(this.query)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

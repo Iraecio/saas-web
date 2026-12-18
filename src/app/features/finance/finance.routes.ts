@@ -1,4 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { roleGuard } from '../../core/guards/role.guard';
+import { AppStateService } from '../../core/services/app-state';
+import { ImpersonationService } from '../../core/services/impersonation';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Routes, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { UiPageHeaderComponent } from '../../shared/ui/page-header/ui-page-header';
 
@@ -29,10 +32,13 @@ import { UiPageHeaderComponent } from '../../shared/ui/page-header/ui-page-heade
   </div>`,
 })
 class FinancePage {
+  private readonly role =
+    inject(ImpersonationService).effectiveRole() ?? inject(AppStateService).userRole();
   readonly tabs = [
     { path: '', label: 'Visão geral' },
     { path: 'purchases', label: 'Compras de créditos' },
     { path: 'withdrawals', label: 'Saques' },
+    ...(this.role === 'SUPER_ADMIN' ? [{ path: 'credits', label: 'Créditos' }] : []),
   ];
 }
 export const FINANCE_ROUTES: Routes = [
@@ -40,6 +46,14 @@ export const FINANCE_ROUTES: Routes = [
     path: '',
     component: FinancePage,
     children: [
+      {
+        path: 'credits',
+        canActivate: [roleGuard(['SUPER_ADMIN'])],
+        loadChildren: () =>
+          import('../wallet-admin/credit-operations.routes').then(
+            (m) => m.CREDIT_OPERATIONS_ROUTES,
+          ),
+      },
       {
         path: '',
         pathMatch: 'full',

@@ -8,6 +8,8 @@ import { ApiService } from '../../../../core/services/api';
 import { AppStateService } from '../../../../core/services/app-state';
 import { AccessPolicyService } from '../../../../core/services/access-policy';
 import { PROFESSIONALS_ROUTES } from '../../../professionals/professionals.routes';
+import { WALLET_ADMIN_ROUTES } from '../../../wallet-admin/wallet-admin.routes';
+import { FINANCE_ROUTES } from '../../../finance/finance.routes';
 import { USERS_ROUTES } from '../../users.routes';
 import { DirectoryPage } from './directory';
 import { MemberPage } from './member';
@@ -53,6 +55,8 @@ describe('Central de usuários', () => {
       providers: [
         provideRouter([
           { path: 'admin/users', children: USERS_ROUTES },
+          { path: 'admin/wallet-admin', children: WALLET_ADMIN_ROUTES },
+          { path: 'admin/finance', children: FINANCE_ROUTES },
           { path: 'admin/professionals', children: PROFESSIONALS_ROUTES },
           { path: 'admin/dashboard', component: Dashboard },
         ]),
@@ -108,6 +112,42 @@ describe('Central de usuários', () => {
     expect(harness.routeNativeElement?.textContent).not.toContain('Permissões');
     expect(harness.routeNativeElement?.textContent).not.toContain('Carteira');
     await harness.navigateByUrl('/admin/users/voice/edit');
+    expect(router.url).toBe('/admin/dashboard');
+  });
+
+  it('preserva os filtros ao migrar o detalhe da carteira para o usuário', async () => {
+    const { router } = setup('SUPER_ADMIN');
+    const harness = await RouterTestingHarness.create(
+      '/admin/wallet-admin/wallets/voice?section=credits&search=Ana&page=2',
+    );
+    expect(router.url.split('?')[0]).toBe('/admin/users/voice');
+    expect(router.parseUrl(router.url).queryParams).toMatchObject({
+      section: 'wallet',
+      walletSection: 'credits',
+      tab: 'wallets',
+      search: 'Ana',
+      page: '2',
+    });
+    const back = harness.routeNativeElement?.querySelector('.back-link')?.getAttribute('href');
+    expect(router.parseUrl(back!).queryParams).toEqual({
+      search: 'Ana',
+      page: '2',
+      tab: 'wallets',
+    });
+  });
+
+  it('não permite que a revenda ative a carteira pela URL', async () => {
+    const { api } = setup('RESELLER');
+    const harness = await RouterTestingHarness.create(
+      '/admin/users/voice?section=wallet&issue=true',
+    );
+    expect(harness.routeNativeElement?.textContent).not.toContain('Carteira');
+    expect(api.get).not.toHaveBeenCalledWith('/wallet/admin/wallets/voice');
+  });
+
+  it('não concede operações globais de crédito ao administrador comum', async () => {
+    const { router } = setup('ADMIN');
+    await RouterTestingHarness.create('/admin/finance/credits');
     expect(router.url).toBe('/admin/dashboard');
   });
 

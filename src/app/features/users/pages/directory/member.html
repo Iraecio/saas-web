@@ -1,7 +1,7 @@
 <div class="page-root kuber-page space-y-5">
   <a
     routerLink="/admin/users"
-    [queryParams]="{ section: null }"
+    [queryParams]="{ section: null, walletSection: null, walletId: null, issue: null }"
     queryParamsHandling="merge"
     class="back-link"
   >
@@ -208,28 +208,12 @@
           }
         }
         @case ('wallet') {
-          <h2 class="font-semibold">Carteira de créditos</h2>
-          @if (data.wallet; as wallet) {
-            <dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
-              <div>
-                <dt class="text-muted">Disponíveis</dt>
-                <dd class="text-xl font-bold">{{ wallet.availableCredits }}</dd>
-              </div>
-              <div>
-                <dt class="text-muted">Congelados</dt>
-                <dd class="text-xl font-bold">{{ wallet.frozenCredits }}</dd>
-              </div>
-              <div>
-                <dt class="text-muted">Recebidos</dt>
-                <dd class="text-xl font-bold">{{ wallet.totalReceived }}</dd>
-              </div>
-              <div>
-                <dt class="text-muted">Gastos</dt>
-                <dd class="text-xl font-bold">{{ wallet.totalSpent }}</dd>
-              </div>
-            </dl>
-          } @else {
-            <p class="text-sm text-muted">Sem carteira ativa.</p>
+          @if (platform()) {
+            @defer (when section() === 'wallet') {
+              <app-wallet-detail-admin [user]="user" />
+            } @placeholder {
+              <ui-loader label="Carregando carteira" />
+            }
           }
         }
         @case ('audit') {

@@ -1,49 +1,55 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes, RedirectFunction } from '@angular/router';
 
+const legacy: RedirectFunction = ({ params, queryParams }) => {
+  const router = inject(Router);
+  const { section, walletId, userId, ...filters } = queryParams;
+  const target = params['userId'] || userId;
+  return router.createUrlTree(['/admin/users', target], {
+    queryParams: {
+      ...filters,
+      tab: 'wallets',
+      section: 'wallet',
+      walletSection: section,
+      walletId,
+    },
+  });
+};
 export const WALLET_ADMIN_ROUTES: Routes = [
-  {
-    path: '',
-    loadComponent: () => import('./pages/overview/overview').then((m) => m.WalletOverviewPage),
-    pathMatch: 'full',
-  },
+  { path: 'wallets/:userId', pathMatch: 'full', redirectTo: legacy },
   {
     path: 'wallets',
-    loadComponent: () => import('./pages/wallets/wallets').then((m) => m.WalletsListPage),
+    pathMatch: 'full',
+    redirectTo: ({ queryParams }) =>
+      inject(Router).createUrlTree(['/admin/users'], {
+        queryParams: { ...queryParams, tab: 'wallets' },
+      }),
   },
-  {
-    path: 'wallets/:userId',
-    loadComponent: () =>
-      import('./pages/wallet-detail/wallet-detail').then((m) => m.WalletDetailAdminPage),
-  },
-  {
-    path: 'credits',
-    loadComponent: () => import('./pages/credits/credits').then((m) => m.CreditsSearchPage),
-  },
-  {
-    path: 'disputes',
-    loadComponent: () => import('./pages/disputes/disputes').then((m) => m.DisputesAdminPage),
-  },
-  {
-    path: 'refunds',
-    loadComponent: () => import('./pages/refunds/refunds').then((m) => m.RefundsAdminPage),
-  },
-  {
-    path: 'reconciliation',
-    loadComponent: () =>
-      import('./pages/reconciliation/reconciliation').then((m) => m.ReconciliationPage),
-  },
-  {
-    path: 'audit',
-    loadComponent: () => import('./pages/audit-log/audit-log').then((m) => m.AuditLogPage),
-  },
-  {
-    path: 'analytics',
-    loadComponent: () => import('./pages/analytics/analytics').then((m) => m.AnalyticsPage),
-  },
+  { path: 'analytics', pathMatch: 'full', redirectTo: '/admin/reports' },
   {
     path: 'issue-credits',
-    loadComponent: () =>
-      import('./pages/issue-credits/issue-credits').then((m) => m.IssueCreditsPage),
-    data: { roles: ['SUPER_ADMIN'] },
+    pathMatch: 'full',
+    redirectTo: ({ queryParams }) =>
+      inject(Router).createUrlTree(
+        queryParams['userId']
+          ? ['/admin/users', queryParams['userId']]
+          : ['/admin/finance/credits/adjustments'],
+        { queryParams: queryParams['userId'] ? { section: 'wallet', issue: 'true' } : {} },
+      ),
   },
+  ...Object.entries({
+    '': '',
+    credits: '/search',
+    disputes: '/disputes',
+    refunds: '/refunds',
+    reconciliation: '/reconciliation',
+    audit: '/audit',
+  }).map(([path, suffix]) => ({
+    path,
+    pathMatch: 'full' as const,
+    redirectTo: (({ queryParams }) =>
+      inject(Router).createUrlTree(['/admin/finance/credits' + suffix], {
+        queryParams,
+      })) as RedirectFunction,
+  })),
 ];

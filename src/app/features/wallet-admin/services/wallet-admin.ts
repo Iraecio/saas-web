@@ -84,7 +84,7 @@ export class WalletAdminService {
     userId?: string;
     offset?: number;
     limit?: number;
-  }): Observable<Credit[]> {
+  }): Observable<{ items: Credit[]; total?: number }> {
     const query = new URLSearchParams();
     if (params?.status) query.set('status', params.status);
     if (params?.type) query.set('type', params.type);
@@ -94,8 +94,10 @@ export class WalletAdminService {
     if (params?.limit) query.set('limit', String(params.limit));
     const qs = query.toString();
     return this.api
-      .get<ListResponse<Credit>>(`/wallet/admin/credits${qs ? '?' + qs : ''}`)
-      .pipe(map(listItems));
+      .get<
+        Credit[] | { items: Credit[]; total: number }
+      >(`/wallet/admin/credits${qs ? '?' + qs : ''}`)
+      .pipe(map((response) => (Array.isArray(response) ? { items: response } : response)));
   }
 
   getReconciliationResults(params?: {

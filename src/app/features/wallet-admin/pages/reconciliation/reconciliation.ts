@@ -1,3 +1,4 @@
+import { ActivatedRoute } from '@angular/router';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -42,7 +43,11 @@ type ReconciliationFilter = '' | 'OK' | 'MISMATCH';
     <div class="page-root mx-auto max-w-5xl space-y-6 p-6">
       <ui-page-header
         title="Conciliação"
-        description="Verifique a consistência dos saldos das carteiras"
+        [description]="
+          walletId
+            ? 'Carteira selecionada: ' + walletId
+            : 'Verifique a consistência dos saldos das carteiras'
+        "
       >
         <button
           uiPageActions
@@ -165,7 +170,13 @@ type ReconciliationFilter = '' | 'OK' | 'MISMATCH';
                     </td>
                     <td class="table-cell">
                       <ui-status [tone]="result.isBalanced ? 'success' : 'danger'">
-                        {{ result.isBalanced ? 'Conferido' : 'Divergente' }}
+                        {{
+                          result.status === 'CORRECTED'
+                            ? 'Corrigido'
+                            : result.isBalanced
+                              ? 'Conferido'
+                              : 'Divergente'
+                        }}
                       </ui-status>
                     </td>
                     <td class="table-cell text-xs text-muted">
@@ -199,6 +210,7 @@ export class ReconciliationPage implements OnInit {
   private readonly notify = inject(NotificationService);
 
   readonly results = signal<ReconciliationResult[]>([]);
+  readonly walletId = inject(ActivatedRoute).snapshot.queryParamMap.get('walletId') || undefined;
   readonly loading = signal(true);
   readonly failed = signal(false);
   readonly correctionOpen = signal(false);
@@ -231,7 +243,7 @@ export class ReconciliationPage implements OnInit {
     this.loading.set(true);
     this.failed.set(false);
     this.walletAdminService
-      .getReconciliationResults()
+      .getReconciliationResults({ walletId: this.walletId })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (r) => {

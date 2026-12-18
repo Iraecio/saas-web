@@ -33,7 +33,7 @@ export const USERS_ROUTES: Routes = [
   },
   {
     path: ':id/new-order',
-    canActivate: [roleGuard(['SUPER_ADMIN', 'RESELLER'])],
+    canActivate: [roleGuard(['SUPER_ADMIN', 'ADMIN', 'RESELLER', 'RESELLER_MANAGER'])],
     loadComponent: () => import('../orders/pages/create/create').then((m) => m.OrderCreatePage),
   },
   {

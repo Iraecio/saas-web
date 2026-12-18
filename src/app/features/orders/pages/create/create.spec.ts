@@ -120,7 +120,7 @@ describe('OrderCreatePage', () => {
   describe('em nome de um cliente', () => {
     const base = '/orders/on-behalf/client-id';
 
-    function open(role: 'RESELLER' | 'SUPER_ADMIN') {
+    function open(role: 'RESELLER' | 'RESELLER_MANAGER' | 'ADMIN' | 'SUPER_ADMIN') {
       const navigate = vi.fn();
       TestBed.configureTestingModule({
         providers: [
@@ -154,9 +154,11 @@ describe('OrderCreatePage', () => {
     };
 
     it.each([
-      ['RESELLER', '/admin/orders'],
-      ['SUPER_ADMIN', '/admin/orders/manage'],
-    ] as const)('%s usa o saldo e o catálogo do cliente', (role, path) => {
+      ['RESELLER', ['/admin/users', 'client-id']],
+      ['RESELLER_MANAGER', ['/admin/users', 'client-id']],
+      ['ADMIN', ['/admin/orders', 'order-id']],
+      ['SUPER_ADMIN', ['/admin/orders/manage', 'order-id']],
+    ] as const)('%s usa o saldo e o catálogo do cliente', (role, destination) => {
       const { page, navigate, http } = open(role);
       http.expectOne((req) => req.url.endsWith(`${base}/context`)).flush(context);
       expect(page.client()?.name).toBe('Maria');
@@ -169,9 +171,18 @@ describe('OrderCreatePage', () => {
       const request = http.expectOne((req) => req.method === 'POST' && req.url.endsWith(base));
       expect(request.request.body.items[0].professionalId).toBe(profile.userId);
       request.flush({ id: 'order-id' });
-      expect(navigate).toHaveBeenCalledWith([path, 'order-id']);
+      expect(navigate).toHaveBeenCalledWith(destination);
       // Nada do saldo, catálogo ou biblioteca de quem está pedindo é consultado.
       http.verify();
+    });
+
+    it.each([
+      ['RESELLER_MANAGER', ['/admin/users', 'client-id']],
+      ['ADMIN', ['/admin/users']],
+    ] as const)('%s cancela e volta para uma tela que pode abrir', (role, destination) => {
+      const { page, navigate } = open(role);
+      page.cancel();
+      expect(navigate).toHaveBeenCalledWith(destination);
     });
 
     it('mostra por que o cliente não pode receber o pedido', () => {

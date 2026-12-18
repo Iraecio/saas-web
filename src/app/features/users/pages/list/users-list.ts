@@ -9,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   LucideChevronLeft,
   LucideChevronRight,
@@ -18,6 +18,7 @@ import {
   LucideRefreshCw,
   LucideSearch,
   LucideShieldCheck,
+  LucideShoppingCart,
   LucideUserRoundX,
   LucideUsers,
   LucideX,
@@ -25,6 +26,7 @@ import {
 } from '@lucide/angular';
 import { filter, switchMap } from 'rxjs';
 import { UserRole } from '../../../../core/models/user.model';
+import { AccessPolicyService } from '../../../../core/services/access-policy';
 import { AppStateService } from '../../../../core/services/app-state';
 import { NotificationService } from '../../../../core/services/notification';
 import { UiDialogService } from '../../../../shared/ui/dialog/dialog';
@@ -36,7 +38,7 @@ import { ROLE_LABELS } from '../../../../core/models/user-role-presentation';
 @Component({
   selector: 'app-users-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, LucideDynamicIcon],
+  imports: [DatePipe, LucideDynamicIcon, RouterLink],
   template: `
     <div class="page-root kuber-page space-y-5">
       <header
@@ -281,6 +283,16 @@ import { ROLE_LABELS } from '../../../../core/models/user-role-presentation';
                     </td>
                     <td class="px-5 py-4">
                       <div class="flex justify-end gap-1">
+                        @if (canOrder(user)) {
+                          <a
+                            class="btn-icon"
+                            [routerLink]="['/admin/users', user.id, 'new-order']"
+                            [attr.aria-label]="'Fazer pedido para ' + (user.name || user.email)"
+                            title="Fazer pedido em nome do cliente"
+                          >
+                            <svg [lucideIcon]="LucideShoppingCart" class="size-4"></svg>
+                          </a>
+                        }
                         <button
                           type="button"
                           class="btn-icon"
@@ -358,7 +370,15 @@ import { ROLE_LABELS } from '../../../../core/models/user-role-presentation';
                     </dd>
                   </div>
                 </dl>
-                <div class="mt-4 flex gap-2">
+                <div class="mt-4 flex flex-wrap gap-2">
+                  @if (canOrder(user)) {
+                    <a
+                      class="btn-primary flex-1"
+                      [routerLink]="['/admin/users', user.id, 'new-order']"
+                    >
+                      <svg [lucideIcon]="LucideShoppingCart" class="size-4"></svg> Fazer pedido
+                    </a>
+                  }
                   <button type="button" class="btn-secondary flex-1" (click)="edit(user)">
                     <svg [lucideIcon]="LucideEdit3" class="size-4"></svg> Editar
                   </button>
@@ -413,6 +433,7 @@ export class UsersListComponent {
   private readonly dialog = inject(UiDialogService);
   private readonly notifications = inject(NotificationService);
   private readonly appState = inject(AppStateService);
+  private readonly policy = inject(AccessPolicyService);
   private readonly resellerService = inject(ResellerService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -426,6 +447,7 @@ export class UsersListComponent {
   readonly LucideChevronRight = LucideChevronRight;
   readonly LucideEdit3 = LucideEdit3;
   readonly LucideUserRoundX = LucideUserRoundX;
+  readonly LucideShoppingCart = LucideShoppingCart;
   readonly roles: UserRole[] = [
     'SUPER_ADMIN',
     'ADMIN',
@@ -548,6 +570,14 @@ export class UsersListComponent {
   }
   edit(user: UserListItem): void {
     void this.router.navigate(['/admin/users', user.id, 'edit']);
+  }
+  canOrder(user: UserListItem): boolean {
+    return (
+      user.role === 'CLIENT' &&
+      user.status === 'active' &&
+      !!user.resellerId &&
+      !this.policy.blockedByPolicy('OrderOnBehalfController.create')
+    );
   }
   canDeactivate(user: UserListItem): boolean {
     return (

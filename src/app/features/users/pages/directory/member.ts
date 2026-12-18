@@ -63,7 +63,7 @@ export class MemberPage {
   readonly canOrder = computed(() => {
     const user = this.detail()?.user;
     return (
-      (this.platform() || this.owner()) &&
+      (this.platform() || this.owner() || this.state.userRole() === 'RESELLER_MANAGER') &&
       user?.role === 'CLIENT' &&
       user.isActive &&
       !user.networkBlocked &&

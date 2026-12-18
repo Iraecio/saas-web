@@ -49,6 +49,7 @@ describe('Central de usuários', () => {
         return of([]);
       }),
       patch: vi.fn(() => of({})),
+      listUsers: vi.fn(() => of({})),
     };
     TestBed.configureTestingModule({
       imports: [DirectoryPage, MemberPage],
@@ -193,12 +194,14 @@ describe('Central de usuários', () => {
       return harness.routeNativeElement?.querySelector('a[href="/admin/users/voice/new-order"]');
     }
 
-    it.each<UserRole>(['RESELLER', 'SUPER_ADMIN'])('%s vê o botão', async (role) => {
-      expect((await link(role))?.textContent).toContain('Fazer pedido');
-    });
+    it.each<UserRole>(['RESELLER', 'RESELLER_MANAGER', 'SUPER_ADMIN'])(
+      '%s vê o botão',
+      async (role) => {
+        expect((await link(role))?.textContent).toContain('Fazer pedido');
+      },
+    );
 
     it.each([
-      ['gestor da revenda', 'RESELLER_MANAGER', {}],
       ['cliente bloqueado', 'RESELLER', { isActive: false }],
       ['cliente bloqueado na rede', 'SUPER_ADMIN', { networkBlocked: true }],
       ['cliente sem revenda', 'SUPER_ADMIN', { resellerId: null }],
@@ -207,7 +210,33 @@ describe('Central de usuários', () => {
       expect(await link(role, change)).toBeNull();
     });
 
-    it.each<UserRole>(['RESELLER_MANAGER', 'ADMIN', 'CLIENT'])('a rota recusa %s', async (role) => {
+    it('ADMIN pede pela lista, só para cliente ativo e com revenda', async () => {
+      const { api, router } = setup('ADMIN');
+      const data = [
+        { ...client, id: 'ok' },
+        { ...client, id: 'inativo', isActive: false },
+        { ...client, id: 'sem-rede', resellerId: null },
+        { ...client, id: 'voz', role: 'VOICE_ACTOR' },
+      ];
+      api.listUsers.mockReturnValue(of({ data, meta: { total: 4, totalPages: 1 } }));
+      const harness = await RouterTestingHarness.create('/admin/users');
+      const links = [...harness.routeNativeElement!.querySelectorAll('a[href$="/new-order"]')];
+      // Um link na tabela e outro no cartão do celular.
+      expect(links.map((item) => item.getAttribute('href'))).toEqual([
+        '/admin/users/ok/new-order',
+        '/admin/users/ok/new-order',
+      ]);
+      expect(router.url).toBe('/admin/users');
+    });
+
+    it.each<UserRole>(['RESELLER_MANAGER', 'ADMIN'])('a rota aceita %s', (role) => {
+      setup(role);
+      const route = USERS_ROUTES.find((item) => item.path === ':id/new-order')!;
+      const guard = route.canActivate![0] as () => unknown;
+      expect(TestBed.runInInjectionContext(() => guard())).toBe(true);
+    });
+
+    it.each<UserRole>(['CLIENT', 'VOICE_ACTOR', 'PRODUCER'])('a rota recusa %s', async (role) => {
       const { router } = setup(role);
       await RouterTestingHarness.create('/admin/users/voice/new-order');
       expect(router.url).toBe('/admin/dashboard');

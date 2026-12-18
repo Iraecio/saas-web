@@ -19,7 +19,7 @@ export const ORDERS_ROUTES: Routes = [
   },
   {
     path: 'new',
-    // Só o cliente pede por conta própria; revenda e superadmin usam users/:id/new-order.
+    // Só o cliente pede por conta própria; os demais papéis autorizados usam users/:id/new-order.
     canActivate: [roleGuard(['CLIENT'])],
     loadComponent: () => import('./pages/create/create').then((m) => m.OrderCreatePage),
   },

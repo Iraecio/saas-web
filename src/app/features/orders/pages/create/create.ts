@@ -482,7 +482,7 @@ export class OrderCreatePage {
   protected readonly LucideX = LucideX;
   private readonly orders = inject(OrderService);
   private readonly onBehalf = inject(OrderOnBehalfService);
-  /** Preenchido em users/:id/new-order: revenda ou superadmin pedindo pelo cliente. */
+  /** Preenchido em users/:id/new-order: revenda, gestor ou administração pedindo pelo cliente. */
   protected readonly clientId =
     inject(ActivatedRoute, { optional: true })?.snapshot.paramMap.get('id') ?? null;
   protected readonly createAction = this.clientId
@@ -864,11 +864,7 @@ export class OrderCreatePage {
           this.uploadProgress.set(null);
           this.notify.success('Pedido criado com sucesso.');
           const created = event.body;
-          const path =
-            this.clientId && this.appState.userRole() === 'SUPER_ADMIN'
-              ? ['/admin/orders/manage', created?.id ?? '']
-              : ['/admin/orders', created?.id ?? ''];
-          this.router.navigate(path);
+          this.router.navigate(this.destination(created?.id ?? ''));
         }
       },
       error: (err) => {
@@ -900,7 +896,27 @@ export class OrderCreatePage {
     }
   }
 
+  /** Revenda e gestor não abrem o pedido do cliente: voltam para a ficha dele. */
+  private destination(orderId: string): string[] {
+    if (!this.clientId) return ['/admin/orders', orderId];
+    switch (this.appState.userRole()) {
+      case 'SUPER_ADMIN':
+        return ['/admin/orders/manage', orderId];
+      case 'ADMIN':
+        return ['/admin/orders', orderId];
+      default:
+        return ['/admin/users', this.clientId];
+    }
+  }
+
   cancel(): void {
-    this.router.navigate(this.clientId ? ['/admin/users', this.clientId] : ['/admin/orders']);
+    if (!this.clientId) {
+      this.router.navigate(['/admin/orders']);
+      return;
+    }
+    // ADMIN não tem acesso à ficha do cliente, só à lista de usuários.
+    this.router.navigate(
+      this.appState.userRole() === 'ADMIN' ? ['/admin/users'] : ['/admin/users', this.clientId],
+    );
   }
 }

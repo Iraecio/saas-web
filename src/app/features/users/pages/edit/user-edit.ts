@@ -47,7 +47,6 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
   RESELLER: [],
   RESELLER_MANAGER: [
     'manage_clients',
-    'can_place_orders_on_behalf',
     'can_access_billing',
     'can_view_reports',
     'can_edit_client_profile',

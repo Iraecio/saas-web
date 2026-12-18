@@ -18,7 +18,6 @@ import {
   LucideGlobe,
   type LucideIconInput,
   LucidePackage,
-  LucidePlus,
   LucideTag,
   LucideUsers,
 } from '@lucide/angular';
@@ -45,12 +44,7 @@ import { ResellerCreditService } from '../../../reseller-credits/services/resell
       <ui-page-header
         [eyebrow]="isManager() ? 'Painel do gerente de revenda' : 'Painel da revenda'"
         [title]="'Olá, ' + appState.userName()"
-      >
-        <a uiPageActions routerLink="/admin/orders/new" class="btn-primary">
-          <svg [lucideIcon]="icons.plus" class="size-4" aria-hidden="true"></svg>
-          Novo pedido
-        </a>
-      </ui-page-header>
+      />
 
       @if (metrics(); as list) {
         <section aria-labelledby="stock-title" class="space-y-3">
@@ -121,7 +115,6 @@ export class ResellerDashboardComponent implements OnInit {
   /** null enquanto carrega; undefined quando falhou. */
   protected readonly stock = signal<StockManagementView['summary'] | null | undefined>(null);
   protected readonly isManager = computed(() => this.appState.userRole() === 'RESELLER_MANAGER');
-  protected readonly icons = { plus: LucidePlus };
 
   protected readonly metrics = computed((): UiMetric[] | null => {
     const s = this.stock();

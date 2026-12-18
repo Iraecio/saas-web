@@ -19,6 +19,8 @@ export const ORDERS_ROUTES: Routes = [
   },
   {
     path: 'new',
+    // A revenda acompanha pedidos, mas quem pede é o cliente (a API também recusa).
+    canActivate: [roleGuard(['CLIENT', 'VOICE_ACTOR', 'PRODUCER', 'ADMIN', 'SUPER_ADMIN'])],
     loadComponent: () => import('./pages/create/create').then((m) => m.OrderCreatePage),
   },
   {

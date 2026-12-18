@@ -40,15 +40,22 @@ export class DirectoryPage {
   private readonly role = computed(() => this.inspection.effectiveRole() ?? this.state.userRole());
   readonly policy = inject(AccessPolicyService);
   readonly platform = computed(() => this.role() === 'SUPER_ADMIN');
-  readonly tabs = computed(() => [
-    { id: '', label: this.platform() ? 'Todos' : 'Minha rede' },
-    { id: 'clients', label: 'Clientes' },
-    { id: 'professionals', label: 'Profissionais' },
-    ...(this.platform() ? [{ id: 'resellers', label: 'Revendas' }] : []),
-    ...(this.role() !== 'RESELLER_MANAGER' ? [{ id: 'team', label: 'Equipe' }] : []),
-    ...(this.platform() ? [{ id: 'wallets', label: 'Carteiras' }] : []),
-    ...(!this.platform() ? [{ id: 'catalog', label: 'Catálogo profissional' }] : []),
-  ]);
+  readonly tabs = computed(() =>
+    !this.platform()
+      ? [
+          { id: '', label: 'Minha rede' },
+          { id: 'catalog', label: 'Catálogo profissional' },
+        ]
+      : [
+          { id: '', label: 'Todos' },
+          { id: 'clients', label: 'Clientes' },
+          { id: 'professionals', label: 'Profissionais' },
+          { id: 'resellers', label: 'Revendas' },
+          { id: 'team', label: 'Equipe' },
+          { id: 'wallets', label: 'Carteiras' },
+          { id: 'emails', label: 'Trocas de e-mail' },
+        ],
+  );
   readonly labels = ROLE_LABELS;
   readonly verification = verificationLabels;
   readonly filters = signal<Record<string, string>>({});
@@ -62,12 +69,7 @@ export class DirectoryPage {
           role === 'RESELLER_MANAGER' ||
           (this.platform() && ['ADMIN', 'SUPER_ADMIN'].includes(role))
         );
-      return (
-        this.platform() ||
-        pro ||
-        role === 'CLIENT' ||
-        (role === 'RESELLER_MANAGER' && this.role() === 'RESELLER')
-      );
+      return this.platform() || pro || role === 'CLIENT';
     }),
   );
   readonly showProfessionalFilters = computed(
@@ -106,6 +108,11 @@ export class DirectoryPage {
             if (value) values[key] = value;
           }
           if (!this.tabs().some((t) => t.id === values['tab'])) delete values['tab'];
+          if (!this.platform()) {
+            delete values['scope'];
+            if (!['CLIENT', 'VOICE_ACTOR', 'PRODUCER'].includes(values['role']))
+              delete values['role'];
+          }
           this.filters.set(values);
           this.pendingSearch = values['search'] || '';
           this.result.set(null);

@@ -93,7 +93,11 @@ describe('Central de usuários', () => {
       page: '2',
       group: undefined,
     });
-    expect(harness.routeNativeElement?.textContent).toContain('Catálogo profissional');
+    expect(
+      Array.from(harness.routeNativeElement!.querySelectorAll('nav a')).map((a) =>
+        a.textContent?.trim(),
+      ),
+    ).toEqual(['Minha rede', 'Catálogo profissional']);
     expect(harness.routeNativeElement?.textContent).toContain('Cadastrar profissional');
     expect(harness.routeNativeElement?.textContent).not.toContain('Créditos');
     await harness.navigateByUrl('/admin/users/voice');
@@ -134,6 +138,24 @@ describe('Central de usuários', () => {
       page: '2',
       tab: 'wallets',
     });
+  });
+
+  it('mostra a exceção de renegociação nas permissões do profissional', async () => {
+    const { api } = setup('SUPER_ADMIN');
+    const harness = await RouterTestingHarness.create('/admin/users/voice?section=permissions');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('Renegociação de repasses');
+    expect(api.get).toHaveBeenCalledWith('/professionals/voice/negotiation-policy');
+    expect(api.get).not.toHaveBeenCalledWith('/professionals/voice/services');
+  });
+  it('separa suporte da revenda das configurações da plataforma', async () => {
+    const { api } = setup('RESELLER');
+    const harness = await RouterTestingHarness.create('/admin/users/voice');
+    expect(harness.routeNativeElement?.textContent).toContain('Enviar link de recuperação');
+    expect(harness.routeNativeElement?.textContent).toContain('Bloquear na rede');
+    await harness.navigateByUrl('/admin/users/voice?section=permissions');
+    expect(api.get).not.toHaveBeenCalledWith('/professionals/voice/negotiation-policy');
   });
 
   it('não permite que a revenda ative a carteira pela URL', async () => {

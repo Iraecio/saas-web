@@ -164,6 +164,8 @@ const PERMISSION_CATALOG: Record<UserRole, string[]> = {
                   >
                   <input
                     id="user-edit-email"
+                    readonly
+                    title="Alteração pelo fluxo de confirmação de e-mail"
                     type="email"
                     formControlName="email"
                     class="form-input w-full"
@@ -634,8 +636,8 @@ export class UserEditComponent implements OnInit {
     this.saveError.set(null);
     this.saveSuccess.set(false);
 
-    const { name, email, role, isActive, resellerId } = this.form.getRawValue();
-    const dto: Record<string, unknown> = { name, email, role, isActive: isActive === 'true' };
+    const { name, role, isActive, resellerId } = this.form.getRawValue();
+    const dto: Record<string, unknown> = { name, role, isActive: isActive === 'true' };
     if (role === 'CLIENT' || role === 'RESELLER_MANAGER') dto['resellerId'] = resellerId || null;
 
     this.userService

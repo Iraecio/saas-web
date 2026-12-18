@@ -3,13 +3,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProfessionalService } from '../../../professionals/services/professional';
 
 @Component({
+  selector: 'app-negotiation-policy',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="m-6 max-w-xl space-y-4 rounded-lg border border-border bg-surface p-5">
+    <section class="max-w-xl space-y-4 rounded-lg border border-border bg-surface p-5">
       <h2 class="text-lg">Renegociação de repasses</h2>
       <p class="text-muted">
         Defina a regra padrão para locutores e produtores. A permissão salva no cadastro de um
-        profissional tem prioridade. Desativar não apaga o histórico nem cancela propostas pendentes.
+        profissional tem prioridade. Desativar não apaga o histórico nem cancela propostas
+        pendentes.
       </p>
       @if (enabled() === null) {
         @if (error()) {

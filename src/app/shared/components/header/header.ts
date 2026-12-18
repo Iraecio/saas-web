@@ -79,10 +79,22 @@ const BELOW_END: ConnectedPosition[] = [
               <span class="h-4 w-8 animate-pulse rounded-sm bg-white/15"></span>
               <span class="sr-only">Minha carteira</span>
             } @else {
-              <span class="truncate font-semibold tabular-nums">{{
-                availableCredits() | number: '1.0-0'
-              }}</span>
-              <span class="sr-only text-white/65 sm:not-sr-only">créditos</span>
+              @if (networkCredits() !== undefined) {
+                <span
+                  class="truncate font-semibold tabular-nums"
+                  [attr.aria-label]="
+                    availableCredits() + ' globais e ' + networkCredits() + ' particulares'
+                  "
+                >
+                  {{ availableCredits() | number }} <span class="text-xs">G</span> ·
+                  {{ networkCredits() | number }} <span class="text-xs">P</span>
+                </span>
+              } @else {
+                <span class="truncate font-semibold tabular-nums">{{
+                  availableCredits() | number: '1.0-0'
+                }}</span>
+                <span class="sr-only text-white/65 sm:not-sr-only">créditos</span>
+              }
               <span class="sr-only">, minha carteira</span>
             }
           </a>
@@ -351,6 +363,7 @@ export class HeaderComponent implements OnInit {
   protected readonly positions = BELOW_END;
   protected readonly loggingOut = signal(false);
   protected readonly notificationsOpen = signal(false);
+  protected readonly networkCredits = signal<number | undefined>(undefined);
   protected readonly availableCredits = signal(0);
   protected readonly notifications = signal<WalletNotification[]>([]);
   protected readonly loadingWallet = signal(false);
@@ -382,7 +395,8 @@ export class HeaderComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (wallet) => {
-          this.availableCredits.set(wallet.availableCredits);
+          this.availableCredits.set(wallet.globalCredits ?? wallet.availableCredits);
+          this.networkCredits.set(wallet.networkCredits);
           this.loadingWallet.set(false);
         },
         error: () => this.loadingWallet.set(false),

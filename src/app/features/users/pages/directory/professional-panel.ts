@@ -1,3 +1,4 @@
+import { AccessPolicyService } from '../../../../core/services/access-policy';
 import { CurrencyPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -32,11 +33,11 @@ import { ProfessionalService } from '../../../professionals/services/professiona
       } @else if (platform()) {
         <div class="flex flex-wrap items-end gap-3">
           <label class="grow"
-            ><span class="form-label">Negociação de repasses</span>
+            ><span class="form-label">Renegociação de repasses</span>
             <select class="form-input w-full" [(ngModel)]="choice" [disabled]="saving()">
               <option [ngValue]="null">Usar padrão da plataforma</option>
-              <option [ngValue]="true">Permitir negociação</option>
-              <option [ngValue]="false">Bloquear negociação</option>
+              <option [ngValue]="true">Habilitar renegociação</option>
+              <option [ngValue]="false">Desabilitar renegociação</option>
             </select>
           </label>
           <button
@@ -59,36 +60,55 @@ import { ProfessionalService } from '../../../professionals/services/professiona
           </button>
         </div>
       }
-      <h2 class="font-semibold">Serviços e repasses</h2>
-      @if (error()) {
-        <p role="alert" class="text-sm text-danger">{{ error() }}</p>
-        <button class="btn-secondary" (click)="loadServices()">Tentar novamente</button>
-      } @else if (offerings(); as items) {
-        @for (item of items; track item.serviceId) {
-          <article
-            class="flex items-center justify-between gap-4 border-t border-border pt-4 text-sm"
-          >
-            <div>
-              <h3 class="font-semibold">{{ item.serviceName }}</h3>
-              <p class="text-muted">
-                {{ item.scope === 'GLOBAL' ? 'Global' : 'Particular' }} ·
-                {{ item.active ? 'Ativo' : 'Inativo' }}
-              </p>
-            </div>
-            <strong class="shrink-0 tabular-nums">{{
-              item.priceCents / 100 | currency: 'BRL'
-            }}</strong>
-          </article>
-        } @empty {
-          <p class="text-sm text-muted">Nenhum serviço configurado.</p>
+      @if (!settingsOnly()) {
+        <h2 class="font-semibold">Serviços e repasses</h2>
+        @if (error()) {
+          <p role="alert" class="text-sm text-danger">{{ error() }}</p>
+          <button class="btn-secondary" (click)="loadServices()">Tentar novamente</button>
+        } @else if (offerings(); as items) {
+          @for (item of items; track item.serviceId) {
+            <article
+              class="flex items-center justify-between gap-4 border-t border-border pt-4 text-sm"
+            >
+              <div>
+                <h3 class="font-semibold">{{ item.serviceName }}</h3>
+                <p class="text-muted">
+                  {{ item.scope === 'GLOBAL' ? 'Global' : 'Particular' }} ·
+                  {{ item.active ? 'Ativo' : 'Inativo' }}
+                </p>
+              </div>
+              <strong class="shrink-0 tabular-nums">{{
+                item.priceCents / 100 | currency: 'BRL'
+              }}</strong>
+              @if (
+                !platform() &&
+                item.scope === 'PARTICULAR' &&
+                !policy.blockedByPolicy(
+                  'ProfessionalPricingController.' + (item.active ? 'deactivate' : 'activate')
+                )
+              ) {
+                <button
+                  type="button"
+                  class="btn-secondary"
+                  [disabled]="saving()"
+                  (click)="toggle(item)"
+                >
+                  {{ item.active ? 'Desativar oferta' : 'Ativar oferta' }}
+                </button>
+              }
+            </article>
+          } @empty {
+            <p class="text-sm text-muted">Nenhum serviço configurado.</p>
+          }
+        } @else {
+          <ui-loader label="Consultando serviços" />
         }
-      } @else {
-        <ui-loader label="Consultando serviços" />
       }
     </div>
   `,
 })
 export class ProfessionalPanel {
+  readonly settingsOnly = input(false);
   readonly userId = input.required<string>();
   readonly platform = input.required<boolean>();
   private readonly svc = inject(ProfessionalService);
@@ -102,8 +122,27 @@ export class ProfessionalPanel {
   readonly enabled = signal<boolean | null>(null);
   choice: boolean | null = null;
 
+  readonly policy = inject(AccessPolicyService);
+  toggle(item: ProfessionalOffering) {
+    if (this.saving()) return;
+    this.saving.set(true);
+    this.svc
+      .setOfferingActive(this.userId(), item.serviceId, !item.active)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.saving.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          this.notify.success(item.active ? 'Oferta desativada.' : 'Oferta ativada.');
+          this.loadServices();
+        },
+        error: (e: Error) => this.notify.error(e.message || 'Não foi possível alterar a oferta.'),
+      });
+  }
+
   ngOnInit() {
-    this.loadServices();
+    if (!this.settingsOnly()) this.loadServices();
     this.loadSettings();
   }
 

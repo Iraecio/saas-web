@@ -1,3 +1,5 @@
+import { AccountEmail } from './account-email';
+import { ClientCredits } from './client-credits';
 import { WalletDetailAdminPage } from '../../../wallet-admin/pages/wallet-detail/wallet-detail';
 import { DatePipe } from '@angular/common';
 import {
@@ -35,6 +37,8 @@ import { ProfessionalPanel } from './professional-panel';
     LucideArrowLeft,
     UiLoaderComponent,
     AccessPolicyPage,
+    ClientCredits,
+    AccountEmail,
     ProfessionalPanel,
     WalletDetailAdminPage,
   ],
@@ -66,6 +70,13 @@ export class MemberPage {
   readonly sections = computed(() => [
     { id: 'profile', label: 'Cadastro' },
     ...(this.detail()?.user.profileId ? [{ id: 'services', label: 'Serviços e repasses' }] : []),
+    ...(this.owner() &&
+    this.detail()?.user.role === 'CLIENT' &&
+    this.detail()?.user.isActive &&
+    !this.policy.blockedByPolicy('ManualGrantController.grant') &&
+    !this.policy.blockedByPolicy('ManualGrantController.summary')
+      ? [{ id: 'credits', label: 'Créditos' }]
+      : []),
     ...(this.platform() || this.owner() ? [{ id: 'permissions', label: 'Permissões' }] : []),
     ...(this.platform()
       ? [
@@ -122,6 +133,36 @@ export class MemberPage {
       this.api.patch(`/user-directory/${user.id}`, { name: this.name.trim() }),
       'Nome atualizado.',
     );
+  }
+
+  support(user: Member, operation: 'reset' | 'block' | 'unblock') {
+    const reason = this.reason.trim();
+    if (!this.owner() || this.saving() || user.platformBlocked || reason.length < 5) return;
+    const reset = operation === 'reset';
+    const action = reset
+      ? 'Enviar link de recuperação'
+      : operation === 'block'
+        ? 'Bloquear na rede'
+        : 'Desbloquear na rede';
+    const path = `/user-directory/${encodeURIComponent(user.id)}`;
+    const request = this.dialog
+      .confirm({
+        title: action + '?',
+        description: reset
+          ? `O link será enviado apenas a ${user.email}.`
+          : `A conta ${user.email} ${operation === 'block' ? 'perderá' : 'recuperará'} o acesso. A ação ficará registrada.`,
+        confirmLabel: action,
+        destructive: operation === 'block',
+      })
+      .pipe(
+        filter(Boolean),
+        switchMap(() =>
+          reset
+            ? this.api.post(path + '/password-reset', { reason })
+            : this.api.patch(path + '/network-status', { operation, reason }),
+        ),
+      );
+    this.perform(request, reset ? 'Solicitação de recuperação aceita.' : 'Acesso atualizado.');
   }
 
   toggle(user: Member) {

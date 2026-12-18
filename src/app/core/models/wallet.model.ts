@@ -31,6 +31,8 @@ export type WalletType = 'PLATFORM' | 'RESELLER';
 
 // ── Wallet ────────────────────────────────────────────────────────────────────
 export interface WalletBalance {
+  globalCredits?: number;
+  networkCredits?: number;
   availableCredits: number;
   frozenCredits: number;
   expiredCredits: number;
@@ -40,6 +42,8 @@ export interface Wallet {
   id: string;
   userId: string;
   resellerId?: string | null;
+  globalCredits?: number;
+  networkCredits?: number;
   availableCredits: number;
   frozenCredits: number;
   expiredCredits: number;
@@ -55,6 +59,7 @@ export type WalletSummary = Wallet;
 
 // ── Credits ───────────────────────────────────────────────────────────────────
 export interface Credit {
+  networkOnly?: boolean;
   id: string;
   walletId: string;
   valueCents: number;

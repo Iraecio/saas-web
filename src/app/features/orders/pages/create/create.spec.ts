@@ -39,6 +39,32 @@ describe('OrderCreatePage', () => {
     return { page, notify, http: TestBed.inject(HttpTestingController) };
   }
 
+  it('não combina saldos globais e particulares', () => {
+    const { page } = setup('VOICE');
+    page.balance.set({
+      availableCredits: 1005,
+      globalCredits: 1000,
+      networkCredits: 5,
+      frozenCredits: 0,
+      expiredCredits: 0,
+    });
+    const selected = page.selectedService()!;
+    page.compatibleServices.set([{ ...selected, scope: 'PARTICULAR', creditCost: 6 }]);
+    expect(page.eligibleBalance()).toBe(5);
+    expect(page.canSubmit()).toBe(false);
+    page.compatibleServices.set([{ ...selected, scope: 'GLOBAL', creditCost: 6 }]);
+    expect(page.eligibleBalance()).toBe(1000);
+    expect(page.canSubmit()).toBe(true);
+    page.balance.set({
+      availableCredits: 1005,
+      globalCredits: 5,
+      networkCredits: 1000,
+      frozenCredits: 0,
+      expiredCredits: 0,
+    });
+    expect(page.canSubmit()).toBe(false);
+  });
+
   for (const type of ['VOICE', 'PRODUCTION'] as const) {
     it(`envia o ID do usuário, não o do perfil, em pedidos de ${type}`, () => {
       const { page, http } = setup(type);

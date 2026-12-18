@@ -25,6 +25,9 @@
         </h1>
         <p class="mt-1 break-all text-sm text-muted">
           {{ user.email }} ·
+          @if (platform() && user.networkBlocked) {
+            Bloqueada na revenda · Plataforma:
+          }
           <strong [class]="user.isActive ? 'text-success' : 'text-danger'">{{
             user.isActive ? 'Ativa' : 'Bloqueada'
           }}</strong>
@@ -135,6 +138,63 @@
               }
             }
           </dl>
+          @if (
+            (owner() || (platform() && (user.role === 'CLIENT' || user.scope === 'PARTICULAR'))) &&
+            (user.isActive || platform()) &&
+            !policy.blockedByPolicy('NetworkEmailController.status')
+          ) {
+            <app-account-email [member]="user" [platform]="platform()" (updated)="reload.next()" />
+          }
+          @if (owner()) {
+            @if (user.platformBlocked) {
+              <p class="text-sm text-muted">
+                Conta bloqueada pela plataforma. Somente a administração da plataforma pode
+                reativá-la.
+              </p>
+            } @else if (
+              !policy.blockedByPolicy('UserDirectoryController.networkStatus') ||
+              (user.isActive && !policy.blockedByPolicy('UserDirectoryController.reset'))
+            ) {
+              <section class="space-y-3 border-t border-border pt-5">
+                <h2 class="font-semibold">Suporte à conta</h2>
+                <label class="block"
+                  ><span class="form-label">Motivo para auditoria</span>
+                  <input
+                    class="form-input w-full"
+                    placeholder="Descreva o atendimento sem incluir senhas ou códigos"
+                    maxlength="250"
+                    [(ngModel)]="reason"
+                    [disabled]="saving()"
+                  />
+                </label>
+                <div class="flex flex-wrap gap-3">
+                  @if (user.isActive && !policy.blockedByPolicy('UserDirectoryController.reset')) {
+                    <button
+                      type="button"
+                      class="btn-secondary"
+                      [disabled]="saving() || reason.trim().length < 5"
+                      (click)="support(user, 'reset')"
+                    >
+                      Enviar link de recuperação
+                    </button>
+                  }
+                  @if (!policy.blockedByPolicy('UserDirectoryController.networkStatus')) {
+                    <button
+                      type="button"
+                      class="btn-secondary"
+                      [disabled]="saving() || reason.trim().length < 5"
+                      (click)="support(user, user.networkBlocked ? 'unblock' : 'block')"
+                    >
+                      {{ user.networkBlocked ? 'Desbloquear na rede' : 'Bloquear na rede' }}
+                    </button>
+                  }
+                  @if (saving()) {
+                    <span role="status">Processando…</span>
+                  }
+                </div>
+              </section>
+            }
+          }
           @if (owner() && !policy.blockedByPolicy('UserDirectoryController.rename')) {
             <form
               class="flex flex-wrap items-end gap-3 border-t border-border pt-5"
@@ -180,9 +240,14 @@
             </form>
           }
         }
+        @case ('credits') {
+          @for (client of [user]; track client.id) {
+            <app-client-credits [client]="client" />
+          }
+        }
         @case ('permissions') {
           @defer (on immediate) {
-            <app-access-policy [accountId]="user.id" />
+            <app-access-policy [accountId]="user.id" [accountRole]="user.role" />
           } @placeholder {
             <ui-loader />
           }

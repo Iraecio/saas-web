@@ -30,7 +30,11 @@ import {
           {{ isEdit() ? 'Editar serviço' : 'Novo serviço' }}
         </h1>
         <p class="mt-1 text-sm text-muted">
-          {{ isAdmin() ? 'Serviço global da plataforma' : 'Serviço particular da sua revenda' }}
+          {{
+            isAdmin()
+              ? 'Serviço global da plataforma'
+              : 'Exclusivo para profissionais particulares da sua revenda. Ative a oferta em Usuários → Serviços e repasses.'
+          }}
         </p>
       </header>
 
@@ -203,7 +207,7 @@ export class ServiceFormPage {
   }
 
   submit(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.saving()) return;
     this.saving.set(true);
     const raw = this.form.getRawValue();
 

@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { forkJoin, Subscription } from 'rxjs';
+import { Subject, debounceTime, forkJoin, Subscription } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NotificationService } from '../../../../core/services/notification';
 
@@ -51,7 +51,8 @@ type Tab = 'voice-actors' | 'producers';
               <h2 class="text-lg font-semibold">Quem aparece para seus clientes</h2>
               <p class="mt-1 max-w-2xl text-sm text-muted">
                 Publique profissionais individualmente na lista ou aplique uma ação em todos os
-                {{ tab() === 'voice-actors' ? 'locutores' : 'produtores' }} do filtro atual.
+                {{ tab() === 'voice-actors' ? 'locutores' : 'produtores' }} do escopo selecionado,
+                em todas as páginas. Limpe a busca e a visibilidade para usar ações em massa.
               </p>
             </div>
             <button
@@ -81,7 +82,7 @@ type Tab = 'voice-actors' | 'producers';
               <button
                 type="button"
                 class="btn-secondary inline-flex min-h-11 items-center justify-center gap-2"
-                [disabled]="publishing()"
+                [disabled]="publishing() || !!term() || !!visibility()"
                 (click)="setAllVisible(false)"
               >
                 <svg
@@ -102,7 +103,7 @@ type Tab = 'voice-actors' | 'producers';
               ><button
                 type="button"
                 class="btn-primary inline-flex min-h-11 items-center justify-center gap-2"
-                [disabled]="publishing()"
+                [disabled]="publishing() || !!term() || !!visibility()"
                 (click)="setAllVisible(true)"
               >
                 <svg
@@ -122,52 +123,6 @@ type Tab = 'voice-actors' | 'producers';
           </div>
         </section>
       }
-
-      <section class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumo da rede">
-        <article class="rounded-2xl bg-surface p-4 ring-1 ring-border">
-          <p class="flex items-center gap-2 text-xs font-medium text-muted">
-            <svg
-              aria-hidden="true"
-              class="size-4 text-success"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-            >
-              <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" />
-              <circle cx="12" cy="12" r="2.5" /></svg
-            >Visíveis nesta página
-          </p>
-          <p class="mt-2 text-2xl font-semibold tabular-nums">{{ visibleCount() }}</p>
-        </article>
-        <article class="rounded-2xl bg-surface p-4 ring-1 ring-border">
-          <p class="flex items-center gap-2 text-xs font-medium text-muted">
-            <svg
-              aria-hidden="true"
-              class="size-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-            >
-              <path d="M3 3l18 18" />
-              <path d="M10.6 10.7a2 2 0 002.7 2.7" />
-              <path
-                d="M9.9 4.2A10.8 10.8 0 0112 4c5.5 0 9 5 9 5a16 16 0 01-2.1 2.7M6.6 6.6C4.3 8.1 3 10 3 10s3.5 5 9 5a10 10 0 004.1-.8"
-              /></svg
-            >Ocultos nesta página
-          </p>
-          <p class="mt-2 text-2xl font-semibold tabular-nums">{{ hiddenCount() }}</p>
-        </article>
-        <article class="rounded-2xl bg-surface p-4 ring-1 ring-border">
-          <p class="text-xs font-medium text-muted">Da sua revenda</p>
-          <p class="mt-2 text-2xl font-semibold tabular-nums">{{ particularCount() }}</p>
-        </article>
-        <article class="rounded-2xl p-4 bg-brand text-brand-foreground hover:bg-brand-hover">
-          <p class="text-xs font-medium opacity-70">Da plataforma</p>
-          <p class="mt-2 text-2xl font-semibold tabular-nums">{{ globalCount() }}</p>
-        </article>
-      </section>
 
       <section
         class="flex flex-col gap-3 rounded-2xl bg-surface p-3 ring-1 ring-border sm:flex-row sm:items-center sm:justify-between"
@@ -215,6 +170,63 @@ type Tab = 'voice-actors' | 'producers';
         </label>
       </section>
 
+      <section
+        class="grid gap-3 rounded-2xl bg-surface p-4 ring-1 ring-border sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto] items-end"
+        aria-label="Busca no catálogo"
+      >
+        <label
+          ><span class="form-label">Buscar por nome</span>
+          <input
+            class="form-input w-full"
+            type="search"
+            maxlength="120"
+            placeholder="Nome do profissional"
+            [value]="term()"
+            (input)="term.set($any($event.target).value); searches.next(term())"
+          />
+        </label>
+        <label
+          ><span class="form-label">Visibilidade</span>
+          <select
+            class="form-input w-full"
+            [value]="visibility()"
+            (change)="visibility.set($any($event.target).value); restart()"
+          >
+            <option value="">Todos</option>
+            <option value="visible">Visíveis</option>
+            <option value="hidden">Ocultos</option>
+          </select>
+        </label>
+        <label
+          ><span class="form-label">Ordenar por</span>
+          <select
+            class="form-input w-full"
+            [value]="sort()"
+            (change)="sort.set($any($event.target).value); restart()"
+          >
+            <option value="recent">Mais recentes</option>
+            <option value="asc">Nome A–Z</option>
+            <option value="desc">Nome Z–A</option>
+          </select>
+        </label>
+        <button class="btn-secondary min-h-11" (click)="clearFilter()">Limpar filtros</button>
+      </section>
+      @if (!loading() && !error()) {
+        <p class="text-sm text-muted" role="status">
+          <strong class="text-foreground"
+            >{{ total() }} {{ total() === 1 ? 'resultado' : 'resultados' }}</strong
+          >
+          @if (total()) {
+            <span class="ml-2 inline-flex flex-wrap gap-x-3">
+              <span>Nesta página:</span>
+              <span class="text-success">{{ visibleCount() }} visíveis</span>
+              <span>{{ hiddenCount() }} ocultos</span>
+              <span>{{ particularCount() }} da revenda</span>
+              <span>{{ globalCount() }} globais</span>
+            </span>
+          }
+        </p>
+      }
       @if (error()) {
         <div
           role="alert"
@@ -322,7 +334,7 @@ type Tab = 'voice-actors' | 'producers';
                           <circle cx="12" cy="12" r="2.5" /></svg
                         ><span
                           ><b class="block text-sm">Visível ao cliente</b
-                          ><small class="block opacity-70">Pode ser contratado</small></span
+                          ><small class="block opacity-70">Clique para ocultar</small></span
                         >
                       } @else {
                         <svg
@@ -340,7 +352,7 @@ type Tab = 'voice-actors' | 'producers';
                           /></svg
                         ><span
                           ><b class="block text-sm">Oculto do cliente</b
-                          ><small class="block opacity-70">Não pode ser contratado</small></span
+                          ><small class="block opacity-70">Clique para publicar</small></span
                         >
                       }
                     </button>
@@ -499,7 +511,19 @@ export class ProfessionalsListPage {
     () => this.bulkSaving() || !!this.visibilityUpdatingId() || this.loading() || !!this.error(),
   );
 
+  readonly searches = new Subject<string>();
+  readonly term = signal('');
+  readonly sort = signal('recent');
+  readonly visibility = signal('');
+  restart() {
+    this.page.set(1);
+    this.load();
+  }
+
   constructor() {
+    this.searches.pipe(debounceTime(300), takeUntilDestroyed()).subscribe((term) => {
+      if (term === this.term()) this.restart();
+    });
     this.load();
   }
 
@@ -518,6 +542,9 @@ export class ProfessionalsListPage {
 
   clearFilter(): void {
     this.scopeFilter.set('');
+    this.term.set('');
+    this.sort.set('recent');
+    this.visibility.set('');
     this.page.set(1);
     this.load();
   }
@@ -536,6 +563,9 @@ export class ProfessionalsListPage {
       scope: this.scopeFilter() || undefined,
       page: this.page(),
       limit: this.pageSize,
+      search: this.term().trim() || undefined,
+      sort: this.sort(),
+      visibility: this.visibility() || undefined,
     };
     const req =
       this.tab() === 'voice-actors'
@@ -549,6 +579,11 @@ export class ProfessionalsListPage {
           this.hiddenProfessionalIds.set(visibility.hiddenProfessionalIds);
           this.professionals.set(res.professionals ?? []);
           this.total.set(res.pagination?.total ?? res.professionals?.length ?? 0);
+          if (this.page() > this.totalPages()) {
+            this.page.set(this.totalPages());
+            this.load();
+            return;
+          }
           this.loading.set(false);
         },
         error: (err) => {
@@ -574,6 +609,7 @@ export class ProfessionalsListPage {
       next: (result) => {
         this.hiddenProfessionalIds.set(result.hiddenProfessionalIds);
         this.visibilityUpdatingId.set(null);
+        if (this.visibility()) this.load();
       },
       error: (err) => {
         this.visibilityUpdatingId.set(null);
@@ -584,6 +620,7 @@ export class ProfessionalsListPage {
 
   setAllVisible(isVisible: boolean): void {
     if (this.publishing()) return;
+    if (this.term() || this.visibility()) return;
     this.bulkSaving.set(true);
     const role = this.tab() === 'voice-actors' ? 'VOICE_ACTOR' : 'PRODUCER';
     this.svc.updateBulkVisibility(role, isVisible, this.scopeFilter() || undefined).subscribe({

@@ -2,6 +2,11 @@ import { Routes } from '@angular/router';
 
 export const AUTH_ROUTES: Routes = [
   {
+    path: 'confirmar-troca',
+    loadComponent: () =>
+      import('./pages/confirm-change/confirm-change').then((m) => m.ConfirmChangePage),
+  },
+  {
     path: 'login',
     loadComponent: () => import('./pages/login/login').then((m) => m.LoginComponent),
   },

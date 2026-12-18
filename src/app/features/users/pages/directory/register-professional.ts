@@ -135,13 +135,20 @@ export class RegisterProfessional {
         summary: value.summary.trim() || undefined,
       })
       .subscribe({
-        next: ({ id }) => {
+        next: ({ id, emailSent, confirmationRequired }) => {
           this.creating.set(false);
           this.closeCreate();
-          this.notify.success('Profissional cadastrado e vinculado à sua revenda.');
-          void this.router.navigate(['/admin/users', id], {
-            queryParams: { tab: 'professionals' },
-          });
+          if (confirmationRequired && !emailSent)
+            this.notify.warning(
+              'Cadastro criado, mas o envio da confirmação falhou. Reenvie pelo cadastro da conta.',
+            );
+          else
+            this.notify.success(
+              confirmationRequired
+                ? 'Cadastro criado. Envio solicitado. O profissional precisa confirmar o e-mail para entrar.'
+                : 'Profissional cadastrado e vinculado à sua revenda.',
+            );
+          void this.router.navigate(['/admin/users', id]);
         },
         error: (err) => {
           this.creating.set(false);

@@ -1,3 +1,5 @@
+import { NegotiationPolicyPage } from '../negotiation-policy/negotiation-policy';
+import { ProfessionalPanel } from '../../../users/pages/directory/professional-panel';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -37,6 +39,7 @@ interface ManagedUser {
 
 @Component({
   selector: 'app-access-policy',
+  imports: [NegotiationPolicyPage, ProfessionalPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="mx-auto max-w-5xl space-y-5 p-6">
@@ -50,6 +53,7 @@ interface ManagedUser {
 
       @if (!accountId()) {
         @if (platformAdmin()) {
+          <app-negotiation-policy />
           <label class="block">
             <span class="text-sm font-semibold">Configurar por</span>
             <select
@@ -131,6 +135,15 @@ interface ManagedUser {
           }
         }
       }
+
+      @for (id of negotiationTargets(); track id) {
+        <div class="rounded-xl border border-border p-4">
+          <app-professional-panel [settingsOnly]="true" [platform]="true" [userId]="id" />
+          <p class="mt-2 text-sm text-muted">
+            A exceção substitui o padrão geral. Os bloqueios por ação continuam valendo.
+          </p>
+        </div>
+      }
       @if (error()) {
         <p role="alert" class="text-sm text-danger">{{ error() }}</p>
       }
@@ -171,7 +184,9 @@ interface ManagedUser {
             >
               <div class="min-w-0">
                 <p class="font-semibold">{{ action.label }}</p>
-                <p class="break-all text-xs text-muted">{{ action.routes.join(' · ') }}</p>
+                @if (platformAdmin()) {
+                  <p class="break-all text-xs text-muted">{{ action.routes.join(' · ') }}</p>
+                }
                 @if (action.editable) {
                   <p class="mt-1 text-xs text-muted">
                     {{ action.allowed ? 'Permitida pela política' : 'Bloqueada pela política' }}
@@ -195,8 +210,12 @@ interface ManagedUser {
                   [disabled]="loading() || saving()"
                   (change)="save(action, $any($event.target))"
                 >
-                  <option value="inherit">Herdar</option>
-                  <option value="allow">Permitir</option>
+                  <option value="inherit">
+                    {{ platformAdmin() ? 'Herdar' : 'Seguir plataforma' }}
+                  </option>
+                  @if (platformAdmin() || action.rule === true) {
+                    <option value="allow">Permitir</option>
+                  }
                   <option value="deny">Bloquear</option>
                 </select>
               }
@@ -212,6 +231,12 @@ interface ManagedUser {
   `,
 })
 export class AccessPolicyPage {
+  readonly accountRole = input<UserRole>();
+  readonly negotiationTargets = computed(() => {
+    if (!this.platformAdmin() || this.mode() !== 'user' || !this.target()) return [];
+    const role = this.accountRole() ?? this.users().find((u) => u.id === this.target())?.role;
+    return role === 'VOICE_ACTOR' || role === 'PRODUCER' ? [this.target()] : [];
+  });
   readonly accountId = input<string>();
   private readonly api = inject(ApiService);
   private readonly destroyRef = inject(DestroyRef);

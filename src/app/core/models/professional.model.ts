@@ -22,6 +22,9 @@ export interface ProfessionalListResponse {
 }
 
 export interface ProfessionalListFilters {
+  search?: string;
+  sort?: string;
+  visibility?: string;
   scope?: ServiceScope;
   page?: number;
   limit?: number;

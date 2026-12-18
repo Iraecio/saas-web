@@ -1,3 +1,5 @@
+import { WalletService } from '../../../wallet/services/wallet';
+import { WalletBalance } from '../../../../core/models/wallet.model';
 import { AccessPolicyService } from '../../../../core/services/access-policy';
 import {
   ChangeDetectionStrategy,
@@ -254,9 +256,20 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
           <p class="text-xs font-semibold uppercase tracking-wide">Créditos do serviço</p>
           <p class="mt-1 text-lg font-bold">{{ svc.creditCost | number }} créditos</p>
           <p class="mt-1 text-sm">
-            O valor será reservado na carteira
-            {{ svc.scope === 'GLOBAL' ? 'PLATFORM' : 'RESELLER' }} ao criar o pedido.
+            {{
+              svc.scope === 'GLOBAL'
+                ? 'Este profissional aceita somente créditos globais.'
+                : 'Este profissional aceita somente créditos particulares desta revenda.'
+            }}
+            @if (eligibleBalance() !== undefined) {
+              Saldo para este pedido: {{ eligibleBalance() | number }}.
+            }
           </p>
+          @if (insufficient()) {
+            <p role="alert" class="mt-2 font-semibold text-danger">
+              Saldo insuficiente. Não é possível completar o valor com o outro tipo de crédito.
+            </p>
+          }
         </div>
       }
 
@@ -499,7 +512,8 @@ export class OrderCreatePage {
 
   readonly canSubmit = computed(() => {
     if (this.policy.blockedByPolicy('OrderController.create')) return false;
-    if (!this.selectedProfessional() || !this.selectedService()) return false;
+    if (!this.selectedProfessional() || !this.selectedService() || this.insufficient())
+      return false;
     if (!this.briefingText().trim()) return false;
     return true;
   });
@@ -510,7 +524,21 @@ export class OrderCreatePage {
       : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
   });
 
+  readonly balance = signal<WalletBalance | null>(null);
+  readonly eligibleBalance = computed(() =>
+    this.selectedService()?.scope === 'GLOBAL'
+      ? this.balance()?.globalCredits
+      : this.balance()?.networkCredits,
+  );
+  readonly insufficient = computed(() => {
+    const balance = this.eligibleBalance();
+    return balance !== undefined && balance < (this.selectedService()?.creditCost ?? 0);
+  });
   constructor() {
+    inject(WalletService)
+      .getBalance()
+      .pipe(takeUntilDestroyed())
+      .subscribe({ next: (b) => this.balance.set(b), error: () => this.balance.set(null) });
     this.loadProfessionals();
     this.loadPronunciations();
   }

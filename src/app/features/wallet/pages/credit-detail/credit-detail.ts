@@ -60,7 +60,9 @@ import { LucideArrowLeft, LucideCircleCheck } from '@lucide/angular';
           </div>
           <div>
             <p class="text-xs text-muted">Tipo</p>
-            <p class="text-sm font-medium text-foreground">{{ credit()!.type }}</p>
+            <p class="text-sm font-medium text-foreground">
+              {{ credit()!.networkOnly ? 'Particular da revenda' : 'Global' }}
+            </p>
           </div>
           <div>
             <p class="text-xs text-muted">Origem</p>
@@ -183,73 +185,79 @@ import { LucideArrowLeft, LucideCircleCheck } from '@lucide/angular';
           }
         </section>
 
-        <!-- Solicitar reembolso -->
-        <section class="bg-surface rounded-xl border border-border p-6 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-foreground">Reembolso</h2>
-            <button
-              (click)="showRefundForm.set(!showRefundForm())"
-              class="text-sm px-3 py-1.5 bg-warning-subtle text-warning rounded-lg hover:bg-warning-subtle transition-colors"
-            >
-              Solicitar reembolso
-            </button>
-          </div>
+        @if (credit()!.networkOnly) {
+          <p class="text-sm text-muted">
+            Crédito exclusivo para profissionais particulares da revenda emissora, sem reembolso em
+            dinheiro.
+          </p>
+        } @else {
+          <section class="bg-surface rounded-xl border border-border p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-semibold text-foreground">Reembolso</h2>
+              <button
+                (click)="showRefundForm.set(!showRefundForm())"
+                class="text-sm px-3 py-1.5 bg-warning-subtle text-warning rounded-lg hover:bg-warning-subtle transition-colors"
+              >
+                Solicitar reembolso
+              </button>
+            </div>
 
-          @if (showRefundForm()) {
-            <form
-              [formGroup]="refundForm"
-              (ngSubmit)="submitRefund()"
-              class="space-y-3 p-4 bg-surface-subtle rounded-lg"
-            >
-              <div>
-                <label class="block text-sm font-medium text-foreground mb-1"
-                  >Justificativa *</label
-                >
-                <textarea
-                  formControlName="reason"
-                  rows="3"
-                  class="form-input w-full text-sm"
-                  placeholder="Justifique sua solicitação de reembolso..."
-                ></textarea>
-              </div>
-              <div>
-                <label class="block text-sm font-medium text-foreground mb-1"
-                  >Observações (opcional)</label
-                >
-                <input type="text" formControlName="note" class="form-input w-full text-sm" />
-              </div>
-              @if (refundSuccess()) {
-                <p class="alert alert-success" role="status">
-                  <svg
-                    lucideCircleCheck
-                    class="mt-0.5 size-4 shrink-0 text-success"
-                    aria-hidden="true"
-                  ></svg>
-                  <span>Reembolso solicitado com sucesso.</span>
-                </p>
-              }
-              @if (refundError()) {
-                <p class="text-sm text-danger">{{ refundError() }}</p>
-              }
-              <div class="flex justify-end gap-2">
-                <button
-                  type="button"
-                  (click)="showRefundForm.set(false)"
-                  class="px-3 py-1.5 text-sm text-muted"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  [disabled]="refundForm.invalid || submittingRefund()"
-                  class="px-3 py-1.5 text-sm bg-warning text-surface rounded-lg disabled:opacity-50 hover:bg-warning transition-colors"
-                >
-                  {{ submittingRefund() ? 'Enviando...' : 'Solicitar' }}
-                </button>
-              </div>
-            </form>
-          }
-        </section>
+            @if (showRefundForm()) {
+              <form
+                [formGroup]="refundForm"
+                (ngSubmit)="submitRefund()"
+                class="space-y-3 p-4 bg-surface-subtle rounded-lg"
+              >
+                <div>
+                  <label class="block text-sm font-medium text-foreground mb-1"
+                    >Justificativa *</label
+                  >
+                  <textarea
+                    formControlName="reason"
+                    rows="3"
+                    class="form-input w-full text-sm"
+                    placeholder="Justifique sua solicitação de reembolso..."
+                  ></textarea>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-foreground mb-1"
+                    >Observações (opcional)</label
+                  >
+                  <input type="text" formControlName="note" class="form-input w-full text-sm" />
+                </div>
+                @if (refundSuccess()) {
+                  <p class="alert alert-success" role="status">
+                    <svg
+                      lucideCircleCheck
+                      class="mt-0.5 size-4 shrink-0 text-success"
+                      aria-hidden="true"
+                    ></svg>
+                    <span>Reembolso solicitado com sucesso.</span>
+                  </p>
+                }
+                @if (refundError()) {
+                  <p class="text-sm text-danger">{{ refundError() }}</p>
+                }
+                <div class="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    (click)="showRefundForm.set(false)"
+                    class="px-3 py-1.5 text-sm text-muted"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    [disabled]="refundForm.invalid || submittingRefund()"
+                    class="px-3 py-1.5 text-sm bg-warning text-surface rounded-lg disabled:opacity-50 hover:bg-warning transition-colors"
+                  >
+                    {{ submittingRefund() ? 'Enviando...' : 'Solicitar' }}
+                  </button>
+                </div>
+              </form>
+            }
+          </section>
+        }
       }
     </div>
   `,

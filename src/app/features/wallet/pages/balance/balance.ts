@@ -1,3 +1,4 @@
+import { AppStateService } from '../../../../core/services/app-state';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -69,12 +70,8 @@ import { WalletService } from '../../services/wallet';
           role="alert"
         >
           <div>
-            <p class="font-semibold text-danger">
-              Não foi possível carregar seu saldo
-            </p>
-            <p class="mt-1 text-sm text-danger">
-              Verifique sua conexão e tente novamente.
-            </p>
+            <p class="font-semibold text-danger">Não foi possível carregar seu saldo</p>
+            <p class="mt-1 text-sm text-danger">Verifique sua conexão e tente novamente.</p>
           </div>
           <button type="button" class="btn-secondary shrink-0" (click)="loadWallet()">
             Tentar novamente
@@ -116,12 +113,37 @@ import { WalletService } from '../../services/wallet';
             </div>
 
             <div>
-              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <strong class="text-5xl font-bold tracking-tight sm:text-6xl">
-                  {{ currentWallet.availableCredits | number: '1.0-0' }}
-                </strong>
-                <span class="text-lg font-medium text-white/70">créditos</span>
-              </div>
+              @if (
+                currentWallet.globalCredits !== undefined &&
+                currentWallet.networkCredits !== undefined &&
+                (currentWallet.networkCredits > 0 || this.state.userRole() === 'CLIENT')
+              ) {
+                <div class="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <strong class="block text-4xl font-bold tabular-nums">{{
+                      currentWallet.globalCredits | number
+                    }}</strong
+                    >Créditos globais
+                  </div>
+                  <div>
+                    <strong class="block text-4xl font-bold tabular-nums">{{
+                      currentWallet.networkCredits | number
+                    }}</strong
+                    >Créditos particulares
+                  </div>
+                </div>
+                <p class="mt-3 text-sm text-white/80">
+                  Globais para profissionais da plataforma. Particulares apenas para profissionais
+                  da sua revenda. Os saldos não se combinam.
+                </p>
+              } @else {
+                <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <strong class="text-5xl font-bold tracking-tight sm:text-6xl">
+                    {{ currentWallet.availableCredits | number: '1.0-0' }}
+                  </strong>
+                  <span class="text-lg font-medium text-white/70">créditos</span>
+                </div>
+              }
               <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/65">
                 <span class="flex items-center gap-1.5">
                   <svg [lucideIcon]="LucideLockKeyhole" class="size-4"></svg>
@@ -136,9 +158,7 @@ import { WalletService } from '../../services/wallet';
 
         <section class="grid gap-4 sm:grid-cols-3">
           <article class="summary-card">
-            <span
-              class="summary-icon bg-success-subtle text-success"
-            >
+            <span class="summary-icon bg-success-subtle text-success">
               <svg [lucideIcon]="LucideArrowDownLeft" class="size-5"></svg>
             </span>
             <div>
@@ -151,9 +171,7 @@ import { WalletService } from '../../services/wallet';
           </article>
 
           <article class="summary-card">
-            <span
-              class="summary-icon bg-brand-subtle text-brand"
-            >
+            <span class="summary-icon bg-brand-subtle text-brand">
               <svg [lucideIcon]="LucideArrowUpRight" class="size-5"></svg>
             </span>
             <div>
@@ -166,9 +184,7 @@ import { WalletService } from '../../services/wallet';
           </article>
 
           <article class="summary-card">
-            <span
-              class="summary-icon bg-brand-subtle text-brand"
-            >
+            <span class="summary-icon bg-brand-subtle text-brand">
               <svg [lucideIcon]="LucideRotateCcw" class="size-5"></svg>
             </span>
             <div>
@@ -234,7 +250,10 @@ import { WalletService } from '../../services/wallet';
             </div>
           } @else {
             <div class="divide-y divide-border">
-              @for (notification of notifications(); track notification.type + notification.createdAt) {
+              @for (
+                notification of notifications();
+                track notification.type + notification.createdAt
+              ) {
                 <div
                   class="group flex gap-3 px-5 py-4 transition-colors hover:bg-surface-subtle/60 sm:px-6"
                 >
@@ -271,9 +290,7 @@ import { WalletService } from '../../services/wallet';
         <aside class="space-y-4">
           <h2 class="text-sm font-semibold uppercase tracking-wider text-muted">Acesso rápido</h2>
           <a routerLink="../credits" class="action-card group">
-            <span
-              class="action-icon bg-brand-subtle text-brand"
-            >
+            <span class="action-icon bg-brand-subtle text-brand">
               <svg [lucideIcon]="LucideHistory" class="size-5"></svg>
             </span>
             <div class="min-w-0 flex-1">
@@ -287,9 +304,7 @@ import { WalletService } from '../../services/wallet';
           </a>
 
           <a routerLink="../refunds" class="action-card group">
-            <span
-              class="action-icon bg-warning-subtle text-warning"
-            >
+            <span class="action-icon bg-warning-subtle text-warning">
               <svg [lucideIcon]="LucideRotateCcw" class="size-5"></svg>
             </span>
             <div class="min-w-0 flex-1">
@@ -304,18 +319,14 @@ import { WalletService } from '../../services/wallet';
 
           @if (wallet(); as currentWallet) {
             @if (currentWallet.expiredCredits > 0) {
-              <div
-                class="rounded-2xl border border-warning/30 bg-warning-subtle p-4"
-              >
+              <div class="rounded-2xl border border-warning/30 bg-warning-subtle p-4">
                 <div class="flex gap-3">
                   <svg
                     [lucideIcon]="LucideClock3"
                     class="mt-0.5 size-5 shrink-0 text-warning"
                   ></svg>
                   <div>
-                    <p class="text-sm font-semibold text-warning">
-                      Créditos expirados
-                    </p>
+                    <p class="text-sm font-semibold text-warning">Créditos expirados</p>
                     <p class="mt-1 text-xs leading-5 text-warning">
                       {{ currentWallet.expiredCredits | number: '1.0-0' }} créditos expiraram e não
                       estão disponíveis para uso.
@@ -417,6 +428,7 @@ import { WalletService } from '../../services/wallet';
   `,
 })
 export class WalletBalancePage implements OnInit {
+  protected readonly state = inject(AppStateService);
   private readonly walletService = inject(WalletService);
   private readonly destroyRef = inject(DestroyRef);
 

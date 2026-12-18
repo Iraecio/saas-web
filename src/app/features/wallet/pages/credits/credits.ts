@@ -108,7 +108,8 @@ import { UiStatusComponent } from '../../../../shared/ui/status/ui-status';
                     </span>
                     <span class="min-w-0">
                       <span class="block text-sm font-medium text-foreground">
-                        {{ typeLabel(credit.type) }} · {{ originLabel(credit.originType) }}
+                        {{ credit.networkOnly ? 'Particular da revenda' : typeLabel(credit.type) }}
+                        · {{ originLabel(credit.originType) }}
                       </span>
                       <span class="mt-0.5 block text-xs text-muted tabular-nums">
                         {{ credit.issuedAt | date: 'dd/MM/yyyy' }}

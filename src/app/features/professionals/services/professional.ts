@@ -50,8 +50,13 @@ export class ProfessionalService {
       .pipe(map((response) => this.normalizeResponse(response, filters)));
   }
 
-  createPrivateProfessional(input: CreatePrivateProfessional): Observable<{ id: string }> {
-    return this.api.post<{ id: string }>('/professionals', input);
+  createPrivateProfessional(
+    input: CreatePrivateProfessional,
+  ): Observable<{ id: string; emailSent: boolean; confirmationRequired: boolean }> {
+    return this.api.post<{ id: string; emailSent: boolean; confirmationRequired: boolean }>(
+      '/professionals',
+      input,
+    );
   }
 
   getCatalogVisibility(): Observable<ProfessionalCatalogVisibility> {
@@ -159,6 +164,9 @@ export class ProfessionalService {
 
   private toParams(filters?: ProfessionalListFilters): Record<string, string | number> {
     const params: Record<string, string | number> = {};
+    if (filters?.search) params['search'] = filters.search;
+    if (filters?.sort) params['sort'] = filters.sort;
+    if (filters?.visibility) params['visibility'] = filters.visibility;
     if (filters?.scope) params['scope'] = filters.scope;
     if (filters?.page) params['page'] = filters.page;
     if (filters?.limit) params['limit'] = filters.limit;

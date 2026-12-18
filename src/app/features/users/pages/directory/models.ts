@@ -2,6 +2,8 @@ import { User } from '../../../../core/models/user.model';
 
 export interface Member extends User {
   isActive: boolean;
+  networkBlocked?: boolean;
+  platformBlocked?: boolean;
   profileId: string | null;
   scope: 'GLOBAL' | 'PARTICULAR' | null;
   resellerName: string | null;

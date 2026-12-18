@@ -4,11 +4,12 @@ import { Router } from '@angular/router';
 import { Observable, catchError, map, shareReplay, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../services/auth';
 import { NotificationService } from '../services/notification';
-import { attachToken, shouldSkip } from './auth.interceptor';
+import { attachToken, isApiRequest, shouldSkip } from './auth.interceptor';
 
 let refreshInFlight: Observable<string> | null = null;
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
+  if (!isApiRequest(req)) return next(req);
   const auth = inject(AuthService);
   const router = inject(Router);
   const notify = inject(NotificationService);

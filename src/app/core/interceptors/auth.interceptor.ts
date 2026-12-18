@@ -6,8 +6,8 @@ import { environment } from '../../../environments/environment';
 const SKIP_AUTH_URLS = ['/auth/login', '/auth/register', '/auth/refresh'];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const apiRequest = req.url.startsWith(environment.apiUrl);
-  let securedRequest = apiRequest ? req.clone({ withCredentials: true }) : req;
+  if (!isApiRequest(req)) return next(req);
+  let securedRequest = req.clone({ withCredentials: true });
   if (req.url.includes('/auth/refresh')) {
     securedRequest = securedRequest.clone({ setHeaders: { 'X-CSRF-Protection': '1' } });
   }
@@ -23,6 +23,10 @@ export function attachToken<T>(req: HttpRequest<T>, token: string): HttpRequest<
   return req.clone({
     setHeaders: { Authorization: `Bearer ${token}` },
   });
+}
+
+export function isApiRequest(req: HttpRequest<unknown>): boolean {
+  return req.url.startsWith(environment.apiUrl + '/');
 }
 
 export function shouldSkip(req: HttpRequest<unknown>): boolean {

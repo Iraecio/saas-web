@@ -93,7 +93,12 @@ export class ImpersonationBannerComponent {
   constructor() {
     // No servidor não há contagem a mostrar, e um intervalo vivo atrasaria o SSR.
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
-    const timer = setInterval(() => this.countdown.set(this.format()), 1000);
+    const timer = setInterval(() => {
+      if (this.inspection.active() && this.inspection.remainingSeconds() === 0) {
+        this.inspection.stop();
+      }
+      this.countdown.set(this.format());
+    }, 1000);
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 

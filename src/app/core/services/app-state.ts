@@ -1,5 +1,6 @@
 import { Injectable, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { InspectionState } from './inspection-state';
 import { User } from '../models/user.model';
 
 export type Theme = 'light' | 'dark';
@@ -14,35 +15,39 @@ export class AppStateService {
   private readonly themeSignal = signal<Theme>(this.readInitialTheme());
   private readonly sidebarOpenSignal = signal(true);
 
-  readonly user = this.userSignal.asReadonly();
+  private readonly inspection = inject(InspectionState);
+  // Keep the authenticated account intact while the panel displays the professional.
+  readonly user = computed<User | null>(() => {
+    const actor = this.userSignal();
+    const target = this.inspection.session()?.target;
+    return actor?.role === 'SUPER_ADMIN' && target ? target : actor;
+  });
   readonly isLoading = this.loadingSignal.asReadonly();
   readonly theme = this.themeSignal.asReadonly();
   readonly sidebarOpen = this.sidebarOpenSignal.asReadonly();
 
   readonly isAuthenticated = computed(() => this.userSignal() !== null);
-  readonly userRole = computed(() => this.userSignal()?.role ?? null);
+  readonly userRole = computed(() => this.user()?.role ?? null);
   readonly isProfessionalApplicant = computed(() => {
     const user = this.user();
     return user?.role === 'CLIENT' && !user.resellerId;
   });
-  readonly userName = computed(
-    () => this.userSignal()?.name ?? this.userSignal()?.email ?? 'Usuário',
-  );
+  readonly userName = computed(() => this.user()?.name ?? this.user()?.email ?? 'Usuário');
   readonly isAdmin = computed(() => {
-    const role = this.userSignal()?.role;
+    const role = this.user()?.role;
     return role === 'ADMIN' || role === 'SUPER_ADMIN';
   });
   readonly isSuperAdmin = computed(() => {
-    const role = this.userSignal()?.role;
+    const role = this.user()?.role;
     return role === 'SUPER_ADMIN' || role === 'ADMIN';
   });
   readonly isReseller = computed(() => {
-    const role = this.userSignal()?.role;
+    const role = this.user()?.role;
     return role === 'RESELLER' || role === 'RESELLER_MANAGER';
   });
-  readonly isVoiceActor = computed(() => this.userSignal()?.role === 'VOICE_ACTOR');
-  readonly isProducer = computed(() => this.userSignal()?.role === 'PRODUCER');
-  readonly isClient = computed(() => this.userSignal()?.role === 'CLIENT');
+  readonly isVoiceActor = computed(() => this.user()?.role === 'VOICE_ACTOR');
+  readonly isProducer = computed(() => this.user()?.role === 'PRODUCER');
+  readonly isClient = computed(() => this.user()?.role === 'CLIENT');
 
   constructor() {
     effect(() => {
@@ -54,6 +59,7 @@ export class AppStateService {
   }
 
   setUser(user: User | null): void {
+    if (user?.role !== 'SUPER_ADMIN') this.inspection.clear();
     this.userSignal.set(user);
   }
 

@@ -1,4 +1,5 @@
-import { HttpClient } from '@angular/common/http';
+import { AUTHENTICATED_PROFILE } from '../interceptors/impersonation.interceptor';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable, catchError, finalize, of, switchMap, tap } from 'rxjs';
@@ -178,7 +179,9 @@ export class AuthService {
 
   fetchProfile(): Observable<User> {
     return this.http
-      .get<User>(`${this.baseUrl}/users/me`)
+      .get<User>(`${this.baseUrl}/users/me`, {
+        context: new HttpContext().set(AUTHENTICATED_PROFILE, true),
+      })
       .pipe(tap((user) => this.appState.setUser(user)));
   }
 

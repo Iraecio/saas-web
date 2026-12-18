@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
-import { HttpEventType } from '@angular/common/http';
+import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   LucideCheck,
@@ -755,15 +755,19 @@ export class OrderCreatePage {
       });
   }
 
-  // Mensagens específicas conforme os erros do contrato (402/403/422...).
-  private mapError(err: { status?: number; message?: string }): string {
+  private mapError(err: HttpErrorResponse): string {
     switch (err.status) {
       case 402:
         return 'Saldo insuficiente na carteira para este serviço.';
       case 403:
         return 'Você não pode contratar este profissional.';
-      case 422:
-        return 'Serviço incompatível com o profissional selecionado.';
+      case 422: {
+        // Saldo, compatibilidade e outras validações compartilham o mesmo status.
+        const message = err.error?.message;
+        return typeof message === 'string' && message.trim()
+          ? message.trim()
+          : 'Não foi possível validar o pedido.';
+      }
       default:
         return err.message ?? 'Erro ao criar pedido.';
     }

@@ -19,7 +19,14 @@ describe('rota de novo pedido', () => {
     return TestBed.runInInjectionContext(() => guard({} as never, {} as never));
   }
 
-  it.each<UserRole>(['RESELLER', 'RESELLER_MANAGER'])('devolve %s ao painel', (role) => {
+  it.each<UserRole>([
+    'RESELLER',
+    'RESELLER_MANAGER',
+    'VOICE_ACTOR',
+    'PRODUCER',
+    'ADMIN',
+    'SUPER_ADMIN',
+  ])('devolve %s ao painel', (role) => {
     const result = open(role) as UrlTree;
     expect(TestBed.inject(Router).serializeUrl(result)).toBe('/admin/dashboard');
   });

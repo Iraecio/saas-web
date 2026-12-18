@@ -33,25 +33,35 @@
           }}</strong>
         </p>
       </div>
-      @if (platform()) {
+      @if (platform() || canOrder()) {
         <div class="flex flex-wrap gap-2">
-          @if (
-            state.user()?.id !== user.id &&
-            !policy.blockedByPolicy(
-              user.isActive ? 'UserController.deactivate' : 'UserController.update'
-            )
-          ) {
-            <button class="btn-secondary" [disabled]="saving()" (click)="toggle(user)">
-              {{ user.isActive ? 'Bloquear' : 'Reativar' }}
-            </button>
-          }
-          @if (!policy.blockedByPolicy('UserController.update')) {
+          @if (canOrder()) {
             <a
               class="btn-primary"
-              [routerLink]="['/admin/users', user.id, 'edit']"
+              [routerLink]="['/admin/users', user.id, 'new-order']"
               queryParamsHandling="preserve"
-              >Editar cadastro</a
+              >Fazer pedido</a
             >
+          }
+          @if (platform()) {
+            @if (
+              state.user()?.id !== user.id &&
+              !policy.blockedByPolicy(
+                user.isActive ? 'UserController.deactivate' : 'UserController.update'
+              )
+            ) {
+              <button class="btn-secondary" [disabled]="saving()" (click)="toggle(user)">
+                {{ user.isActive ? 'Bloquear' : 'Reativar' }}
+              </button>
+            }
+            @if (!policy.blockedByPolicy('UserController.update')) {
+              <a
+                [class]="canOrder() ? 'btn-secondary' : 'btn-primary'"
+                [routerLink]="['/admin/users', user.id, 'edit']"
+                queryParamsHandling="preserve"
+                >Editar cadastro</a
+              >
+            }
           }
         </div>
       }

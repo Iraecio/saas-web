@@ -1,5 +1,6 @@
 import { WalletService } from '../../../wallet/services/wallet';
 import { WalletBalance } from '../../../../core/models/wallet.model';
+import { AppStateService } from '../../../../core/services/app-state';
 import { AccessPolicyService } from '../../../../core/services/access-policy';
 import {
   ChangeDetectionStrategy,
@@ -9,7 +10,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,6 +28,7 @@ import {
 } from '@lucide/angular';
 import { NotificationService } from '../../../../core/services/notification';
 import { OrderService } from '../../services/order';
+import { OnBehalfContext, OrderOnBehalfService } from '../../services/order-on-behalf';
 import { ProfessionalService } from '../../../professionals/services/professional';
 import { ServiceCatalogService } from '../../../services/services/service-catalog';
 import { Professional } from '../../../../core/models/professional.model';
@@ -47,11 +49,33 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
     <div class="mx-auto max-w-3xl space-y-6 p-5 lg:p-8">
       <header class="border-b border-border pb-6">
         <p class="text-xs font-semibold uppercase tracking-wider text-brand">Pedidos</p>
-        <h1 class="mt-2 text-2xl font-bold tracking-tight text-foreground">Criar novo pedido</h1>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight text-foreground">
+          {{ clientId ? 'Fazer pedido em nome do cliente' : 'Criar novo pedido' }}
+        </h1>
+        @if (client(); as target) {
+          <p class="mt-2 break-words text-sm text-foreground">
+            Cliente: <strong>{{ target.name || target.email }}</strong>
+            @if (target.name) {
+              <span class="break-all text-muted">· {{ target.email }}</span>
+            }
+          </p>
+          <p class="mt-1 text-sm text-muted">
+            Os créditos serão descontados do saldo do cliente, e o histórico mostrará quem pediu.
+          </p>
+        }
         <p class="mt-1 text-sm text-muted">
           Escolha o serviço, o profissional e descreva o trabalho.
         </p>
       </header>
+
+      @if (contextError()) {
+        <section role="alert" class="card space-y-3 text-center">
+          <p class="text-danger">{{ contextError() }}</p>
+          <button type="button" class="btn-secondary" (click)="loadContext()">
+            Tentar novamente
+          </button>
+        </section>
+      }
 
       <!-- 1. Tipo de pedido -->
       <section class="card space-y-4">
@@ -157,7 +181,13 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
                 <div class="min-w-0 flex-1">
                   <p class="truncate text-sm font-semibold text-foreground">{{ p.name }}</p>
                   <p class="text-xs text-muted">
-                    {{ p.scope === 'GLOBAL' ? 'Profissional global' : 'Profissional da sua rede' }}
+                    {{
+                      p.scope === 'GLOBAL'
+                        ? 'Profissional global'
+                        : clientId
+                          ? 'Profissional da rede do cliente'
+                          : 'Profissional da sua rede'
+                    }}
                   </p>
                 </div>
                 @if (p.demoUrl) {
@@ -282,7 +312,7 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
             </p>
           </div>
           @if (loadingPronunciations()) {
-            <p class="text-sm text-muted">Carregando sua biblioteca...</p>
+            <p class="text-sm text-muted">Carregando pronúncias...</p>
           } @else {
             <div class="max-h-56 space-y-2 overflow-y-auto">
               @for (item of pronunciationLibrary(); track item.id) {
@@ -420,7 +450,7 @@ import { PronunciationService } from '../../../pronunciations/services/pronuncia
         >
           <svg [lucideIcon]="LucideX" class="size-4"></svg>Cancelar
         </button>
-        @if (policy.blockedByPolicy('OrderController.create')) {
+        @if (policy.blockedByPolicy(createAction)) {
           <p role="status">A criação de pedidos está bloqueada para sua conta.</p>
         }
         <button
@@ -451,6 +481,17 @@ export class OrderCreatePage {
   protected readonly LucideUserRound = LucideUserRound;
   protected readonly LucideX = LucideX;
   private readonly orders = inject(OrderService);
+  private readonly onBehalf = inject(OrderOnBehalfService);
+  /** Preenchido em users/:id/new-order: revenda ou superadmin pedindo pelo cliente. */
+  protected readonly clientId =
+    inject(ActivatedRoute, { optional: true })?.snapshot.paramMap.get('id') ?? null;
+  protected readonly createAction = this.clientId
+    ? 'OrderOnBehalfController.create'
+    : 'OrderController.create';
+  private readonly context = signal<OnBehalfContext | null>(null);
+  readonly client = computed(() => this.context()?.client ?? null);
+  readonly contextError = signal('');
+  private readonly appState = inject(AppStateService);
   private readonly professionalSvc = inject(ProfessionalService);
   private readonly catalog = inject(ServiceCatalogService);
   private readonly storage = inject(StorageService);
@@ -511,7 +552,7 @@ export class OrderCreatePage {
   });
 
   readonly canSubmit = computed(() => {
-    if (this.policy.blockedByPolicy('OrderController.create')) return false;
+    if (this.policy.blockedByPolicy(this.createAction)) return false;
     if (!this.selectedProfessional() || !this.selectedService() || this.insufficient())
       return false;
     if (!this.briefingText().trim()) return false;
@@ -535,12 +576,44 @@ export class OrderCreatePage {
     return balance !== undefined && balance < (this.selectedService()?.creditCost ?? 0);
   });
   constructor() {
-    inject(WalletService)
+    const wallet = inject(WalletService);
+    if (this.clientId) {
+      this.loadContext();
+      return;
+    }
+    wallet
       .getBalance()
       .pipe(takeUntilDestroyed())
       .subscribe({ next: (b) => this.balance.set(b), error: () => this.balance.set(null) });
     this.loadProfessionals();
     this.loadPronunciations();
+  }
+
+  protected loadContext(): void {
+    if (!this.clientId) return;
+    this.contextError.set('');
+    this.loadingProfessionals.set(true);
+    this.loadingPronunciations.set(true);
+    this.onBehalf
+      .context(this.clientId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (context) => {
+          this.context.set(context);
+          this.balance.set(context.balance);
+          this.pronunciationLibrary.set(context.pronunciations);
+          this.loadingProfessionals.set(false);
+          this.loadingPronunciations.set(false);
+          this.loadProfessionals();
+        },
+        error: (err) => {
+          this.loadingProfessionals.set(false);
+          this.loadingPronunciations.set(false);
+          this.contextError.set(
+            this.apiMessage(err) ?? 'Não foi possível carregar os dados do cliente.',
+          );
+        },
+      });
   }
 
   selectType(type: OrderType): void {
@@ -553,6 +626,13 @@ export class OrderCreatePage {
   }
 
   private loadProfessionals(): void {
+    if (this.clientId) {
+      const context = this.context();
+      this.professionals.set(
+        (this.orderType() === 'VOICE' ? context?.voiceActors : context?.producers) ?? [],
+      );
+      return;
+    }
     this.loadingProfessionals.set(true);
     const req =
       this.orderType() === 'VOICE'
@@ -589,15 +669,22 @@ export class OrderCreatePage {
 
   // Carrega serviços do tipo correspondente e filtra pelo escopo do profissional.
   private loadServices(prof: Professional): void {
-    this.loadingServices.set(true);
     const role = this.orderType() === 'VOICE' ? 'VOICE_ACTOR' : 'PRODUCER';
+    const context = this.context();
+    if (context) {
+      this.setServices(
+        context.services.filter((service) => service.professionalRole === role),
+        prof,
+      );
+      return;
+    }
+    this.loadingServices.set(true);
     this.catalog
       .list({ professionalRole: role })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (list) => {
-          this.compatibleServices.set(list.filter((s) => s.isActive && s.scope === prof.scope));
-          this.selectVoiceServiceByText();
+          this.setServices(list, prof);
           this.loadingServices.set(false);
         },
         error: (err) => {
@@ -605,6 +692,11 @@ export class OrderCreatePage {
           this.loadingServices.set(false);
         },
       });
+  }
+
+  private setServices(list: Service[], prof: Professional): void {
+    this.compatibleServices.set(list.filter((s) => s.isActive && s.scope === prof.scope));
+    this.selectVoiceServiceByText();
   }
 
   selectService(id: string): void {
@@ -706,7 +798,7 @@ export class OrderCreatePage {
   }
 
   submit(): void {
-    if (!this.canSubmit()) return;
+    if (this.submitting() || !this.canSubmit()) return;
     this.submitting.set(true);
     const attachment = this.attachment();
     if (attachment) {
@@ -760,27 +852,36 @@ export class OrderCreatePage {
       ],
     };
 
-    this.orders
-      .create(dto)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (event) => {
-          if (event.type === HttpEventType.UploadProgress && event.total) {
-            this.uploadProgress.set(Math.round((100 * event.loaded) / event.total));
-          } else if (event.type === HttpEventType.Response) {
-            this.submitting.set(false);
-            this.uploadProgress.set(null);
-            this.notify.success('Pedido criado com sucesso.');
-            const created = event.body;
-            this.router.navigate(['/admin/orders', created?.id ?? '']);
-          }
-        },
-        error: (err) => {
+    const request = this.clientId
+      ? this.onBehalf.create(this.clientId, dto)
+      : this.orders.create(dto);
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (event) => {
+        if (event.type === HttpEventType.UploadProgress && event.total) {
+          this.uploadProgress.set(Math.round((100 * event.loaded) / event.total));
+        } else if (event.type === HttpEventType.Response) {
           this.submitting.set(false);
           this.uploadProgress.set(null);
-          this.notify.error(this.mapError(err));
-        },
-      });
+          this.notify.success('Pedido criado com sucesso.');
+          const created = event.body;
+          const path =
+            this.clientId && this.appState.userRole() === 'SUPER_ADMIN'
+              ? ['/admin/orders/manage', created?.id ?? '']
+              : ['/admin/orders', created?.id ?? ''];
+          this.router.navigate(path);
+        }
+      },
+      error: (err) => {
+        this.submitting.set(false);
+        this.uploadProgress.set(null);
+        this.notify.error(this.mapError(err));
+      },
+    });
+  }
+
+  private apiMessage(err: HttpErrorResponse): string | null {
+    const message = err.error?.message;
+    return typeof message === 'string' && message.trim() ? message.trim() : null;
   }
 
   private mapError(err: HttpErrorResponse): string {
@@ -788,20 +889,18 @@ export class OrderCreatePage {
       case 402:
         return 'Saldo insuficiente na carteira para este serviço.';
       case 403:
-        return 'Você não pode contratar este profissional.';
-      case 422: {
+        return (
+          (this.clientId && this.apiMessage(err)) || 'Você não pode contratar este profissional.'
+        );
+      case 422:
         // Saldo, compatibilidade e outras validações compartilham o mesmo status.
-        const message = err.error?.message;
-        return typeof message === 'string' && message.trim()
-          ? message.trim()
-          : 'Não foi possível validar o pedido.';
-      }
+        return this.apiMessage(err) ?? 'Não foi possível validar o pedido.';
       default:
         return err.message ?? 'Erro ao criar pedido.';
     }
   }
 
   cancel(): void {
-    this.router.navigate(['/admin/orders']);
+    this.router.navigate(this.clientId ? ['/admin/users', this.clientId] : ['/admin/orders']);
   }
 }

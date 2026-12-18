@@ -60,6 +60,17 @@ export class MemberPage {
   readonly owner = computed(
     () => this.state.userRole() === 'RESELLER' && this.detail()?.user.role !== 'RESELLER_MANAGER',
   );
+  readonly canOrder = computed(() => {
+    const user = this.detail()?.user;
+    return (
+      (this.platform() || this.owner()) &&
+      user?.role === 'CLIENT' &&
+      user.isActive &&
+      !user.networkBlocked &&
+      !!user.resellerId &&
+      !this.policy.blockedByPolicy('OrderOnBehalfController.create')
+    );
+  });
   readonly labels = ROLE_LABELS;
   readonly verification = verificationLabels;
   readonly orderLabels: Record<string, string> = ORDER_STATUS_LABELS;

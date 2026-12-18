@@ -27,7 +27,7 @@ interface ProfessionalApiItem extends Omit<Professional, 'name'> {
   };
 }
 
-interface ProfessionalApiResponse {
+export interface ProfessionalApiResponse {
   items?: ProfessionalApiItem[];
   professionals?: ProfessionalApiItem[];
   total?: number;
@@ -173,7 +173,7 @@ export class ProfessionalService {
     return params;
   }
 
-  private normalizeResponse(
+  normalizeResponse(
     response: ProfessionalApiResponse,
     filters?: ProfessionalListFilters,
   ): ProfessionalListResponse {

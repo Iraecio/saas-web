@@ -179,4 +179,38 @@ describe('Central de usuários', () => {
     expect(router.url).toBe('/admin/dashboard');
     expect(api.get).not.toHaveBeenCalled();
   });
+
+  describe('pedido em nome do cliente', () => {
+    const client = { ...user, role: 'CLIENT', scope: null, profileId: null, resellerId: 'rede' };
+    async function link(role: UserRole, change = {}) {
+      const { api } = setup(role);
+      const get = api.get.getMockImplementation()!;
+      api.get.mockImplementation(((path: string) =>
+        path === '/user-directory/voice'
+          ? of({ user: { ...client, ...change }, orders: [], audit: [] })
+          : get(path)) as never);
+      const harness = await RouterTestingHarness.create('/admin/users/voice');
+      return harness.routeNativeElement?.querySelector('a[href="/admin/users/voice/new-order"]');
+    }
+
+    it.each<UserRole>(['RESELLER', 'SUPER_ADMIN'])('%s vê o botão', async (role) => {
+      expect((await link(role))?.textContent).toContain('Fazer pedido');
+    });
+
+    it.each([
+      ['gestor da revenda', 'RESELLER_MANAGER', {}],
+      ['cliente bloqueado', 'RESELLER', { isActive: false }],
+      ['cliente bloqueado na rede', 'SUPER_ADMIN', { networkBlocked: true }],
+      ['cliente sem revenda', 'SUPER_ADMIN', { resellerId: null }],
+      ['profissional', 'RESELLER', { role: 'VOICE_ACTOR' }],
+    ] as const)('não aparece para %s', async (_, role, change) => {
+      expect(await link(role, change)).toBeNull();
+    });
+
+    it.each<UserRole>(['RESELLER_MANAGER', 'ADMIN', 'CLIENT'])('a rota recusa %s', async (role) => {
+      const { router } = setup(role);
+      await RouterTestingHarness.create('/admin/users/voice/new-order');
+      expect(router.url).toBe('/admin/dashboard');
+    });
+  });
 });

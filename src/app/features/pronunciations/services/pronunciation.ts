@@ -60,7 +60,7 @@ export class PronunciationService {
     return this.api.delete<void>(`/pronunciations/${id}/audios/${audioId}`);
   }
 
-  private normalizePrivatePronunciation(
+  normalizePrivatePronunciation(
     item: ClientPronunciation | PrivatePronunciationApiItem,
   ): ClientPronunciation {
     if (!('pronunciation' in item)) return item;
@@ -74,7 +74,7 @@ export class PronunciationService {
   }
 }
 
-interface PrivatePronunciationApiItem {
+export interface PrivatePronunciationApiItem {
   id: string;
   pronunciation: { id: string; term: string; pronunciationText: string };
   audios?: PronunciationAudio[];

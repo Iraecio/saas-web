@@ -32,6 +32,11 @@ export const USERS_ROUTES: Routes = [
       import('./pages/permissions/permissions').then((m) => m.PermissionsPageComponent),
   },
   {
+    path: ':id/new-order',
+    canActivate: [roleGuard(['SUPER_ADMIN', 'RESELLER'])],
+    loadComponent: () => import('../orders/pages/create/create').then((m) => m.OrderCreatePage),
+  },
+  {
     path: ':id',
     canActivate: [directoryGuard],
     loadComponent: () => import('./pages/directory/member').then((m) => m.MemberPage),

@@ -1,10 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AccessPolicyService } from '../../../../core/services/access-policy';
+import { AppStateService } from '../../../../core/services/app-state';
 import { ApiService } from '../../../../core/services/api';
 import { NotificationService } from '../../../../core/services/notification';
 import { PronunciationService } from '../../../pronunciations/services/pronunciation';
@@ -114,5 +115,75 @@ describe('OrderCreatePage', () => {
       .flush({ message: '  ' }, { status: 422, statusText: 'Unprocessable Entity' });
     expect(notify.error).toHaveBeenCalledWith('Não foi possível validar o pedido.');
     http.verify();
+  });
+
+  describe('em nome de um cliente', () => {
+    const base = '/orders/on-behalf/client-id';
+
+    function open(role: 'RESELLER' | 'SUPER_ADMIN') {
+      const navigate = vi.fn();
+      TestBed.configureTestingModule({
+        providers: [
+          provideHttpClient(),
+          provideHttpClientTesting(),
+          { provide: AccessPolicyService, useValue: { blockedByPolicy: () => false } },
+          { provide: AppStateService, useValue: { userRole: () => role } },
+          { provide: StorageService, useValue: {} },
+          { provide: NotificationService, useValue: { success: vi.fn(), error: vi.fn() } },
+          { provide: Router, useValue: { navigate } },
+          {
+            provide: ActivatedRoute,
+            useValue: { snapshot: { paramMap: convertToParamMap({ id: 'client-id' }) } },
+          },
+        ],
+      });
+      const page = TestBed.runInInjectionContext(() => new OrderCreatePage());
+      return { page, navigate, http: TestBed.inject(HttpTestingController) };
+    }
+
+    const context = {
+      client: { id: 'client-id', name: 'Maria', email: 'maria@example.test' },
+      balance: { globalCredits: 50, networkCredits: 0 },
+      voiceActors: { items: [profile] },
+      producers: { items: [] },
+      services: [
+        { ...service, professionalRole: 'VOICE_ACTOR', creditCost: 5 },
+        { ...service, id: 'outro', professionalRole: 'PRODUCER', creditCost: 5 },
+      ],
+      pronunciations: { items: [] },
+    };
+
+    it.each([
+      ['RESELLER', '/admin/orders'],
+      ['SUPER_ADMIN', '/admin/orders/manage'],
+    ] as const)('%s usa o saldo e o catálogo do cliente', (role, path) => {
+      const { page, navigate, http } = open(role);
+      http.expectOne((req) => req.url.endsWith(`${base}/context`)).flush(context);
+      expect(page.client()?.name).toBe('Maria');
+      page.selectProfessional(profile.id);
+      page.updateBriefing('Texto do pedido');
+      expect(page.compatibleServices().map((item) => item.id)).toEqual([service.id]);
+      expect(page.eligibleBalance()).toBe(50);
+      page.submit();
+      page.submit();
+      const request = http.expectOne((req) => req.method === 'POST' && req.url.endsWith(base));
+      expect(request.request.body.items[0].professionalId).toBe(profile.userId);
+      request.flush({ id: 'order-id' });
+      expect(navigate).toHaveBeenCalledWith([path, 'order-id']);
+      // Nada do saldo, catálogo ou biblioteca de quem está pedindo é consultado.
+      http.verify();
+    });
+
+    it('mostra por que o cliente não pode receber o pedido', () => {
+      const { page, http } = open('RESELLER');
+      http
+        .expectOne((req) => req.url.endsWith(`${base}/context`))
+        .flush(
+          { message: 'A conta deste cliente está bloqueada.' },
+          { status: 403, statusText: 'Forbidden' },
+        );
+      expect(page.contextError()).toBe('A conta deste cliente está bloqueada.');
+      expect(page.canSubmit()).toBe(false);
+    });
   });
 });

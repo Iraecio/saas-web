@@ -7,6 +7,12 @@ export interface WithdrawalRequest {
   creditAmount: number; // 300 (mínimo)
   amountCents: number; // 30000 = R$300,00
   requestedAt: string;
+  professional?: { id: string; name?: string | null; email: string };
+  professionalId?: string;
+  processedAt?: string | null;
+  completedAt?: string | null;
+  rejectionReason?: string | null;
+  hasProof?: boolean;
   paymentReference?: string;
   reason?: string;
 }

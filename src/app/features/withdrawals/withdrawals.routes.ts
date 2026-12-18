@@ -1,5 +1,4 @@
 import { Routes } from '@angular/router';
-import { roleGuard } from '../../core/guards/role.guard';
 
 export const WITHDRAWALS_ROUTES: Routes = [
   {
@@ -9,8 +8,7 @@ export const WITHDRAWALS_ROUTES: Routes = [
   },
   {
     path: 'admin',
-    canActivate: [roleGuard(['ADMIN', 'SUPER_ADMIN'])],
-    loadComponent: () =>
-      import('./pages/admin-withdrawals/admin-withdrawals').then((m) => m.AdminWithdrawalsPage),
+    pathMatch: 'full',
+    redirectTo: '/admin/finance/withdrawals',
   },
 ];

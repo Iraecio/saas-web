@@ -1,0 +1,38 @@
+/* Preserve the column labels when each operation becomes a compact record. */
+@media (width < 48rem) {
+  table {
+    min-width: 0;
+  }
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table,
+  tbody,
+  tr,
+  td.table-cell {
+    display: block;
+  }
+  tr {
+    padding: 1rem;
+  }
+  td.table-cell {
+    padding: 0.35rem 0;
+    text-align: right;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  td[data-label] {
+    display: flow-root;
+  }
+  td[data-label]::before {
+    content: attr(data-label);
+    float: left;
+    padding-right: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--ui-muted);
+  }
+}

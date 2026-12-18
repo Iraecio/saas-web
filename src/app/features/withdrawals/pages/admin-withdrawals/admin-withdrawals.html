@@ -1,0 +1,165 @@
+<app-finance-table title="Saques" [list]="list" [metrics]="metrics()" (download)="exportCsv()">
+  <section class="overflow-x-auto rounded-xl border border-border bg-surface">
+    <table class="w-full min-w-[50rem] text-sm tabular-nums">
+      <thead class="bg-surface-subtle">
+        <tr>
+          <th scope="col" class="eyebrow px-4 py-3 text-left">Solicitação</th>
+          <th scope="col" class="eyebrow px-4 py-3 text-left">Profissional</th>
+          <th scope="col" class="eyebrow px-4 py-3 text-right">Créditos</th>
+          <th scope="col" class="eyebrow px-4 py-3 text-right">Valor</th>
+          <th scope="col" class="eyebrow px-4 py-3 text-left">Status</th>
+          <th scope="col"><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border">
+        @for (w of list.data()?.items ?? []; track w.id) {
+          <tr class="hover:bg-surface-subtle">
+            <td data-label="Solicitação" class="table-cell">
+              <code [title]="w.id" class="text-xs">{{ w.id.slice(0, 8) }}</code
+              ><span class="block text-xs text-muted">{{
+                w.requestedAt | date: 'dd/MM/yyyy HH:mm'
+              }}</span>
+            </td>
+            <td data-label="Profissional" class="table-cell">
+              {{ w.professional?.name || w.professionalId
+              }}<span class="block text-xs text-muted">{{ w.professional?.email }}</span>
+            </td>
+            <td data-label="Créditos" class="table-cell text-right">{{ w.creditAmount }}</td>
+            <td data-label="Valor" class="table-cell text-right">{{ money(w.amountCents) }}</td>
+            <td data-label="Status" class="table-cell">
+              <ui-status [tone]="tones[w.status]">{{ labels[w.status] }}</ui-status>
+            </td>
+            <td class="table-cell text-right">
+              <button class="btn-secondary min-h-9" (click)="open(w)">Ver saque</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">
+              <ui-state
+                title="Nenhum saque encontrado"
+                description="Ajuste os filtros para consultar outras solicitações."
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</app-finance-table>
+<ui-modal
+  [open]="!!selected()"
+  [dismissible]="!busy()"
+  (closed)="selected.set(null)"
+  title="Detalhes do saque"
+  size="sheet"
+>
+  @if (selected(); as w) {
+    <div class="space-y-5 text-sm break-words">
+      <div class="flex flex-wrap justify-between gap-2">
+        <strong class="text-xl tabular-nums">{{ money(w.amountCents) }}</strong>
+        <ui-status [tone]="tones[w.status]">{{ labels[w.status] }}</ui-status>
+      </div>
+      <p>
+        {{ w.creditAmount }} créditos · {{ w.professional?.name || w.professionalId
+        }}<span class="block text-muted">{{ w.professional?.email }}</span>
+      </p>
+      <div>
+        <h3 class="eyebrow">ID do saque</h3>
+        <code class="text-xs">{{ w.id }}</code>
+      </div>
+      <div class="space-y-2 border-t border-border pt-4">
+        <h3 class="eyebrow">Histórico</h3>
+        <p>Solicitado em {{ w.requestedAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+        @if (w.processedAt) {
+          <p>Processamento iniciado em {{ w.processedAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+        }
+        @if (w.completedAt) {
+          <p>Pago em {{ w.completedAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+        }
+        @if (w.paymentReference) {
+          <p>Referência: {{ w.paymentReference }}</p>
+        }
+        @if (w.rejectionReason) {
+          <p>Motivo da rejeição: {{ w.rejectionReason }}</p>
+        }
+        @if (signedUrl()) {
+          <a class="btn-secondary" [href]="signedUrl()" rel="noopener noreferrer" target="_blank"
+            >Abrir comprovante</a
+          >
+        }
+      </div>
+      @if (rejecting()) {
+        <label class="form-label"
+          >Motivo da rejeição<textarea
+            class="form-input mt-2"
+            maxlength="500"
+            [ngModel]="reason()"
+            (ngModelChange)="reason.set($event)"
+            [disabled]="busy()"
+          ></textarea>
+        </label>
+        <p class="text-muted">A rejeição devolve os créditos ao profissional.</p>
+      } @else if (w.status === 'PROCESSING') {
+        <p class="text-muted">
+          Confirme somente após efetuar a transferência externa. Os créditos serão debitados.
+        </p>
+        <label class="form-label"
+          >Referência do pagamento<input
+            class="form-input mt-1"
+            placeholder="Código da transferência PIX ou TED"
+            maxlength="500"
+            [ngModel]="reference()"
+            (ngModelChange)="reference.set($event)"
+            [disabled]="busy()"
+        /></label>
+        <label class="form-label"
+          >Comprovante (opcional)<input
+            #upload
+            class="form-input mt-1"
+            type="file"
+            accept="application/pdf,image/png,image/jpeg"
+            (change)="chooseFile(upload)"
+            [disabled]="busy()"
+        /></label>
+        <p class="text-xs text-muted">PDF, PNG ou JPEG de até 10 MB.</p>
+      }
+      @if (proofError() && !rejecting()) {
+        <p class="text-danger" role="alert">{{ proofError() }}</p>
+      }
+    </div>
+  }
+  @if (selected(); as w) {
+    @if (w.status === 'PENDING' || w.status === 'PROCESSING') {
+      <footer uiModalFooter class="ui-dialog__footer">
+        @if (rejecting()) {
+          <button class="btn-ghost" [disabled]="busy()" (click)="rejecting.set(false)">
+            Voltar
+          </button>
+          <button class="btn-danger" [disabled]="busy() || !reason().trim()" (click)="submit()">
+            {{ busy() ? 'Rejeitando…' : 'Confirmar rejeição' }}
+          </button>
+        } @else {
+          <button
+            class="btn-ghost text-danger"
+            [disabled]="busy()"
+            (click)="rejecting.set(true); proof.set(undefined); proofError.set('')"
+          >
+            Rejeitar
+          </button>
+          <button
+            class="btn-primary"
+            [disabled]="
+              busy() || (w.status === 'PROCESSING' && (!reference().trim() || !!proofError()))
+            "
+            (click)="submit()"
+          >
+            {{
+              busy() ? 'Salvando…' : w.status === 'PENDING' ? 'Processar' : 'Confirmar pagamento'
+            }}
+          </button>
+        }
+      </footer>
+    }
+  }
+</ui-modal>

@@ -25,8 +25,7 @@ export const RESELLER_CREDITS_ROUTES: Routes = [
   },
   {
     path: 'admin-purchases',
-    canActivate: [roleGuard(['ADMIN', 'SUPER_ADMIN'])],
-    loadComponent: () =>
-      import('./pages/admin-purchases/admin-purchases').then((m) => m.AdminCreditPurchasesPage),
+    pathMatch: 'full',
+    redirectTo: '/admin/finance/purchases',
   },
 ];

@@ -1,247 +1,180 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Observable, finalize } from 'rxjs';
 import { NotificationService } from '../../../../core/services/notification';
 import { WithdrawalService } from '../../services/withdrawal';
 import { WITHDRAWAL_STATUS_LABELS } from '../../withdrawal-status.util';
 import { WithdrawalRequest, WithdrawalStatus } from '../../../../core/models/withdrawal.model';
-import { finalize } from 'rxjs';
+import { UiModalComponent } from '../../../../shared/ui/dialog/dialog';
+import { UiMetric } from '../../../../shared/ui/metric-strip/ui-metric-strip';
+import { UiStateComponent } from '../../../../shared/ui/state/ui-state';
+import { UiStatusComponent, UiTone } from '../../../../shared/ui/status/ui-status';
+import { FinanceList, money } from '../../../finance/finance-list';
+import { FinanceTable } from '../../../finance/finance-table';
 
+interface WithdrawalResults {
+  items: WithdrawalRequest[];
+  total: number;
+  pendingCents: number;
+  processingCents: number;
+  paidCents: number;
+}
 @Component({
+  styleUrl: '../../../finance/finance-rows.css',
   selector: 'app-admin-withdrawals',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, DecimalPipe],
-  template: `
-    <div class="p-6 max-w-4xl mx-auto space-y-6">
-      <header>
-        <h1 class="text-3xl font-bold text-foreground">Saques (administração)</h1>
-        <p class="mt-1 text-sm text-muted">Processe e confirme pagamentos de saque</p>
-      </header>
-
-      <select
-        aria-label="Filtrar por status"
-        class="form-input sm:w-56"
-        [value]="statusFilter()"
-        (change)="onStatus($any($event.target).value)"
-      >
-        <option value="">Todos os status</option>
-        <option value="PENDING">Pendente</option>
-        <option value="PROCESSING">Processando</option>
-        <option value="COMPLETED">Concluído</option>
-        <option value="REJECTED">Rejeitado</option>
-      </select>
-
-      @if (loading()) {
-        <div class="flex justify-center py-12">
-          <div
-            class="w-6 h-6 border-2 border-border-strong border-t-transparent rounded-full animate-spin"
-          ></div>
-        </div>
-      } @else if (withdrawals().length === 0) {
-        <p class="py-12 text-center text-sm text-muted">Nenhum saque encontrado.</p>
-      } @else {
-        <ul class="space-y-2">
-          @for (w of withdrawals(); track w.id) {
-            <li class="rounded-lg border border-border bg-surface p-4">
-              <div class="flex items-center justify-between">
-                <div>
-                  <span class="text-sm font-medium"
-                    >{{ w.creditAmount }} créditos — R$
-                    {{ w.amountCents / 100 | number: '1.2-2' }}</span
-                  >
-                  <p class="text-xs text-muted">
-                    {{ w.requestedAt | date: 'short' }} · {{ statusLabel(w.status) }}
-                  </p>
-                </div>
-                <div class="flex gap-2">
-                  @if (w.status === 'PENDING') {
-                    <button
-                      class="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface-subtle"
-                      [disabled]="busyId() === w.id"
-                      (click)="process(w)"
-                    >
-                      Processar
-                    </button>
-                    <button
-                      class="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface-subtle"
-                      [disabled]="busyId() === w.id"
-                      (click)="openReject(w)"
-                    >
-                      Rejeitar
-                    </button>
-                  }
-                  @if (w.status === 'PROCESSING') {
-                    <button
-                      class="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface-subtle"
-                      [disabled]="busyId() === w.id"
-                      (click)="openComplete(w)"
-                    >
-                      Confirmar pagamento
-                    </button>
-                    <button
-                      class="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-surface-subtle"
-                      [disabled]="busyId() === w.id"
-                      (click)="openReject(w)"
-                    >
-                      Rejeitar
-                    </button>
-                  }
-                </div>
-              </div>
-
-              @if (completeTarget() === w.id) {
-                <div class="mt-3 flex gap-2">
-                  <input
-                    aria-label="Referência do pagamento"
-                    class="form-input flex-1"
-                    placeholder="Referência do pagamento (PIX, TED...)"
-                    [value]="paymentRef()"
-                    (input)="paymentRef.set($any($event.target).value)"
-                  />
-                  <button
-                    class="btn-primary"
-                    [disabled]="!paymentRef().trim() || busyId() === w.id"
-                    (click)="complete(w)"
-                  >
-                    Confirmar
-                  </button>
-                </div>
-              }
-              @if (rejectTarget() === w.id) {
-                <div class="mt-3 flex gap-2">
-                  <input
-                    aria-label="Motivo da rejeição"
-                    class="form-input flex-1"
-                    placeholder="Motivo da rejeição"
-                    [value]="rejectReason()"
-                    (input)="rejectReason.set($any($event.target).value)"
-                  />
-                  <button
-                    class="btn-primary"
-                    [disabled]="!rejectReason().trim() || busyId() === w.id"
-                    (click)="reject(w)"
-                  >
-                    Rejeitar
-                  </button>
-                </div>
-              }
-            </li>
-          }
-        </ul>
-      }
-    </div>
-  `,
+  imports: [
+    DatePipe,
+    FormsModule,
+    FinanceTable,
+    UiModalComponent,
+    UiStatusComponent,
+    UiStateComponent,
+  ],
+  templateUrl: './admin-withdrawals.html',
 })
 export class AdminWithdrawalsPage {
   private readonly svc = inject(WithdrawalService);
   private readonly notify = inject(NotificationService);
-  private readonly destroyRef = inject(DestroyRef);
-
-  readonly statusFilter = signal<WithdrawalStatus | ''>('');
-  readonly withdrawals = signal<WithdrawalRequest[]>([]);
-  readonly loading = signal(true);
-  readonly busyId = signal<string | null>(null);
-
-  readonly completeTarget = signal<string | null>(null);
-  readonly rejectTarget = signal<string | null>(null);
-  readonly paymentRef = signal('');
-  readonly rejectReason = signal('');
-
-  constructor() {
-    this.load();
+  private readonly destroy = inject(DestroyRef);
+  readonly labels = WITHDRAWAL_STATUS_LABELS;
+  readonly tones: Record<WithdrawalStatus, UiTone> = {
+    PENDING: 'warning',
+    PROCESSING: 'info',
+    COMPLETED: 'success',
+    REJECTED: 'danger',
+  };
+  readonly money = money;
+  readonly list = new FinanceList<WithdrawalRequest, WithdrawalResults>(
+    '/withdrawals',
+    this.labels,
+    'Profissional, ID ou referência',
+  );
+  readonly metrics = computed<UiMetric[]>(() => {
+    const data = this.list.data();
+    if (!data) return [];
+    return [
+      { label: 'Solicitações', value: data.total },
+      { label: 'Pendente', value: money(data.pendingCents) },
+      { label: 'Em processamento', value: money(data.processingCents) },
+      { label: 'Pago', value: money(data.paidCents), tone: 'success' },
+    ];
+  });
+  readonly selected = signal<WithdrawalRequest | null>(null);
+  readonly busy = signal(false);
+  readonly rejecting = signal(false);
+  readonly reason = signal('');
+  readonly reference = signal('');
+  readonly proof = signal<File | undefined>(undefined);
+  readonly proofError = signal('');
+  readonly signedUrl = signal('');
+  open(row: WithdrawalRequest) {
+    this.rejecting.set(false);
+    this.reference.set('');
+    this.reason.set('');
+    this.proof.set(undefined);
+    this.proofError.set('');
+    this.signedUrl.set('');
+    this.selected.set(row);
+    if (row.hasProof)
+      this.svc
+        .proof(row.id)
+        .pipe(takeUntilDestroyed(this.destroy))
+        .subscribe({
+          next: (r) => {
+            if (this.selected() === row) this.signedUrl.set(r.signedUrl);
+          },
+          error: () => {
+            if (this.selected() === row)
+              this.proofError.set(
+                'Não foi possível abrir o comprovante. Reabra o saque para tentar novamente.',
+              );
+          },
+        });
   }
-
-  statusLabel(status: WithdrawalStatus): string {
-    return WITHDRAWAL_STATUS_LABELS[status] ?? status;
+  chooseFile(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    this.proof.set(file);
+    this.proofError.set(
+      file &&
+        (file.size > 10 * 1024 * 1024 ||
+          !['image/jpeg', 'image/png', 'application/pdf'].includes(file.type))
+        ? 'Escolha um PDF, PNG ou JPEG de até 10 MB.'
+        : '',
+    );
   }
-
-  onStatus(value: string): void {
-    this.statusFilter.set((value as WithdrawalStatus) || '');
-    this.load();
-  }
-
-  private load(): void {
-    this.loading.set(true);
-    this.svc
-      .list({ status: this.statusFilter() || undefined })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (list) => {
-          this.withdrawals.set(list);
-          this.loading.set(false);
-        },
-        error: (err) => {
-          this.notify.error(err.message ?? 'Erro ao carregar saques');
-          this.loading.set(false);
-        },
-      });
-  }
-
-  process(w: WithdrawalRequest): void {
-    if (this.busyId()) return;
-    this.busyId.set(w.id);
-    this.svc
-      .process(w.id)
+  submit() {
+    const row = this.selected();
+    if (!row || this.busy() || !['PENDING', 'PROCESSING'].includes(row.status)) return;
+    let request: Observable<WithdrawalRequest>;
+    let message: string;
+    if (this.rejecting()) {
+      const reason = this.reason().trim();
+      if (!reason) return;
+      request = this.svc.reject(row.id, { reason });
+      message = 'Saque rejeitado. Créditos liberados.';
+    } else if (row.status === 'PENDING') {
+      request = this.svc.process(row.id);
+      message = 'Saque em processamento.';
+    } else {
+      const paymentReference = this.reference().trim();
+      if (!paymentReference || this.proofError()) return;
+      request = this.svc.complete(row.id, { paymentReference }, this.proof());
+      message = 'Pagamento confirmado.';
+    }
+    this.busy.set(true);
+    request
       .pipe(
-        finalize(() => this.busyId.set(null)),
-        takeUntilDestroyed(this.destroyRef),
+        takeUntilDestroyed(this.destroy),
+        finalize(() => this.busy.set(false)),
       )
       .subscribe({
         next: () => {
-          this.notify.success('Saque em processamento.');
-          this.load();
+          this.selected.set(null);
+          this.notify.success(message);
+          this.list.load();
         },
-        error: (err) => this.notify.error(err.message ?? 'Erro ao processar'),
+        error: (e) => this.notify.error(e.message || 'Não foi possível atualizar o saque.'),
       });
   }
-
-  openComplete(w: WithdrawalRequest): void {
-    this.completeTarget.set(w.id);
-    this.rejectTarget.set(null);
-    this.paymentRef.set('');
-  }
-
-  openReject(w: WithdrawalRequest): void {
-    this.rejectTarget.set(w.id);
-    this.completeTarget.set(null);
-    this.rejectReason.set('');
-  }
-
-  complete(w: WithdrawalRequest): void {
-    if (!this.paymentRef().trim() || this.busyId()) return;
-    this.busyId.set(w.id);
-    this.svc
-      .complete(w.id, { paymentReference: this.paymentRef().trim() })
-      .pipe(
-        finalize(() => this.busyId.set(null)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: () => {
-          this.completeTarget.set(null);
-          this.notify.success('Pagamento confirmado.');
-          this.load();
-        },
-        error: (err) => this.notify.error(err.message ?? 'Erro ao confirmar'),
-      });
-  }
-
-  reject(w: WithdrawalRequest): void {
-    if (!this.rejectReason().trim() || this.busyId()) return;
-    this.busyId.set(w.id);
-    this.svc
-      .reject(w.id, { reason: this.rejectReason().trim() })
-      .pipe(
-        finalize(() => this.busyId.set(null)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: () => {
-          this.rejectTarget.set(null);
-          this.notify.success('Saque rejeitado.');
-          this.load();
-        },
-        error: (err) => this.notify.error(err.message ?? 'Erro ao rejeitar'),
-      });
+  exportCsv() {
+    this.list.exportCsv(
+      'saques',
+      [
+        'ID',
+        'Solicitado em',
+        'Profissional',
+        'E-mail',
+        'Créditos',
+        'Valor (R$)',
+        'Status',
+        'Processado em',
+        'Pago em',
+        'Referência',
+        'Motivo da rejeição',
+      ],
+      (w) => [
+        w.id,
+        w.requestedAt,
+        w.professional?.name,
+        w.professional?.email,
+        w.creditAmount,
+        (w.amountCents / 100).toFixed(2),
+        this.labels[w.status],
+        w.processedAt,
+        w.completedAt,
+        w.paymentReference,
+        w.rejectionReason,
+      ],
+    );
   }
 }

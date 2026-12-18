@@ -41,12 +41,7 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
     { icon: LucideUserPlus, label: 'Solicitações de Papel', route: '/admin/role-requests' },
     { icon: LucidePackage, label: 'Gestão de Pedidos', route: '/admin/orders/manage' },
     { icon: LucideList, label: 'Catálogo', route: '/admin/services' },
-    { icon: LucideBanknote, label: 'Saques', route: '/admin/withdrawals/admin' },
-    {
-      icon: LucideCoins,
-      label: 'Compras de Créditos',
-      route: '/admin/reseller-credits/admin-purchases',
-    },
+    { icon: LucideBanknote, label: 'Financeiro', route: '/admin/finance' },
     { icon: LucideChartLine, label: 'Relatórios', route: '/admin/reports' },
     { icon: LucideFolder, label: 'Armazenamento', route: '/admin/storage' },
   ],
@@ -56,12 +51,7 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
     { icon: LucideUserPlus, label: 'Solicitações de Papel', route: '/admin/role-requests' },
     { icon: LucidePackage, label: 'Pedidos', route: '/admin/orders' },
     { icon: LucideList, label: 'Catálogo', route: '/admin/services' },
-    { icon: LucideBanknote, label: 'Saques', route: '/admin/withdrawals/admin' },
-    {
-      icon: LucideCoins,
-      label: 'Compras de Créditos',
-      route: '/admin/reseller-credits/admin-purchases',
-    },
+    { icon: LucideBanknote, label: 'Financeiro', route: '/admin/finance' },
     { icon: LucideChartLine, label: 'Relatórios', route: '/admin/reports' },
   ],
   RESELLER: [
@@ -148,7 +138,7 @@ const APPLICANT_MENU: MenuItem[] = [
             [attr.title]="open() ? null : item.label"
             (click)="navigate.emit()"
             routerLinkActive="sidebar-item-active"
-            [routerLinkActiveOptions]="{ exact: true }"
+            [routerLinkActiveOptions]="{ exact: item.route !== '/admin/finance' }"
             class="sidebar-item min-h-11"
           >
             <svg [lucideIcon]="item.icon" class="size-5 shrink-0" aria-hidden="true"></svg>

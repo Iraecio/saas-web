@@ -90,6 +90,12 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'finance',
+        canActivate: [roleGuard(['ADMIN', 'SUPER_ADMIN'])],
+        loadChildren: () =>
+          import('./features/finance/finance.routes').then((m) => m.FINANCE_ROUTES),
+      },
+      {
         path: 'withdrawals',
         canActivate: [roleGuard(['VOICE_ACTOR', 'PRODUCER', 'ADMIN', 'SUPER_ADMIN'])],
         loadChildren: () =>

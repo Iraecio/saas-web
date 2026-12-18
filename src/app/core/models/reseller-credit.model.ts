@@ -67,6 +67,11 @@ export interface PricingHistoryPage {
   meta: { page: number; pageSize: number; total: number; totalPages: number };
 }
 export interface CreditPurchase {
+  paymentTransactions?: Array<
+    Pick<PaymentTransaction, 'id' | 'status' | 'payer'> & {
+      configuration?: { name?: string; policy?: { displayName?: string } };
+    }
+  >;
   id: string;
   resellerId: string;
   creditAmount: number;

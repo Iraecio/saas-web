@@ -31,8 +31,17 @@ export class WithdrawalService {
     return this.api.post<WithdrawalRequest>(`/withdrawals/${id}/process`, {});
   }
 
-  complete(id: string, dto: CompleteWithdrawalDto): Observable<WithdrawalRequest> {
-    return this.api.post<WithdrawalRequest>(`/withdrawals/${id}/complete`, dto);
+  complete(id: string, dto: CompleteWithdrawalDto, file?: File): Observable<WithdrawalRequest> {
+    const body = new FormData();
+    if (file) {
+      body.append('file', file);
+      body.append('paymentReference', dto.paymentReference);
+    }
+    return this.api.post<WithdrawalRequest>(`/withdrawals/${id}/complete`, file ? body : dto);
+  }
+
+  proof(id: string) {
+    return this.api.get<{ signedUrl: string }>(`/withdrawals/${id}/proof`);
   }
 
   reject(id: string, dto: RejectWithdrawalDto): Observable<WithdrawalRequest> {

@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -11,6 +18,7 @@ import {
   OrderAdminQuery,
 } from '../../../../core/models/order-admin.model';
 import { OrderStatus } from '../../../../core/models/order.model';
+import { AppStateService } from '../../../../core/services/app-state';
 import { ORDER_STATUS_LABELS } from '../../order-status.util';
 import { OrderAdminService } from '../../services/order-admin';
 import { OrderAdminQueryService } from '../../services/order-admin-query';
@@ -26,7 +34,11 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
           <p class="text-xs font-semibold uppercase tracking-[0.18em] text-muted">Operações</p>
           <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Gestão de pedidos</h1>
           <p class="mt-1 max-w-2xl text-sm text-muted">
-            Visão global dos pedidos, clientes, profissionais, valores e prazos.
+            {{
+              networkOnly()
+                ? 'Pedidos dos clientes da sua revenda, com profissionais, créditos e prazos.'
+                : 'Visão global dos pedidos, clientes, profissionais, valores e prazos.'
+            }}
           </p>
         </div>
         <button
@@ -99,14 +111,16 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
               <option value="PRODUCTION">Produção</option>
             </select>
           </label>
-          <label>
-            <span class="form-label">Origem</span>
-            <select class="form-input min-h-11" name="origin" [(ngModel)]="draft.origin">
-              <option value="">Todas</option>
-              <option value="PLATFORM">Plataforma</option>
-              <option value="RESELLER">Revenda</option>
-            </select>
-          </label>
+          @if (!networkOnly()) {
+            <label>
+              <span class="form-label">Origem</span>
+              <select class="form-input min-h-11" name="origin" [(ngModel)]="draft.origin">
+                <option value="">Todas</option>
+                <option value="PLATFORM">Plataforma</option>
+                <option value="RESELLER">Revenda</option>
+              </select>
+            </label>
+          }
           <label>
             <span class="form-label">Ordenar</span>
             <select class="form-input min-h-11" name="sort" [(ngModel)]="draft.sort">
@@ -221,7 +235,9 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
                 <th class="px-4 py-3">Pedido</th>
                 <th class="px-4 py-3">Cliente</th>
                 <th class="px-4 py-3">Profissional</th>
-                <th class="px-4 py-3">Origem</th>
+                @if (!networkOnly()) {
+                  <th class="px-4 py-3">Origem</th>
+                }
                 <th class="px-4 py-3 text-right">Créditos</th>
                 <th class="px-4 py-3">Prazo</th>
                 <th class="px-4 py-3">Status</th>
@@ -257,7 +273,9 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
                     </p>
                   </td>
                   <td class="px-4 py-4">{{ professionals(order) }}</td>
-                  <td class="px-4 py-4">{{ order.resellerId ? 'Revenda' : 'Plataforma' }}</td>
+                  @if (!networkOnly()) {
+                    <td class="px-4 py-4">{{ order.resellerId ? 'Revenda' : 'Plataforma' }}</td>
+                  }
                   <td class="px-4 py-4 text-right font-medium">{{ credits(order) }}</td>
                   <td class="px-4 py-4">
                     <span
@@ -383,6 +401,7 @@ import { OrderAdminQueryService } from '../../services/order-admin-query';
   `,
 })
 export class OrderAdminListPage {
+  private readonly appState = inject(AppStateService);
   private readonly api = inject(OrderAdminService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -401,6 +420,8 @@ export class OrderAdminListPage {
     'DISPUTED',
   ];
   readonly skeletons = [1, 2, 3, 4, 5];
+  /** Na revenda todos os pedidos têm a mesma origem, então ela não é exibida. */
+  readonly networkOnly = computed(() => this.appState.userRole() === 'RESELLER');
   readonly page = signal<OrderAdminPage | null>(null);
   readonly query = signal<OrderAdminQuery>({ ...DEFAULT_ORDER_ADMIN_QUERY });
   readonly loading = signal(true);
@@ -528,14 +549,23 @@ export class OrderAdminListPage {
     const orders = (this.page()?.items ?? []).filter(
       (order) => !selectedOnly || this.selected().has(order.id),
     );
+    const withOrigin = !this.networkOnly();
     const rows = [
-      ['Pedido', 'Cliente', 'Email', 'Status', 'Origem', 'Créditos', 'Criado em'],
+      [
+        'Pedido',
+        'Cliente',
+        'Email',
+        'Status',
+        ...(withOrigin ? ['Origem'] : []),
+        'Créditos',
+        'Criado em',
+      ],
       ...orders.map((order) => [
         order.id,
         order.client.name,
         order.client.email ?? '',
         this.statusLabel(order.status),
-        order.resellerId ? 'Revenda' : 'Plataforma',
+        ...(withOrigin ? [order.resellerId ? 'Revenda' : 'Plataforma'] : []),
         String(this.credits(order)),
         order.createdAt,
       ]),

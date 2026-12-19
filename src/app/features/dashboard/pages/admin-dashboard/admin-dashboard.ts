@@ -85,7 +85,7 @@ import { UiStatusComponent, UiTone } from '../../../../shared/ui/status/ui-statu
             }
             @for (order of data.recentOrders; track order.id) {
               <a
-                [routerLink]="['/admin/orders', order.id]"
+                [routerLink]="[ordersRoute(), order.id]"
                 class="flex justify-between border-b border-border px-5 py-3 text-sm text-foreground hover:bg-surface-subtle last:border-0"
               >
                 <span
@@ -166,13 +166,20 @@ export class AdminDashboardComponent implements OnInit {
     }));
   });
 
+  /** Superadmin e revenda têm a gestão de pedidos; os demais usam a lista comum. */
+  protected readonly ordersRoute = computed(() =>
+    ['SUPER_ADMIN', 'RESELLER'].includes(this.appState.userRole() ?? '')
+      ? '/admin/orders/manage'
+      : '/admin/orders',
+  );
+
   /** A gestão de créditos só aceita SUPER_ADMIN; o ADMIN consulta pedidos pela própria lista. */
   protected readonly shortcuts = computed(() => {
     const superAdmin = this.appState.userRole() === 'SUPER_ADMIN';
     return [
       { route: '/admin/users', icon: LucideUsers, label: 'Usuários' },
       {
-        route: superAdmin ? '/admin/orders/manage' : '/admin/orders',
+        route: this.ordersRoute(),
         icon: LucidePackage,
         label: 'Pedidos',
       },

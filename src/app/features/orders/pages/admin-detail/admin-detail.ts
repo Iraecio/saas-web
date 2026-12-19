@@ -1,9 +1,17 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { OrderAdminOrder } from '../../../../core/models/order-admin.model';
 import { OrderStatus } from '../../../../core/models/order.model';
+import { AppStateService } from '../../../../core/services/app-state';
 import { ORDER_STATUS_LABELS } from '../../order-status.util';
 import { OrderAdminService } from '../../services/order-admin';
 import { LucideArrowLeft } from '@lucide/angular';
@@ -56,19 +64,26 @@ import { LucideArrowLeft } from '@lucide/angular';
           </div>
         </header>
 
-        <section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Resumo do pedido">
+        <section
+          class="grid gap-3 sm:grid-cols-2"
+          [class.lg:grid-cols-4]="!networkOnly()"
+          [class.lg:grid-cols-3]="networkOnly()"
+          aria-label="Resumo do pedido"
+        >
           <article class="card !p-4">
             <p class="text-xs text-muted">Cliente</p>
             <p class="mt-2 font-semibold">{{ current.client.name }}</p>
             <p class="truncate text-xs text-muted">{{ current.client.email }}</p>
           </article>
-          <article class="card !p-4">
-            <p class="text-xs text-muted">Origem</p>
-            <p class="mt-2 font-semibold">{{ current.resellerId ? 'Revenda' : 'Plataforma' }}</p>
-            <p class="text-xs text-muted">
-              {{ current.reseller?.companyName || 'Operação direta' }}
-            </p>
-          </article>
+          @if (!networkOnly()) {
+            <article class="card !p-4">
+              <p class="text-xs text-muted">Origem</p>
+              <p class="mt-2 font-semibold">{{ current.resellerId ? 'Revenda' : 'Plataforma' }}</p>
+              <p class="text-xs text-muted">
+                {{ current.reseller?.companyName || 'Operação direta' }}
+              </p>
+            </article>
+          }
           <article class="card !p-4">
             <p class="text-xs text-muted">Créditos</p>
             <p class="mt-2 text-2xl font-semibold">{{ credits(current) }}</p>
@@ -176,12 +191,14 @@ import { LucideArrowLeft } from '@lucide/angular';
 })
 export class OrderAdminDetailPage {
   private readonly api = inject(OrderAdminService);
+  private readonly appState = inject(AppStateService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   readonly order = signal<OrderAdminOrder | null>(null);
   readonly loading = signal(true);
   readonly error = signal('');
   readonly announcement = signal('');
+  readonly networkOnly = computed(() => this.appState.userRole() === 'RESELLER');
 
   constructor() {
     this.load();

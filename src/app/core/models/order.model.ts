@@ -54,6 +54,7 @@ export interface OrderLineItem {
   itemType: OrderType;
   status: OrderStatus;
   creditCost: number;
+  professionalScope?: 'GLOBAL' | 'PARTICULAR';
   professionalPayoutCents?: number | null;
   revisionCount: number;
   maxRevisions: number;

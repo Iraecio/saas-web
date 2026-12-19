@@ -154,7 +154,7 @@ describe('OrderCreatePage', () => {
     };
 
     it.each([
-      ['RESELLER', ['/admin/users', 'client-id']],
+      ['RESELLER', ['/admin/orders/manage', 'order-id']],
       ['RESELLER_MANAGER', ['/admin/users', 'client-id']],
       ['ADMIN', ['/admin/orders', 'order-id']],
       ['SUPER_ADMIN', ['/admin/orders/manage', 'order-id']],

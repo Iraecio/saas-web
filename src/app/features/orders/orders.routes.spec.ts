@@ -5,8 +5,8 @@ import { AppStateService } from '../../core/services/app-state';
 import { ImpersonationService } from '../../core/services/impersonation';
 import { ORDERS_ROUTES } from './orders.routes';
 
-describe('rota de novo pedido', () => {
-  function open(role: UserRole) {
+describe('rotas de pedidos', () => {
+  function open(role: UserRole, path = 'new') {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -14,7 +14,7 @@ describe('rota de novo pedido', () => {
         { provide: ImpersonationService, useValue: { effectiveRole: () => null } },
       ],
     });
-    const guard = ORDERS_ROUTES.find((route) => route.path === 'new')!
+    const guard = ORDERS_ROUTES.find((route) => route.path === path)!
       .canActivate![0] as CanActivateFn;
     return TestBed.runInInjectionContext(() => guard({} as never, {} as never));
   }
@@ -33,5 +33,18 @@ describe('rota de novo pedido', () => {
 
   it('abre para o cliente', () => {
     expect(open('CLIENT')).toBe(true);
+  });
+
+  describe.each(['manage', 'manage/:id'])('gestão em %s', (path) => {
+    it.each<UserRole>(['SUPER_ADMIN', 'RESELLER'])('abre para %s', (role) => {
+      expect(open(role, path)).toBe(true);
+    });
+
+    it.each<UserRole>(['ADMIN', 'RESELLER_MANAGER', 'CLIENT', 'VOICE_ACTOR', 'PRODUCER'])(
+      'não abre para %s',
+      (role) => {
+        expect(open(role, path)).not.toBe(true);
+      },
+    );
   });
 });

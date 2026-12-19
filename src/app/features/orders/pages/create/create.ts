@@ -896,11 +896,12 @@ export class OrderCreatePage {
     }
   }
 
-  /** Revenda e gestor não abrem o pedido do cliente: voltam para a ficha dele. */
+  /** O gestor não abre o pedido do cliente: volta para a ficha dele. */
   private destination(orderId: string): string[] {
     if (!this.clientId) return ['/admin/orders', orderId];
     switch (this.appState.userRole()) {
       case 'SUPER_ADMIN':
+      case 'RESELLER':
         return ['/admin/orders/manage', orderId];
       case 'ADMIN':
         return ['/admin/orders', orderId];

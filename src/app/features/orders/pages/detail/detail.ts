@@ -41,8 +41,9 @@ import { LucideArrowLeft } from '@lucide/angular';
   template: `
     <div class="p-6 max-w-3xl mx-auto space-y-6">
       <header class="flex items-center justify-between">
-        <a routerLink="/admin/orders" class="back-link"
-          ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>Pedidos</a
+        <a [routerLink]="backLink()" class="back-link"
+          ><svg lucideArrowLeft class="size-4" aria-hidden="true"></svg
+          >{{ managesOrders() ? 'Gestão de pedidos' : 'Pedidos' }}</a
         >
       </header>
 
@@ -264,13 +265,24 @@ export class OrderDetailPage {
   readonly briefText = signal('');
   private briefFile: File | null = null;
 
+  readonly managesOrders = computed(() =>
+    ['SUPER_ADMIN', 'RESELLER'].includes(this.appState.userRole() ?? ''),
+  );
+  readonly backLink = computed(() =>
+    this.managesOrders() ? ['/admin/orders/manage', this.orderId] : ['/admin/orders'],
+  );
+
   readonly actionContext = computed(() => {
     const o = this.order();
     const user = this.appState.user();
     const item = this.selectedItem();
     if (!o || !item || !user) return null;
+    // Espelha a API: disputa de item global é só da plataforma.
     const canResolve =
-      this.appState.isAdmin() || (this.appState.isReseller() && Boolean(o.resellerId));
+      this.appState.isAdmin() ||
+      (this.appState.userRole() === 'RESELLER' &&
+        Boolean(o.resellerId) &&
+        item.professionalScope === 'PARTICULAR');
     return buildActionContext(o, item, user.id, user.role, canResolve);
   });
 

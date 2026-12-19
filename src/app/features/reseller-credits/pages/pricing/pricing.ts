@@ -11,7 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { finalize, forkJoin } from 'rxjs';
+import { finalize, forkJoin, of, Subscription } from 'rxjs';
 import {
   CreditPackage,
   PackageQuery,
@@ -210,20 +210,11 @@ interface PendingConfirmation {
     `,
   ],
   template: `
-    <div
-      class="page-root mx-auto max-w-[90rem] space-y-6 px-4 py-5 sm:px-6 sm:py-8"
-      [attr.aria-busy]="loading()"
-    >
-      <header
-        class="flex flex-col gap-5 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between"
-      >
-        <div>
-          <p class="text-sm font-medium text-muted">Créditos de revenda</p>
-          <h1 class="mt-1 text-3xl text-balance">Preços e pacotes</h1>
-          <p class="mt-2 max-w-2xl text-sm leading-6 text-muted sm:text-base">
-            Controle seu preço por crédito, margem e ofertas disponíveis para novas vendas.
-          </p>
-        </div>
+    <div class="space-y-5" [attr.aria-busy]="loading()">
+      <header class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-muted">
+          Defina o preço por crédito e os pacotes disponíveis para novas vendas.
+        </p>
         <button
           class="button secondary inline-flex items-center justify-center gap-2"
           type="button"
@@ -496,11 +487,13 @@ interface PendingConfirmation {
                 <option value="active">Ativos</option>
                 <option value="inactive">Inativos</option>
               </select></label
-            ><button class="button secondary">Aplicar filtros</button>
+            ><button class="button secondary" [disabled]="loading()">Aplicar filtros</button>
           </form>
         </div>
 
-        @if (!packages().length && !loading()) {
+        @if (loading() && !packages().length) {
+          <p class="p-5 text-muted" role="status">Carregando pacotes…</p>
+        } @else if (!packages().length && !error()) {
           <div class="p-10 text-center">
             <h3 class="font-bold">Nenhum pacote encontrado</h3>
             <p class="mt-1 text-muted">Crie o primeiro pacote ou ajuste os filtros.</p>
@@ -698,6 +691,7 @@ export class ResellerPricingPage {
   private readonly queryService = inject(ResellerPricingQueryService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(UiDialogService);
+  private request?: Subscription;
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly online = signal(typeof navigator === 'undefined' ? true : navigator.onLine);
@@ -737,12 +731,18 @@ export class ResellerPricingPage {
   );
 
   constructor() {
-    this.query.set(this.queryService.fromParams(this.route.snapshot.queryParams));
-    this.filterForm.patchValue({ q: this.query().q, status: this.query().status });
+    this.route.queryParams.pipe(takeUntilDestroyed()).subscribe((params) => {
+      const query = this.queryService.fromParams(params);
+      this.query.set(query);
+      this.filterForm.patchValue({ q: query.q, status: query.status });
+      this.selected.set([]);
+      this.packages.set([]);
+      this.packageMeta.set({ total: 0, totalPages: 0 });
+      this.reload(!!this.overview() && !this.loading());
+    });
     this.pricingForm.controls.price.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => this.priceDraft.set(value));
-    this.reload();
   }
   @HostListener('window:online')
   handleOnline() {
@@ -752,13 +752,14 @@ export class ResellerPricingPage {
   handleOffline() {
     this.online.set(false);
   }
-  reload() {
+  reload(packagesOnly = false) {
+    this.request?.unsubscribe();
     this.loading.set(true);
     this.error.set('');
-    forkJoin({
-      overview: this.service.getPricingOverview(),
+    this.request = forkJoin({
+      overview: packagesOnly ? of(null) : this.service.getPricingOverview(),
       packages: this.service.listPackages(this.query()),
-      history: this.service.listPricingHistory(),
+      history: packagesOnly ? of(null) : this.service.listPricingHistory(),
     })
       .pipe(
         finalize(() => this.loading.set(false)),
@@ -766,12 +767,13 @@ export class ResellerPricingPage {
       )
       .subscribe({
         next: ({ overview, packages, history }) => {
-          this.overview.set(overview);
           this.packages.set(packages.items);
           this.packageMeta.set({
             total: packages.meta.total,
             totalPages: packages.meta.totalPages,
           });
+          if (!overview || !history) return;
+          this.overview.set(overview);
           this.history.set(history.items);
           if (!this.pricingForm.dirty)
             this.pricingForm.patchValue({
@@ -938,20 +940,16 @@ export class ResellerPricingPage {
     if (!this.saving()) this.previewOpen.set(false);
   }
   applyFilters() {
-    this.query.update((query) => ({ ...query, ...this.filterForm.getRawValue(), page: 1 }));
-    this.syncQuery();
+    this.syncQuery({ ...this.query(), ...this.filterForm.getRawValue(), page: 1 });
   }
   changePage(delta: number) {
-    this.query.update((query) => ({ ...query, page: query.page + delta }));
-    this.syncQuery();
+    this.syncQuery({ ...this.query(), page: this.query().page + delta });
   }
-  private syncQuery() {
-    this.router
-      .navigate([], {
-        relativeTo: this.route,
-        queryParams: this.queryService.toParams(this.query()),
-      })
-      .then(() => this.reload());
+  private syncQuery(query: PackageQuery) {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: this.queryService.toParams(query),
+    });
   }
   packageMargin(pkg: CreditPackage) {
     return pkg.priceCents - (this.overview()?.platformCost.unitPriceCents ?? 0) * pkg.creditAmount;

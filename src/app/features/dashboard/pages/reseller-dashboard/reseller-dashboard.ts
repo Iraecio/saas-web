@@ -12,13 +12,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
   LucideChartLine,
-  LucideCoins,
-  LucideDollarSign,
+  LucideBanknote,
   LucideDynamicIcon,
   LucideGlobe,
   type LucideIconInput,
-  LucidePackage,
-  LucideTag,
   LucideUsers,
 } from '@lucide/angular';
 import { StockManagementView } from '../../../../core/models/reseller-credit.model';
@@ -28,6 +25,7 @@ import {
   UiMetricStripComponent,
 } from '../../../../shared/ui/metric-strip/ui-metric-strip';
 import { UiPageHeaderComponent } from '../../../../shared/ui/page-header/ui-page-header';
+import { stockMetrics } from '../../../reseller-credits/stock-metrics';
 import { ResellerCreditService } from '../../../reseller-credits/services/reseller-credit';
 
 /**
@@ -48,11 +46,12 @@ import { ResellerCreditService } from '../../../reseller-credits/services/resell
 
       @if (metrics(); as list) {
         <section aria-labelledby="stock-title" class="space-y-3">
-          <div class="flex items-baseline justify-between gap-3">
-            <h2 id="stock-title" class="eyebrow">Créditos da revenda</h2>
-            <a routerLink="/admin/reseller-credits/stock" class="text-link text-sm">Ver estoque</a>
-          </div>
-          <ui-metric-strip [metrics]="list" [attr.aria-busy]="!stock() || null" />
+          <h2 id="stock-title" class="eyebrow">Créditos da revenda</h2>
+          <ui-metric-strip
+            class="compact-mobile"
+            [metrics]="list"
+            [attr.aria-busy]="!stock() || null"
+          />
         </section>
       }
 
@@ -119,22 +118,7 @@ export class ResellerDashboardComponent implements OnInit {
   protected readonly metrics = computed((): UiMetric[] | null => {
     const s = this.stock();
     if (s === undefined) return null;
-    const n = (value: number | undefined) => (s ? (value ?? 0).toLocaleString('pt-BR') : null);
-    return [
-      {
-        label: 'Disponível para venda',
-        value: n(s?.totalAvailable),
-        hint: 'créditos livres',
-        tone: 'success',
-      },
-      { label: 'Estoque físico', value: n(s?.totalStock), hint: 'em todos os lotes' },
-      { label: 'Reservado', value: n(s?.reservedCredits), hint: 'aguardando pagamento' },
-      {
-        label: 'Margem acumulada',
-        value: s ? this.currency.transform(s.marginCents / 100, 'BRL') : null,
-        hint: s ? `Receita ${this.currency.transform(s.revenueCents / 100, 'BRL')}` : undefined,
-      },
-    ];
+    return stockMetrics(s, this.currency);
   });
 
   protected readonly shortcuts = computed(() => {
@@ -146,28 +130,10 @@ export class ResellerDashboardComponent implements OnInit {
         hint: 'Clientes e profissionais',
       },
       {
-        route: '/admin/reseller-credits/purchases',
-        icon: LucideCoins,
-        label: 'Comprar créditos',
-        hint: 'Abastecer o estoque',
-      },
-      {
-        route: '/admin/reseller-credits/stock',
-        icon: LucidePackage,
-        label: 'Estoque',
-        hint: 'Lotes e movimentações',
-      },
-      {
-        route: '/admin/reseller-credits/sales',
-        icon: LucideDollarSign,
-        label: 'Vendas',
-        hint: 'Créditos vendidos aos clientes',
-      },
-      {
-        route: '/admin/reseller-credits/pricing',
-        icon: LucideTag,
-        label: 'Preços e pacotes',
-        hint: 'O que seus clientes pagam',
+        route: '/admin/reseller-credits',
+        icon: LucideBanknote,
+        label: 'Financeiro',
+        hint: 'Estoque, compras, vendas e preços',
       },
       {
         route: '/admin/custom-domains',

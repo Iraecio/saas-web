@@ -7,11 +7,8 @@ import {
   LucidePackage,
   LucideList,
   LucideBanknote,
-  LucideCoins,
   LucideChartLine,
   LucideFolder,
-  LucideTag,
-  LucideDollarSign,
   LucideSlidersHorizontal,
   LucideCreditCard,
   LucidePlus,
@@ -31,6 +28,14 @@ interface MenuItem {
   route: string;
   badge?: number;
 }
+
+const RESELLER_MENU: MenuItem[] = [
+  { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
+  { icon: LucidePackage, label: 'Gestão de Pedidos', route: '/admin/orders/manage' },
+  { icon: LucideList, label: 'Catálogo', route: '/admin/services' },
+  { icon: LucideUsers, label: 'Usuários', route: '/admin/users' },
+  { icon: LucideBanknote, label: 'Financeiro', route: '/admin/reseller-credits' },
+];
 
 const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
   SUPER_ADMIN: [
@@ -52,25 +57,9 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
     { icon: LucideBanknote, label: 'Financeiro', route: '/admin/finance' },
     { icon: LucideChartLine, label: 'Relatórios', route: '/admin/reports' },
   ],
-  RESELLER: [
-    { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
-    { icon: LucidePackage, label: 'Gestão de Pedidos', route: '/admin/orders/manage' },
-    { icon: LucideList, label: 'Catálogo', route: '/admin/services' },
-    { icon: LucideUsers, label: 'Usuários', route: '/admin/users' },
-    { icon: LucideCoins, label: 'Comprar Créditos', route: '/admin/reseller-credits/purchases' },
-    { icon: LucidePackage, label: 'Estoque', route: '/admin/reseller-credits/stock' },
-    { icon: LucideDollarSign, label: 'Vendas', route: '/admin/reseller-credits/sales' },
-    { icon: LucideTag, label: 'Preços e pacotes', route: '/admin/reseller-credits/pricing' },
-  ],
+  RESELLER: RESELLER_MENU,
   RESELLER_MANAGER: [
-    { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
-    { icon: LucidePackage, label: 'Gestão de Pedidos', route: '/admin/orders/manage' },
-    { icon: LucideList, label: 'Catálogo', route: '/admin/services' },
-    { icon: LucideUsers, label: 'Usuários', route: '/admin/users' },
-    { icon: LucideCoins, label: 'Comprar Créditos', route: '/admin/reseller-credits/purchases' },
-    { icon: LucidePackage, label: 'Estoque', route: '/admin/reseller-credits/stock' },
-    { icon: LucideDollarSign, label: 'Vendas', route: '/admin/reseller-credits/sales' },
-    { icon: LucideTag, label: 'Preços e pacotes', route: '/admin/reseller-credits/pricing' },
+    ...RESELLER_MENU,
     { icon: LucideChartLine, label: 'Relatórios', route: '/admin/reports' },
   ],
   VOICE_ACTOR: [
@@ -137,7 +126,9 @@ const APPLICANT_MENU: MenuItem[] = [
             (click)="navigate.emit()"
             routerLinkActive="sidebar-item-active"
             [routerLinkActiveOptions]="{
-              exact: !['/admin/finance', '/admin/users'].includes(item.route),
+              exact: !['/admin/finance', '/admin/reseller-credits', '/admin/users'].includes(
+                item.route
+              ),
             }"
             class="sidebar-item min-h-11"
           >

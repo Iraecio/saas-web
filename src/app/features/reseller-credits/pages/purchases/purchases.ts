@@ -54,19 +54,11 @@ import {
     UiStateComponent,
   ],
   template: `
-    <div class="kuber-page space-y-8">
-      <header
-        class="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between"
-      >
-        <div>
-          <p class="text-sm font-medium text-brand">Estoque da revenda</p>
-          <h1 class="mt-1 text-2xl font-semibold tracking-tight sm:text-[28px]">
-            Comprar créditos
-          </h1>
-          <p class="mt-1 max-w-xl text-sm text-muted">
-            Escolha a quantidade e a forma de pagamento. O valor é calculado na hora.
-          </p>
-        </div>
+    <div class="space-y-5">
+      <header class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-muted">
+          Escolha a quantidade e a forma de pagamento para repor o estoque.
+        </p>
         <button
           type="button"
           class="btn-ghost self-start sm:self-auto"

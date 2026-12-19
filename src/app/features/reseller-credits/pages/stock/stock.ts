@@ -1,5 +1,12 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -9,10 +16,12 @@ import {
 } from '../../../../core/models/reseller-credit.model';
 import { UiModalComponent } from '../../../../shared/ui/dialog/dialog';
 import { ResellerCreditService } from '../../services/reseller-credit';
-import { LucideArrowDownLeft, LucideArrowUpRight } from '@lucide/angular';
+import { UiMetricStripComponent } from '../../../../shared/ui/metric-strip/ui-metric-strip';
+import { stockMetrics } from '../../stock-metrics';
 
 @Component({
   selector: 'app-credit-stock',
+  providers: [CurrencyPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
@@ -20,21 +29,12 @@ import { LucideArrowDownLeft, LucideArrowUpRight } from '@lucide/angular';
     DatePipe,
     DecimalPipe,
     UiModalComponent,
-    LucideArrowDownLeft,
-    LucideArrowUpRight,
+    UiMetricStripComponent,
   ],
   template: `
-    <div class="min-h-full space-y-6 bg-surface-subtle p-4 text-foreground sm:p-6">
-      <header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-brand">
-            Gestão de créditos
-          </p>
-          <h1 class="mt-1 text-2xl font-bold sm:text-3xl">Estoque</h1>
-          <p class="mt-1 max-w-2xl text-sm text-muted">
-            Acompanhe saldos, reservas, entradas, saídas, custos e pagamentos em um só lugar.
-          </p>
-        </div>
+    <div class="space-y-5">
+      <header class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-muted">Saldos, reservas e resultados da revenda.</p>
         <div class="flex flex-wrap gap-2">
           <button class="btn-secondary" type="button" (click)="load()" [disabled]="loading()">
             {{ loading() ? 'Atualizando…' : 'Atualizar dados' }}
@@ -77,58 +77,17 @@ import { LucideArrowDownLeft, LucideArrowUpRight } from '@lucide/angular';
           <div class="h-80 animate-pulse rounded-xl bg-border/60"></div>
         </div>
       } @else if (data(); as view) {
-        <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <article class="rounded-xl border border-success/30 bg-success-subtle p-5">
-            <span class="text-xs font-medium text-success">Disponível para venda</span>
-            <strong class="mt-2 block text-3xl">{{
-              view.summary.totalAvailable | number: '1.0-0'
+        <section aria-label="Resumo do estoque" class="space-y-3">
+          <ui-metric-strip class="compact-mobile" [metrics]="metrics()" />
+          <p class="text-sm text-muted tabular-nums">
+            Créditos recebidos:
+            <strong class="text-foreground">{{
+              view.summary.totalReceived | number: '1.0-0'
             }}</strong>
-            <span class="text-xs text-success">créditos livres</span>
-          </article>
-          <article class="card p-5">
-            <span class="text-xs text-muted">Estoque físico</span
-            ><strong class="mt-2 block text-3xl">{{
-              view.summary.totalStock | number: '1.0-0'
-            }}</strong
-            ><span class="text-xs text-muted">em todos os lotes</span>
-          </article>
-          <article class="rounded-xl border border-warning/30 bg-warning-subtle p-5">
-            <span class="text-xs text-warning">Reservado</span
-            ><strong class="mt-2 block text-3xl">{{
-              view.summary.reservedCredits | number: '1.0-0'
-            }}</strong
-            ><span class="text-xs text-warning">aguardando pagamento</span>
-          </article>
-          <article class="card p-5">
-            <span class="text-xs text-muted">Margem acumulada</span
-            ><strong class="mt-2 block text-2xl">{{
-              view.summary.marginCents / 100 | currency: 'BRL'
-            }}</strong
-            ><span class="text-xs text-muted"
-              >Receita: {{ view.summary.revenueCents / 100 | currency: 'BRL' }}</span
-            >
-          </article>
-        </section>
-
-        <section class="grid gap-3 sm:grid-cols-2">
-          <div class="card flex items-center justify-between p-4">
-            <div>
-              <p class="text-xs text-muted">Total recebido</p>
-              <strong class="text-xl"
-                >{{ view.summary.totalReceived | number: '1.0-0' }} créditos</strong
-              >
-            </div>
-            <svg lucideArrowDownLeft class="size-5 text-success" aria-hidden="true"></svg>
-          </div>
-          <div class="card flex items-center justify-between p-4">
-            <div>
-              <p class="text-xs text-muted">Total vendido</p>
-              <strong class="text-xl"
-                >{{ view.summary.totalSold | number: '1.0-0' }} créditos</strong
-              >
-            </div>
-            <svg lucideArrowUpRight class="size-5 text-brand" aria-hidden="true"></svg>
-          </div>
+            <span class="mx-2" aria-hidden="true">·</span>
+            Vendidos:
+            <strong class="text-foreground">{{ view.summary.totalSold | number: '1.0-0' }}</strong>
+          </p>
         </section>
 
         <section class="overflow-hidden rounded-xl border border-border bg-surface">
@@ -521,6 +480,8 @@ export class CreditStockPage {
   private readonly service = inject(ResellerCreditService);
   private readonly destroyRef = inject(DestroyRef);
   readonly data = signal<StockManagementView | null>(null);
+  private readonly currency = inject(CurrencyPipe);
+  readonly metrics = computed(() => stockMetrics(this.data()?.summary ?? null, this.currency));
   readonly loading = signal(true);
   readonly error = signal('');
   readonly page = signal(1);

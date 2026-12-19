@@ -50,6 +50,14 @@ export interface UiMetric {
         inset -1px 0 0 var(--ui-border),
         inset 0 -1px 0 var(--ui-border);
     }
+    @media (width < 40rem) {
+      :host(.compact-mobile) .metric {
+        padding: 1rem 0.625rem;
+      }
+      :host(.compact-mobile) .font-heading {
+        font-size: 1.125rem;
+      }
+    }
   `,
 })
 export class UiMetricStripComponent {

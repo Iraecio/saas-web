@@ -218,6 +218,7 @@ export interface StockManagementView {
   })[];
 }
 export interface CreditSale {
+  client?: { id: string; name: string | null; email: string } | null;
   id: string;
   resellerId: string;
   clientId: string;
@@ -229,6 +230,7 @@ export interface CreditSale {
   createdAt: string;
 }
 export interface PaginatedResult<T> {
+  total?: number;
   data?: T[];
   items?: T[];
   meta?: { page: number; limit: number; total: number; totalPages: number };

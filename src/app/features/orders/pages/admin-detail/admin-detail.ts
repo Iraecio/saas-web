@@ -1,12 +1,5 @@
 import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { OrderAdminOrder } from '../../../../core/models/order-admin.model';
@@ -198,7 +191,7 @@ export class OrderAdminDetailPage {
   readonly loading = signal(true);
   readonly error = signal('');
   readonly announcement = signal('');
-  readonly networkOnly = computed(() => this.appState.userRole() === 'RESELLER');
+  readonly networkOnly = this.appState.isReseller;
 
   constructor() {
     this.load();

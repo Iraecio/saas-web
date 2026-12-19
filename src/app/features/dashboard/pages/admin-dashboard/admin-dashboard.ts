@@ -166,9 +166,9 @@ export class AdminDashboardComponent implements OnInit {
     }));
   });
 
-  /** Superadmin e revenda têm a gestão de pedidos; os demais usam a lista comum. */
+  /** Superadmin, revenda e gestor têm a gestão de pedidos; os demais usam a lista comum. */
   protected readonly ordersRoute = computed(() =>
-    ['SUPER_ADMIN', 'RESELLER'].includes(this.appState.userRole() ?? '')
+    ['SUPER_ADMIN', 'RESELLER', 'RESELLER_MANAGER'].includes(this.appState.userRole() ?? '')
       ? '/admin/orders/manage'
       : '/admin/orders',
   );

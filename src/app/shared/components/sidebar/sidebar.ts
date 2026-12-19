@@ -64,7 +64,7 @@ const MENU_BY_ROLE: Record<UserRole, MenuItem[]> = {
   ],
   RESELLER_MANAGER: [
     { icon: LucideLayoutDashboard, label: 'Dashboard', route: '/admin/dashboard' },
-    { icon: LucidePackage, label: 'Pedidos', route: '/admin/orders' },
+    { icon: LucidePackage, label: 'Gestão de Pedidos', route: '/admin/orders/manage' },
     { icon: LucideList, label: 'Catálogo', route: '/admin/services' },
     { icon: LucideUsers, label: 'Usuários', route: '/admin/users' },
     { icon: LucideCoins, label: 'Comprar Créditos', route: '/admin/reseller-credits/purchases' },

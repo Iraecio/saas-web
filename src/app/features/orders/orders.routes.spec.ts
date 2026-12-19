@@ -36,11 +36,11 @@ describe('rotas de pedidos', () => {
   });
 
   describe.each(['manage', 'manage/:id'])('gestão em %s', (path) => {
-    it.each<UserRole>(['SUPER_ADMIN', 'RESELLER'])('abre para %s', (role) => {
+    it.each<UserRole>(['SUPER_ADMIN', 'RESELLER', 'RESELLER_MANAGER'])('abre para %s', (role) => {
       expect(open(role, path)).toBe(true);
     });
 
-    it.each<UserRole>(['ADMIN', 'RESELLER_MANAGER', 'CLIENT', 'VOICE_ACTOR', 'PRODUCER'])(
+    it.each<UserRole>(['ADMIN', 'CLIENT', 'VOICE_ACTOR', 'PRODUCER'])(
       'não abre para %s',
       (role) => {
         expect(open(role, path)).not.toBe(true);

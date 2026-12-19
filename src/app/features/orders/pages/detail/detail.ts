@@ -266,7 +266,7 @@ export class OrderDetailPage {
   private briefFile: File | null = null;
 
   readonly managesOrders = computed(() =>
-    ['SUPER_ADMIN', 'RESELLER'].includes(this.appState.userRole() ?? ''),
+    ['SUPER_ADMIN', 'RESELLER', 'RESELLER_MANAGER'].includes(this.appState.userRole() ?? ''),
   );
   readonly backLink = computed(() =>
     this.managesOrders() ? ['/admin/orders/manage', this.orderId] : ['/admin/orders'],

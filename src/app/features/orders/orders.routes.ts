@@ -3,14 +3,14 @@ import { roleGuard } from '../../core/guards/role.guard';
 
 export const ORDERS_ROUTES: Routes = [
   {
-    // A API limita a revenda aos pedidos da própria rede.
+    // A API limita a revenda e o gestor aos pedidos da própria rede.
     path: 'manage',
-    canActivate: [roleGuard(['SUPER_ADMIN', 'RESELLER'])],
+    canActivate: [roleGuard(['SUPER_ADMIN', 'RESELLER', 'RESELLER_MANAGER'])],
     loadComponent: () => import('./pages/admin-list/admin-list').then((m) => m.OrderAdminListPage),
   },
   {
     path: 'manage/:id',
-    canActivate: [roleGuard(['SUPER_ADMIN', 'RESELLER'])],
+    canActivate: [roleGuard(['SUPER_ADMIN', 'RESELLER', 'RESELLER_MANAGER'])],
     loadComponent: () =>
       import('./pages/admin-detail/admin-detail').then((m) => m.OrderAdminDetailPage),
   },

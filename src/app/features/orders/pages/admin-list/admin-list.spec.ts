@@ -20,7 +20,7 @@ describe('OrderAdminListPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: AppStateService, useValue: { userRole: () => role } },
+        { provide: AppStateService, useValue: { isReseller: () => role !== 'SUPER_ADMIN' } },
         {
           provide: OrderAdminService,
           useValue: {
@@ -34,14 +34,17 @@ describe('OrderAdminListPage', () => {
     return fixture.nativeElement;
   }
 
-  it('mostra à revenda os pedidos da rede, sem a origem', () => {
-    const page = render('RESELLER');
-    expect(page.textContent).toContain('Gestão de pedidos');
-    expect(page.textContent).toContain('clientes da sua revenda');
-    expect(page.textContent).toContain('Maria');
-    expect(page.textContent).not.toContain('Origem');
-    expect(page.querySelector('[name="origin"]')).toBeNull();
-  });
+  it.each<UserRole>(['RESELLER', 'RESELLER_MANAGER'])(
+    'mostra a %s os pedidos da rede, sem a origem',
+    (role) => {
+      const page = render(role);
+      expect(page.textContent).toContain('Gestão de pedidos');
+      expect(page.textContent).toContain('clientes da sua revenda');
+      expect(page.textContent).toContain('Maria');
+      expect(page.textContent).not.toContain('Origem');
+      expect(page.querySelector('[name="origin"]')).toBeNull();
+    },
+  );
 
   it('mantém a visão global e a origem para o superadmin', () => {
     const page = render('SUPER_ADMIN');

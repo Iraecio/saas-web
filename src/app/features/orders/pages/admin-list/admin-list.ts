@@ -1,12 +1,5 @@
 import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -421,7 +414,7 @@ export class OrderAdminListPage {
   ];
   readonly skeletons = [1, 2, 3, 4, 5];
   /** Na revenda todos os pedidos têm a mesma origem, então ela não é exibida. */
-  readonly networkOnly = computed(() => this.appState.userRole() === 'RESELLER');
+  readonly networkOnly = this.appState.isReseller;
   readonly page = signal<OrderAdminPage | null>(null);
   readonly query = signal<OrderAdminQuery>({ ...DEFAULT_ORDER_ADMIN_QUERY });
   readonly loading = signal(true);

@@ -155,7 +155,7 @@ describe('OrderCreatePage', () => {
 
     it.each([
       ['RESELLER', ['/admin/orders/manage', 'order-id']],
-      ['RESELLER_MANAGER', ['/admin/users', 'client-id']],
+      ['RESELLER_MANAGER', ['/admin/orders/manage', 'order-id']],
       ['ADMIN', ['/admin/orders', 'order-id']],
       ['SUPER_ADMIN', ['/admin/orders/manage', 'order-id']],
     ] as const)('%s usa o saldo e o catálogo do cliente', (role, destination) => {

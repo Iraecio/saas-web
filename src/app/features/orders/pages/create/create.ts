@@ -896,12 +896,13 @@ export class OrderCreatePage {
     }
   }
 
-  /** O gestor não abre o pedido do cliente: volta para a ficha dele. */
+  /** Quem tem a gestão de pedidos abre o pedido nela; o ADMIN usa o detalhe comum. */
   private destination(orderId: string): string[] {
     if (!this.clientId) return ['/admin/orders', orderId];
     switch (this.appState.userRole()) {
       case 'SUPER_ADMIN':
       case 'RESELLER':
+      case 'RESELLER_MANAGER':
         return ['/admin/orders/manage', orderId];
       case 'ADMIN':
         return ['/admin/orders', orderId];
